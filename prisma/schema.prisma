@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyType {
+  HOTEL
+  RESTAURANT
+  MIXED
+}
+
+enum RoomStatus {
+  CLEAN
+  DIRTY
+  IN_PROGRESS
+  INSPECTION
+  OUT_OF_SERVICE
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+model Property {
+  id        String   @id @default(cuid())
+  name      String
+  type      PropertyType @default(MIXED)
+  address   String?
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rooms        Room[]
+  reservations Reservation[]
+  tableBookings TableBooking[]
+  staff        StaffMember[]
+}
+
+model Guest {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String?  @unique
+  phone       String?
+  loyaltyTier String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reservations Reservation[]
+  tableBookings TableBooking[]
+}
+
+model Room {
+  id         String     @id @default(cuid())
+  propertyId String
+  number     String
+  floor      Int?
+  type       String
+  status     RoomStatus @default(CLEAN)
+  baseRate   Decimal    @db.Decimal(10, 2)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  property     Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+
+  @@unique([propertyId, number])
+}
+
+model Reservation {
+  id         String            @id @default(cuid())
+  propertyId String
+  guestId    String
+  roomId     String?
+  status     ReservationStatus @default(PENDING)
+  checkIn    DateTime
+  checkOut   DateTime
+  adults     Int               @default(1)
+  children   Int               @default(0)
+  total      Decimal           @db.Decimal(10, 2)
+  notes      String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  guest    Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  room     Room?    @relation(fields: [roomId], references: [id])
+
+  @@index([propertyId, checkIn])
+  @@index([guestId])
+}
+
+model RestaurantTable {
+  id         String   @id @default(cuid())
+  propertyId String
+  name       String
+  capacity   Int
+  isActive   Boolean  @default(true)
+
+  bookings TableBooking[]
+
+  @@unique([propertyId, name])
+}
+
+model TableBooking {
+  id         String   @id @default(cuid())
+  propertyId String
+  guestId    String
+  tableId    String?
+  partySize  Int
+  startsAt   DateTime
+  status     ReservationStatus @default(CONFIRMED)
+  createdAt  DateTime @default(now())
+
+  property Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  guest    Guest            @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  table    RestaurantTable? @relation(fields: [tableId], references: [id])
+
+  @@index([propertyId, startsAt])
+}
+
+model StaffMember {
+  id         String   @id @default(cuid())
+  propertyId String
+  name       String
+  email      String   @unique
+  role       String
+  department String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}

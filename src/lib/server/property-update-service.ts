@@ -100,9 +100,10 @@ export async function updateOrganizationProperty(
   if (!current) return null;
 
   const dedupeKey = `property.update:${context.tenantId}:${propertyId}:${idempotencyKey}`;
+  const serializedPatch = JSON.parse(JSON.stringify(patch)) as Prisma.InputJsonObject;
   const payload = {
     propertyId,
-    changes: patch,
+    changes: serializedPatch,
   } satisfies Prisma.InputJsonObject;
   const priorEvent = await prisma.outboxEvent.findUnique({
     where: { dedupeKey },

@@ -53,13 +53,13 @@ CREATE OR REPLACE FUNCTION ghop_current_identity_id()
 RETURNS text
 LANGUAGE sql
 STABLE
-AS $
+AS $identity$
   SELECT id
   FROM "ExternalIdentity"
   WHERE "issuer" = NULLIF(current_setting('app.current_identity_issuer', true), '')
     AND "subject" = NULLIF(current_setting('app.current_identity_subject', true), '')
   LIMIT 1
-$;
+$identity$;
 
 CREATE POLICY "Organization_verified_membership_lookup" ON "Organization"
   FOR SELECT TO ghop_app

@@ -76,6 +76,11 @@ export function getModule(key: ModuleKey): ModuleManifest | undefined {
   return moduleRegistry.find((module) => module.key === key);
 }
 
+export function getModuleByRoute(route: string): ModuleManifest | undefined {
+  const normalized = route.length > 1 ? route.replace(/\\/+$/, "") : route;
+  return moduleRegistry.find((module) => module.route === normalized);
+}
+
 export interface ModuleDependencyValidation {
   valid: boolean;
   missing: Array<{ module: ModuleKey; dependency: ModuleKey }>;

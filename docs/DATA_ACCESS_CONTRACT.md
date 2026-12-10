@@ -23,6 +23,8 @@
 | POST | `/api/v1/properties` | Create organization-owned property | Implemented; requires `property.create`, idempotency key and atomic audit/outbox writes |
 | GET | `/api/v1/properties/:propertyId` | Authorized property detail | Implemented; tenant and property permissions enforced |
 | GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
+| GET | `/api/v1/roles` | Organization role catalogue | Implemented; requires `organization.roles.view` |
+| POST | `/api/v1/roles` | Create organization-scoped custom role | Implemented; requires `organization.roles.manage`, idempotency key and permission-delegation checks |
 
 ## Server-side services
 
@@ -32,9 +34,10 @@
 - `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.
 - `src/lib/server/property-write-service.ts`: validated property creation with tenant ownership, permission checks, idempotent replay and atomic audit/outbox records.
 - `src/lib/server/organization-membership-service.ts`: paginated organization membership reads with explicit organization-level permission and nested property-role projection.
+- `src/lib/server/organization-role-service.ts`: organization role listing and audited custom-role creation; only permissions already held by the acting identity may be delegated.
 - `src/lib/server/audited-transaction.ts`: atomic business write, audit record and outbox enqueue.
 
-The membership directory is read-only in this tranche. It returns membership status, verified internal identity contact fields, organization roles and property assignments; it does not invite, activate, suspend, revoke or modify roles. Tenant selection is a selector only: the server always verifies active membership before returning a context. The context endpoint returns only the signed-in internal identity ID, active tenant/property scope and permission codes.
+The membership directory is read-only in this tranche. It returns membership status, verified internal identity contact fields, organization roles and property assignments; it does not invite, activate, suspend or revoke members. Role endpoints list organization-scoped roles and create custom organization roles; property/platform role assignment and role editing/deletion remain unimplemented. Tenant selection is a selector only: the server always verifies active membership before returning a context. The context endpoint returns only the signed-in internal identity ID, active tenant/property scope and permission codes.
 - `src/lib/server/audited-transaction.ts`: atomic domain write + audit event + idempotency-keyed outbox enqueue.
 
 ## Identity and authorization boundary
@@ -45,7 +48,7 @@ A tenant identifier may be used as a selector when a user belongs to multiple or
 
 ## Permission catalogue and seeding
 
-`prisma/seed.cjs` idempotently ensures the implemented platform permission codes (`property.view`, `property.create`, `organization.membership.view`). Run `npm run db:seed` only after the verified database schema is migrated. Seeding creates permission definitions; it does not grant them to any role. Role grants must be explicitly provisioned through a separately authorized administration process.
+`prisma/seed.cjs` idempotently ensures the implemented platform permission codes (`property.view`, `property.create`, `organization.membership.view`, `organization.roles.view`, `organization.roles.manage`). Run `npm run db:seed` only after the verified database schema is migrated. Seeding creates permission definitions; it does not grant them to any role. Role grants must be explicitly provisioned through a separately authorized administration process.
 
 ## Database migration policy
 

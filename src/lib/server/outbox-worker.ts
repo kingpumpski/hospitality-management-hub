@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/server/prisma";
+import { getOutboxPrisma } from "./outbox-prisma";
 
 const MAX_ATTEMPTS = 8;
 const DEFAULT_LEASE_SECONDS = 90;
@@ -38,7 +38,8 @@ async function claimBatch(
   batchSize: number,
   leaseSeconds: number,
 ): Promise<ClaimedOutboxEvent[]> {
-  return prisma.$transaction((transaction) =>
+  const workerPrisma = getOutboxPrisma();
+  return workerPrisma.$transaction((transaction) =>
     transaction.$queryRaw<ClaimedOutboxEvent[]>`
       WITH candidates AS (
         SELECT "id"
@@ -77,7 +78,7 @@ async function claimBatch(
 }
 
 async function markDelivered(eventId: string, workerId: string): Promise<boolean> {
-  const result = await prisma.outboxEvent.updateMany({
+  const result = await getOutboxPrisma().outboxEvent.updateMany({
     where: { id: eventId, status: "PROCESSING", lockedBy: workerId },
     data: {
       status: "DELIVERED",

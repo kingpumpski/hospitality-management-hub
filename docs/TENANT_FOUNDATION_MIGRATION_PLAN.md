@@ -103,6 +103,17 @@ A normal PostgreSQL CHECK constraint cannot validate `Role.scope` or membership 
 
 Review uniqueness before adding indexes. PostgreSQL unique indexes treat NULL values as distinct by default, so the existing nullable `Role.organizationId` plus `@@unique([organizationId, key])` does not prevent duplicate global role keys. After checking existing rows, add separate partial unique indexes for global roles and organization-owned roles.
 
+### Application preflight policy (implemented; not database enforcement)
+
+The application now has a pure role-assignment policy that rejects:
+- platform roles assigned through tenant membership targets;
+- organization/property role-to-target scope mismatches;
+- invited, suspended or revoked memberships;
+- tenant-owned roles assigned to a membership from another organization;
+- property memberships whose property belongs to a different organization.
+
+Unit tests cover valid and invalid combinations and run in CI. This is an early rejection layer only. It does not replace the database CHECK/constraint-trigger/composite-FK requirements above, and it does not authorize enabling a role-assignment API before PostgreSQL constraints and integration tests are in place.
+
 ### Required verification
 
 Migration tests must prove each invalid assignment is rejected and valid organization/property assignments succeed. Run them against PostgreSQL, not only SQLite or mocked Prisma. Keep these changes in the same reviewed migration sequence as the verified tenant ownership backfill; do not apply them to an unknown database baseline.

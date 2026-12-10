@@ -22,6 +22,28 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
     data: { organizationId: orgB.id, identityId: identityB.id, status: "ACTIVE" },
   });
 
+  const identityResolution = await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_identity_issuer', $1, true), set_config('app.current_identity_subject', $2, true)",
+      "https://rls.example.test",
+      "rls-a",
+    );
+    const identity = await tx.externalIdentity.findUnique({
+      where: { issuer_subject: { issuer: "https://rls.example.test", subject: "rls-a" } },
+      select: { id: true },
+    });
+    const memberships = await tx.organizationMembership.findMany({
+      where: { identityId: identityA.id },
+      select: { organizationId: true, organization: { select: { status: true } } },
+    });
+    const organizations = await tx.organization.findMany({ select: { id: true } });
+    return { identity, memberships, organizations };
+  });
+  assert.equal(identityResolution.identity.id, identityA.id);
+  assert.deepEqual(identityResolution.memberships.map((row) => row.organizationId), [orgA.id]);
+  assert.deepEqual(identityResolution.organizations.map((row) => row.id), [orgA.id]);
+
   const propertyA = await prisma.property.create({
     data: { organizationId: orgA.id, name: "RLS Property A", type: "HOTEL" },
   });

@@ -40,3 +40,11 @@ test("business-type lookup only returns compatible modules", () => {
 test("unknown requested modules are rejected", () => {
   assert.throws(() => registry.resolveModuleDependencies(["unknown"]), /Unknown module/);
 });
+
+test("every registered route resolves to its owning module", () => {
+  for (const item of registry.moduleRegistry) {
+    assert.equal(registry.getModuleByRoute(item.route)?.key, item.key);
+    assert.equal(registry.getModuleByRoute(`${item.route}/`)?.key, item.key);
+  }
+  assert.equal(registry.getModuleByRoute("/missing-route"), undefined);
+});

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma, type PropertyType } from "@prisma/client";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
-import type { TrustedTenantContext } from "@/lib/server/tenant-context";
+import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 
 export interface CreatePropertyInput {
   name: string;
@@ -41,6 +41,8 @@ export async function createOrganizationProperty(
   if (idempotencyKey.length < 8 || idempotencyKey.length > 128) {
     throw new PropertyInputError("idempotencyKey");
   }
+
+  assertTenantAccess(context, { permission: "property.create" });
 
   const dedupeKey = `property.create:${context.tenantId}:${idempotencyKey}`;
   const priorEvent = await prisma.outboxEvent.findUnique({

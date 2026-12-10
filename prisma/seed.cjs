@@ -11,6 +11,14 @@ const permissions = [
     code: "organization.membership.view",
     description: "View organization membership records and assigned property roles.",
   },
+  {
+    code: "organization.roles.view",
+    description: "View organization-scoped role definitions and permission grants.",
+  },
+  {
+    code: "organization.roles.manage",
+    description: "Create organization-scoped roles and delegate permissions already held by the actor.",
+  },
 ];
 
 async function main() {

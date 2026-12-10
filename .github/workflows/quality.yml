@@ -19,7 +19,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Normalize npm lockfile for clean installation
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: rm -f package-lock.json && npm install --package-lock-only --include=optional --ignore-scripts --no-audit --no-fund
       - name: Commit normalized lockfile when it changes
         run: |
           if ! git diff --quiet -- package-lock.json; then
@@ -30,7 +30,7 @@ jobs:
             git push
           fi
       - name: Install locked dependencies
-        run: npm ci
+        run: npm ci --include=optional
       - name: Preserve normalized lockfile for repository repair
         uses: actions/upload-artifact@v4
         with:

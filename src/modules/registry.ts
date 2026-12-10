@@ -73,12 +73,12 @@ export const moduleRegistry: readonly ModuleManifest[] = [
 ] as const;
 
 export function getModule(key: ModuleKey): ModuleManifest | undefined {
-  return moduleRegistry.find((module) => module.key === key);
+  return moduleRegistry.find((module) => manifest.key === key);
 }
 
 export function getModuleByRoute(route: string): ModuleManifest | undefined {
   const normalized = route.replace(/[/]+$/, "") || "/";
-  return moduleRegistry.find((module) => module.route === normalized);
+  return moduleRegistry.find((module) => manifest.route === normalized);
 }
 
 export interface ModuleDependencyValidation {
@@ -92,15 +92,15 @@ export interface ModuleDependencyValidation {
 export function validateModuleDependencies(
   enabled: readonly ModuleKey[],
 ): ModuleDependencyValidation {
-  const known = new Set(moduleRegistry.map((module) => module.key));
+  const known = new Set(moduleRegistry.map((module) => manifest.key));
   const enabledSet = new Set(enabled);
   const duplicates = enabled.filter((key, index) => enabled.indexOf(key) !== index);
   const unknown = [...new Set(enabled.filter((key) => !known.has(key)))];
   const missing = moduleRegistry.flatMap((module) =>
-    enabledSet.has(module.key)
-      ? module.dependencies
+    enabledSet.has(manifest.key)
+      ? manifest.dependencies
           .filter((dependency) => !enabledSet.has(dependency))
-          .map((dependency) => ({ module: module.key, dependency }))
+          .map((dependency) => ({ module: manifest.key, dependency }))
       : [],
   );
   return { valid: missing.length === 0 && unknown.length === 0 && duplicates.length === 0, missing, unknown, duplicates };
@@ -108,7 +108,7 @@ export function validateModuleDependencies(
 
 /** Return the transitive dependency closure in deterministic dependency-first order. */
 export function resolveModuleDependencies(requested: readonly ModuleKey[]): ModuleKey[] {
-  const known = new Set(moduleRegistry.map((module) => module.key));
+  const known = new Set(moduleRegistry.map((module) => manifest.key));
   const result: ModuleKey[] = [];
   const visiting = new Set<ModuleKey>();
   const visited = new Set<ModuleKey>();
@@ -135,20 +135,20 @@ export function validateModuleRegistry(): string[] {
   const errors: string[] = [];
   const keys = new Set<ModuleKey>();
   const routes = new Set<string>();
-  for (const module of moduleRegistry) {
-    if (keys.has(module.key)) errors.push(`Duplicate module key: ${module.key}`);
-    keys.add(module.key);
-    if (routes.has(module.route)) errors.push(`Duplicate module route: ${module.route}`);
-    routes.add(module.route);
-    if (module.dependencies.includes(module.key)) errors.push(`Self dependency: ${module.key}`);
-    for (const dependency of module.dependencies) {
+  for (const manifest of moduleRegistry) {
+    if (keys.has(manifest.key)) errors.push(`Duplicate module key: ${manifest.key}`);
+    keys.add(manifest.key);
+    if (routes.has(manifest.route)) errors.push(`Duplicate module route: ${manifest.route}`);
+    routes.add(manifest.route);
+    if (manifest.dependencies.includes(manifest.key)) errors.push(`Self dependency: ${manifest.key}`);
+    for (const dependency of manifest.dependencies) {
       if (!moduleRegistry.some((candidate) => candidate.key === dependency)) {
-        errors.push(`Unknown dependency: ${module.key} -> ${dependency}`);
+        errors.push(`Unknown dependency: ${manifest.key} -> ${dependency}`);
       }
     }
   }
   try {
-    moduleRegistry.forEach((module) => resolveModuleDependencies([module.key]));
+    moduleRegistry.forEach((module) => resolveModuleDependencies([manifest.key]));
   } catch (error) {
     errors.push(error instanceof Error ? error.message : "Unknown dependency graph error");
   }

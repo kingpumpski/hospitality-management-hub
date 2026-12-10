@@ -40,6 +40,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-034 | Hotel PMS room availability query | Accommodation | In progress | PostgreSQL query tests, property authorization and reservation overlap verification |
 | GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
 | GHOP-036 | PMS and housekeeping operational workspace UI | UX Platform + modules | In progress | Browser tests, authenticated API integration and accessibility review |
+| GHOP-037 | PostgreSQL role assignment integrity tests | Data and security | In progress | Production-baseline migration review, RLS tests and backup/restore evidence |
 | GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
 
 ## Implemented engineering foundations
@@ -67,6 +68,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.
 - Read-only PostgreSQL tenant-foundation preflight inventories schema, migration metadata, RLS flags, legacy property ownership, role-assignment cardinality, role-scope/tenant consistency and indexes; it performs no data or schema changes.
 - CI validates the Prisma schema, tests module/access/role delegation/role assignment/room availability/housekeeping policies, and generates the Prisma client before typecheck/build.
+- CI provisions a disposable PostgreSQL 16 service, pushes the Prisma schema into that isolated database, applies the proposed role-assignment guardrail SQL and runs integration tests for assignment scope, tenant consistency and invalidating updates. This does not alter a user or production database.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 

@@ -1,15 +1,15 @@
 /**
  * Pure access-policy evaluation.
  *
- * Security boundary: callers MUST construct AccessContext on the server from a
- * verified identity and trusted tenant/property membership records. Never
- * build it from browser-provided tenant IDs, roles, or permission arrays.
+ * Context must be assembled on the server from verified identity and trusted
+ * membership/role records. Browser-supplied roles and permissions are never trusted.
  */
 export interface AccessContext {
   subjectId: string | null;
   tenantId: string | null;
   propertyIds: readonly string[];
   permissions: readonly string[];
+  propertyPermissions?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface AccessRequest {
@@ -38,9 +38,20 @@ export function authorize(
   if (context.tenantId !== request.tenantId) {
     return { allowed: false, reason: "tenant_scope_mismatch" };
   }
-  if (request.propertyId && !context.propertyIds.includes(request.propertyId)) {
-    return { allowed: false, reason: "property_scope_mismatch" };
+
+  if (request.propertyId) {
+    if (!context.propertyIds.includes(request.propertyId)) {
+      return { allowed: false, reason: "property_scope_mismatch" };
+    }
+    const globalGrant = context.permissions.includes(request.permission);
+    const propertyGrant = context.propertyPermissions?.[request.propertyId]
+      ?.includes(request.permission) ?? false;
+    if (!globalGrant && !propertyGrant) {
+      return { allowed: false, reason: "permission_missing" };
+    }
+    return { allowed: true };
   }
+
   if (!context.permissions.includes(request.permission)) {
     return { allowed: false, reason: "permission_missing" };
   }

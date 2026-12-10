@@ -1,7 +1,7 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { Prisma, type PropertyType } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
+import { PropertyInputError } from "@/lib/server/property-write-service";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import {
   assertTenantAccess,
@@ -59,12 +59,6 @@ function validateUpdate(input: UpdatePropertyInput): UpdatePropertyInput {
   return patch;
 }
 
-export class PropertyInputError extends Error {
-  constructor(readonly field: string) {
-    super("Invalid property input");
-    this.name = "PropertyInputError";
-  }
-}
 
 /**
  * Updates only non-destructive property configuration. Ownership, membership,
@@ -109,7 +103,6 @@ export async function updateOrganizationProperty(
     });
   }
 
-  const eventId = randomUUID();
   try {
     return await withAuditedTransaction(context, {
       permission: "property.update",

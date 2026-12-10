@@ -7,9 +7,10 @@
 3. The identity adapter returns a provider-verified issuer/subject pair. Email is not an identity key.
 4. The tenant-context resolver finds an active external identity, organization membership and active property memberships in the database.
 5. The authorization policy checks tenant, property and permission grants. Organization grants and property-scoped grants are evaluated separately.
-6. Services apply both membership-derived property scope and organization ownership filters to every database query.
-7. Domain mutations use `withAuditedTransaction` to commit the business change, audit record and outbox event atomically.
-8. API responses use stable JSON contracts and never expose provider credentials, SQL text or raw database errors.
+6. Tenant-owned service reads execute inside `withTenantDatabaseContext`, which sets transaction-local `app.current_organization_id` from the server-resolved context. Identity resolution first uses `withIdentityDatabaseContext` with provider-verified issuer/subject claims.
+7. Domain mutations use `withAuditedTransaction`, which sets the same tenant context and commits the business change, audit record and outbox event atomically.
+8. Services retain explicit organization/property filters in addition to transaction context; RLS is a second database boundary, not a replacement for service authorization.
+9. API responses use stable JSON contracts and never expose provider credentials, SQL text or raw database errors.
 
 ## Current endpoints
 
@@ -22,6 +23,9 @@
 | GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |
 | POST | `/api/v1/properties` | Create organization-owned property | Implemented; requires `property.create`, idempotency key and atomic audit/outbox writes |
 | GET | `/api/v1/properties/:propertyId` | Authorized property detail | Implemented; tenant and property permissions enforced |
+| PATCH | `/api/v1/properties/:propertyId` | Update non-destructive property configuration | Implemented; requires `property.update`, idempotency key and atomic audit/outbox writes |
+| GET | `/api/v1/properties/:propertyId/rooms/availability` | Room availability for a stay window | Implemented; requires `pms.rooms.view`, tenant-scoped and read-only |
+| GET | `/api/v1/properties/:propertyId/housekeeping/rooms` | Housekeeping room status board | Implemented; requires `housekeeping.rooms.view`, tenant-scoped and read-only |
 | GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
 | GET | `/api/v1/roles` | Organization role catalogue | Implemented; requires `organization.roles.view` |
 | POST | `/api/v1/roles` | Create organization-scoped custom role | Implemented; requires `organization.roles.manage`, idempotency key and permission-delegation checks |
@@ -29,6 +33,7 @@
 ## Server-side services
 
 - `src/lib/server/prisma.ts`: shared server-only Prisma client.
+- `src/lib/server/tenant-database.ts`: transaction-local verified identity and organization context helpers.
 - `src/lib/server/identity-provider.ts`: provider-neutral verified identity adapter contract; current implementation intentionally returns no identity.
 - `src/lib/server/tenant-context.ts`: resolves active database membership and organization/property role grants.
 - `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.
@@ -39,6 +44,14 @@
 
 The membership directory is read-only in this tranche. It returns membership status, verified internal identity contact fields, organization roles and property assignments; it does not invite, activate, suspend or revoke members. Role endpoints list organization-scoped roles and create custom organization roles; property/platform role assignment and role editing/deletion remain unimplemented. Tenant selection is a selector only: the server always verifies active membership before returning a context. The context endpoint returns only the signed-in internal identity ID, active tenant/property scope and permission codes.
 - `src/lib/server/audited-transaction.ts`: atomic domain write + audit event + idempotency-keyed outbox enqueue.
+
+## Tenant transaction context propagation
+
+The server now resolves provider-verified identity claims inside a transaction-local identity context before enumerating active organization memberships. After an organization is selected and membership is revalidated, the trusted organization ID is set transaction-locally before loading role grants and property memberships.
+
+Tenant-owned property, membership, role, room-availability and housekeeping reads use the tenant transaction helper. Audited property and role mutations set the same tenant context inside the mutation/audit/outbox transaction. Explicit organization and property filters remain in place.
+
+This is groundwork for RLS, not production activation. Remaining work includes auditing every database access path (including outbox worker and system jobs), provisioning a dedicated non-superuser application role, handling the legacy global Guest model, and validating the full flow against the authoritative migrated database. The identity adapter is still unconfigured, so protected user requests remain denied until a provider is selected and configured.
 
 ## Identity and authorization boundary
 

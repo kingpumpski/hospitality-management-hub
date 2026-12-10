@@ -2,6 +2,13 @@ import "server-only";
 import { prisma } from "@/lib/server/prisma";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 
+export class InvalidMembershipCursorError extends Error {
+  constructor() {
+    super("Invalid membership cursor");
+    this.name = "InvalidMembershipCursorError";
+  }
+}
+
 export interface OrganizationMemberPageOptions {
   limit: number;
   cursor?: string;
@@ -15,6 +22,14 @@ export async function listOrganizationMembers(
   assertTenantAccess(context, { permission: "organization.membership.view" });
 
   const limit = Math.min(100, Math.max(1, Math.trunc(options.limit) || 25));
+  if (options.cursor) {
+    const cursorExists = await prisma.organizationMembership.findFirst({
+      where: { id: options.cursor, organizationId: context.tenantId },
+      select: { id: true },
+    });
+    if (!cursorExists) throw new InvalidMembershipCursorError();
+  }
+
   const rows = await prisma.organizationMembership.findMany({
     where: { organizationId: context.tenantId },
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),

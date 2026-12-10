@@ -152,7 +152,7 @@ BEGIN
             AND om."organizationId" <> r."organizationId")
         OR (pom.id IS NOT NULL AND r."organizationId" IS NOT NULL
             AND pom."organizationId" <> r."organizationId")
-        OR (pm.id IS NOT NULL AND pom."organizationId" <> p."organizationId")
+        OR (pm.id IS NOT NULL AND pom."organizationId" IS DISTINCT FROM p."organizationId")
     $scope_query$ INTO invalid_scope_assignments;
     RAISE NOTICE 'RoleAssignment rows with scope or tenant consistency violations: %',
       invalid_scope_assignments;

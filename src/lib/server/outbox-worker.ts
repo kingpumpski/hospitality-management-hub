@@ -46,7 +46,7 @@ async function claimBatch(
         WHERE (
           ("status" = 'PENDING'::"OutboxStatus" AND "availableAt" <= NOW())
           OR
-          ("status" = 'PROCESSING'::"OutboxStatus'
+          ("status" = 'PROCESSING'::"OutboxStatus"
             AND "lockedAt" <= NOW() - (\${leaseSeconds} * INTERVAL '1 second'))
         )
         AND "attempts" < \${MAX_ATTEMPTS}

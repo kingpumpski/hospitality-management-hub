@@ -77,6 +77,7 @@ export async function requireTrustedTenantContext(
     },
     include: {
       roleAssignments: {
+        where: { role: { scope: "ORGANIZATION" } },
         include: { role: { include: { permissions: { include: { permission: true } } } } },
       },
       propertyMemberships: {
@@ -88,6 +89,7 @@ export async function requireTrustedTenantContext(
         },
         include: {
           roleAssignments: {
+            where: { role: { scope: "PROPERTY" } },
             include: { role: { include: { permissions: { include: { permission: true } } } } },
           },
         },

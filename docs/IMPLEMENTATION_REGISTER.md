@@ -47,6 +47,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Additive Prisma models for organization, identity, memberships, roles, permissions, audit and outbox.
 - Property service applies both property membership and organization ownership filters.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
+- Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.
 - CI validates the Prisma schema and generates the Prisma client before typecheck/build.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.

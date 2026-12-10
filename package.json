@@ -9,7 +9,9 @@
     "lint": "eslint",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "test:registry": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --outDir .test-build src/modules/registry.ts && node --test tests/modules/registry.test.cjs"
+    "test:registry": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --outDir .test-build src/modules/registry.ts && node --test tests/modules/registry.test.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:registry"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

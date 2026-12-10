@@ -29,7 +29,8 @@
 - `src/lib/server/prisma.ts`: shared server-only Prisma client.
 - `src/lib/server/identity-provider.ts`: provider-neutral verified identity adapter contract; current implementation intentionally returns no identity.
 - `src/lib/server/tenant-context.ts`: resolves active database membership and organization/property role grants.
-- `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.\n- `src/lib/server/property-write-service.ts`: validated property creation with tenant ownership, permission checks, idempotent replay and atomic audit/outbox records.
+- `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.
+- `src/lib/server/property-write-service.ts`: validated property creation with tenant ownership, permission checks, idempotent replay and atomic audit/outbox records.
 - `src/lib/server/organization-membership-service.ts`: paginated organization membership reads with explicit organization-level permission and nested property-role projection.
 - `src/lib/server/audited-transaction.ts`: atomic business write, audit record and outbox enqueue.
 

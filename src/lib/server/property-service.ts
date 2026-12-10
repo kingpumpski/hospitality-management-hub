@@ -31,7 +31,7 @@ export async function getAccessibleProperty(
 ): Promise<PropertySummary | null> {
   assertTenantAccess(context, { permission: "property.view", propertyId });
   return prisma.property.findFirst({
-    where: { id: propertyId, id: { in: [...context.propertyIds] } },
+    where: { id: { equals: propertyId, in: [...context.propertyIds] } },
     select: { id: true, name: true, type: true, address: true, timezone: true },
   });
 }

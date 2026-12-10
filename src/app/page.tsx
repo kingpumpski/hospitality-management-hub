@@ -39,7 +39,38 @@ const navItems: { label: string; icon: IconName; badge?: string }[] = [
   { label: "Reports", icon: "report" },
 ];
 
-const chartData = [58, 67, 72, 64, 82, 76, 88, 79, 91, 84, 96, 89];
+const moduleRows: Record<string, { name: string; detail: string; meta: string; status: string }[]> = {
+  Reservations: [
+    { name: "Sofia Martinez", detail: "Deluxe Suite · 204", meta: "Dec 9–12 · 3 nights", status: "Confirmed" },
+    { name: "James Wilson", detail: "Ocean View · 318", meta: "Dec 9–11 · 2 nights", status: "Arriving" },
+    { name: "Emma Anderson", detail: "Classic King · 112", meta: "Dec 10–13 · 3 nights", status: "Confirmed" },
+  ],
+  Rooms: [
+    { name: "204 · Deluxe Suite", detail: "Floor 2", meta: "Sofia Martinez", status: "Occupied" },
+    { name: "318 · Ocean View", detail: "Floor 3", meta: "Expected 4:00 PM", status: "Clean" },
+    { name: "112 · Classic King", detail: "Floor 1", meta: "Checkout complete", status: "Dirty" },
+  ],
+  Guests: [
+    { name: "Sofia Martinez", detail: "VIP · Marriott Rewards", meta: "sofia@example.com", status: "In-house" },
+    { name: "James Wilson", detail: "Gold loyalty", meta: "+1 555 0182", status: "Arriving" },
+    { name: "Emma Anderson", detail: "Standard", meta: "emma@example.com", status: "Expected" },
+  ],
+  Restaurant: [
+    { name: "Table 14", detail: "Dining room · 6 seats", meta: "7:30 PM", status: "Reserved" },
+    { name: "Table 08", detail: "Terrace · 4 seats", meta: "8:00 PM", status: "Available" },
+    { name: "Private Salon", detail: "Private dining · 12 seats", meta: "8:30 PM", status: "Reserved" },
+  ],
+  Staff: [
+    { name: "Alex Morgan", detail: "General Manager", meta: "Operations", status: "On duty" },
+    { name: "Priya Shah", detail: "Front Office Lead", meta: "Reception", status: "On duty" },
+    { name: "Marco Ruiz", detail: "Executive Chef", meta: "Restaurant", status: "Off duty" },
+  ],
+  Reports: [
+    { name: "Daily performance", detail: "December 9, 2026", meta: "Occupancy and revenue", status: "Ready" },
+    { name: "Weekly occupancy", detail: "December 7–13", meta: "Forecast report", status: "Ready" },
+    { name: "Guest ledger", detail: "November 2026", meta: "Accounts summary", status: "Draft" },
+  ],
+};
 
 export default function Home() {
   const [activeNav, setActiveNav] = useState("Overview");
@@ -106,11 +137,25 @@ export default function Home() {
           </div>
 
           {activeNav !== "Overview" ? (
-            <section className="module-placeholder">
-              <div className="placeholder-icon"><Icon name={navItems.find((item) => item.label === activeNav)?.icon ?? "grid"} size={26} /></div>
-              <h2>{activeNav}</h2>
-              <p>Your {activeNav.toLowerCase()} workspace is ready to connect to live property data.</p>
-              <button className="new-reservation">Configure {activeNav}</button>
+            <section className="module-panel">
+              <div className="module-toolbar">
+                <div>
+                  <h2>{activeNav}</h2>
+                  <p>{moduleRows[activeNav]?.length ?? 0} records · {property}</p>
+                </div>
+                <button className="new-reservation"><Icon name="plus" size={16} /> Add {activeNav === "Reservations" ? "reservation" : activeNav === "Rooms" ? "room" : activeNav.slice(0, -1).toLowerCase()}</button>
+              </div>
+              <div className="module-table">
+                <div className="module-table-head"><span>Name</span><span>Details</span><span>Schedule / context</span><span>Status</span></div>
+                {(moduleRows[activeNav] ?? []).map((row) => (
+                  <button className="module-row" key={row.name}>
+                    <strong>{row.name}</strong>
+                    <span>{row.detail}</span>
+                    <span>{row.meta}</span>
+                    <b className="status confirmed">{row.status}</b>
+                  </button>
+                ))}
+              </div>
             </section>
           ) : (
             <>

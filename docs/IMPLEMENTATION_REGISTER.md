@@ -36,7 +36,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-030 | Ghana localization and jurisdiction adapters | Localization | Planned | Verified jurisdiction configuration |
 | GHOP-031 | Security, performance, backup and release gates | Reliability | Planned | Evidence-backed release review |
 | GHOP-032 | Property configuration lifecycle | Property configuration | In progress | Tenant-scoped update, audit/outbox, idempotency and PostgreSQL integration tests |
-| GHOP-033 | Role assignment scope policy | Identity and security | In progress | PostgreSQL constraints and cross-tenant integration tests |
+| GHOP-033 | Role assignment scope policy | Identity and security | In progress | PostgreSQL constraints and cross-tenant integration tests |\n| GHOP-034 | Hotel PMS room availability query | Accommodation | In progress | PostgreSQL query tests, property authorization and reservation overlap verification |
 
 ## Implemented engineering foundations
 
@@ -53,12 +53,12 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Role permission delegation is deny-by-default: a role manager may grant only permission codes already held by that actor; unit tests are included in CI.
 - Role-assignment preflight policy rejects scope mismatches, inactive memberships, platform-role assignment through tenant memberships, and cross-organization references; unit tests run in CI. PostgreSQL constraints remain mandatory before assignment APIs are enabled.
 - Property creation enforces `property.create`, validates business type/timezone, scopes ownership to the trusted tenant, supports idempotency replay, and commits audit/outbox records atomically.
-- Property configuration updates are PATCH-only, require `property.update` on an assigned property, allow only name/type/address/timezone, validate input, and atomically record audit/outbox events with idempotency conflict detection. No property deletion/archive or ownership reassignment is exposed.
+- Property configuration updates are PATCH-only, require `property.update` on an assigned property, allow only name/type/address/timezone, validate input, and atomically record audit/outbox events with idempotency conflict detection. No property deletion/archive or ownership reassignment is exposed.\n- Hotel PMS exposes a read-only, tenant-scoped room availability query requiring `pms.rooms.view`. It uses explicit-timezone ISO timestamps, half-open stay intervals, excludes cancelled/checked-out/no-show reservations from conflicts, paginates room results and does not expose guest details or claim operational readiness.
 - Idempotent permission seed ensures property, membership and organization-role permission definitions without assigning them to roles.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.
 - Read-only PostgreSQL tenant-foundation preflight inventories schema, migration metadata, RLS flags, legacy property ownership, role-assignment cardinality, role-scope/tenant consistency and indexes; it performs no data or schema changes.
-- CI validates the Prisma schema, tests module/access/role delegation/role assignment policies, and generates the Prisma client before typecheck/build.
+- CI validates the Prisma schema, tests module/access/role delegation/role assignment/room availability policies, and generates the Prisma client before typecheck/build.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 

@@ -16,14 +16,18 @@ const permissions = [
 async function main() {
   const { PrismaClient } = await import("@prisma/client");
   const prisma = new PrismaClient();
-  for (const permission of permissions) {
-    await prisma.permission.upsert({
-      where: { code: permission.code },
-      create: permission,
-      update: { description: permission.description },
-    });
+  try {
+    for (const permission of permissions) {
+      await prisma.permission.upsert({
+        where: { code: permission.code },
+        create: permission,
+        update: { description: permission.description },
+      });
+    }
+    process.stdout.write(`Ensured ${permissions.length} GHOP platform permissions.\n`);
+  } finally {
+    await prisma.$disconnect();
   }
-  process.stdout.write(`Ensured ${permissions.length} GHOP platform permissions.\n`);
 }
 
 main().catch(() => {

@@ -12,6 +12,10 @@ const permissions = [
     description: "Update configuration fields of an assigned property within the active organization.",
   },
   {
+    code: "pms.rooms.view",
+    description: "View room inventory and reservation conflicts for assigned properties.",
+  },
+  {
     code: "organization.membership.view",
     description: "View organization membership records and assigned property roles.",
   },

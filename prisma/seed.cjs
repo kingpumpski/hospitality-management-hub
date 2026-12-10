@@ -1,7 +1,3 @@
-const { PrismaClient } = require("@prisma/client");
-
-const prisma = new PrismaClient();
-
 const permissions = [
   {
     code: "property.view",
@@ -18,6 +14,8 @@ const permissions = [
 ];
 
 async function main() {
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
   for (const permission of permissions) {
     await prisma.permission.upsert({
       where: { code: permission.code },
@@ -28,11 +26,7 @@ async function main() {
   process.stdout.write(`Ensured ${permissions.length} GHOP platform permissions.\n`);
 }
 
-main()
-  .catch(() => {
-    process.stderr.write("Permission seed failed.\n");
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().catch(() => {
+  process.stderr.write("Permission seed failed.\n");
+  process.exitCode = 1;
+});

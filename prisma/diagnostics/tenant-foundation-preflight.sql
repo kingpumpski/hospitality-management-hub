@@ -118,6 +118,50 @@ BEGIN
 END
 $preflight$;
 
+
+-- Detect role-scope and cross-organization assignment inconsistencies. This
+-- is diagnostic only; it does not repair or reject existing rows.
+DO $scope_preflight$
+DECLARE
+  invalid_scope_assignments bigint;
+BEGIN
+  IF to_regclass('public."RoleAssignment"') IS NOT NULL
+     AND to_regclass('public."Role"') IS NOT NULL
+     AND to_regclass('public."OrganizationMembership"') IS NOT NULL
+     AND to_regclass('public."PropertyMembership"') IS NOT NULL
+     AND to_regclass('public."Property"') IS NOT NULL THEN
+    EXECUTE $scope_query$
+      SELECT count(*)
+      FROM public."RoleAssignment" ra
+      JOIN public."Role" r ON r.id = ra."roleId"
+      LEFT JOIN public."OrganizationMembership" om
+        ON om.id = ra."organizationMembershipId"
+      LEFT JOIN public."PropertyMembership" pm
+        ON pm.id = ra."propertyMembershipId"
+      LEFT JOIN public."OrganizationMembership" pom
+        ON pom.id = pm."organizationMembershipId"
+      LEFT JOIN public."Property" p
+        ON p.id = pm."propertyId"
+      WHERE
+        (ra."organizationMembershipId" IS NOT NULL AND r.scope::text <> 'ORGANIZATION')
+        OR (ra."propertyMembershipId" IS NOT NULL AND r.scope::text <> 'PROPERTY')
+        OR (r.scope::text IN ('ORGANIZATION', 'PROPERTY') AND r."organizationId" IS NULL)
+        OR (r.scope::text = 'PLATFORM' AND
+            (ra."organizationMembershipId" IS NOT NULL OR ra."propertyMembershipId" IS NOT NULL))
+        OR (om.id IS NOT NULL AND r."organizationId" IS NOT NULL
+            AND om."organizationId" <> r."organizationId")
+        OR (pom.id IS NOT NULL AND r."organizationId" IS NOT NULL
+            AND pom."organizationId" <> r."organizationId")
+        OR (pm.id IS NOT NULL AND pom."organizationId" <> p."organizationId")
+    $scope_query$ INTO invalid_scope_assignments;
+    RAISE NOTICE 'RoleAssignment rows with scope or tenant consistency violations: %',
+      invalid_scope_assignments;
+  ELSE
+    RAISE NOTICE 'Role scope/tenant consistency diagnostic skipped; one or more required GHOP tables are absent.';
+  END IF;
+END
+$scope_preflight$;
+
 -- Review existing constraints/indexes by name and definition for the
 -- tenant foundation tables. Confirm actual scope/uniqueness coverage.
 SELECT

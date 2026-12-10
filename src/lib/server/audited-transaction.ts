@@ -40,7 +40,7 @@ export async function withAuditedTransaction<T>(
   });
 
   return prisma.$transaction(async (transaction) => {
-    await setDatabaseTenantContext(transaction, context.tenantId, context.subjectId);
+    await setDatabaseTenantContext(transaction, context.tenantId);
     const result = await work(transaction);
 
     await transaction.auditEvent.create({

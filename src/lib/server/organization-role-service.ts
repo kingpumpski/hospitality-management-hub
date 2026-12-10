@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
+import { canDelegatePermissions, isValidOrganizationRoleKey } from "@/security/role-policy";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 
 export class RoleInputError extends Error {
@@ -54,7 +55,7 @@ export async function createOrganizationRole(
 
   const key = input.key.trim().toLowerCase();
   const name = input.name.trim();
-  if (!/^[a-z][a-z0-9-]{1,63}$/.test(key)) throw new RoleInputError("key");
+  if (!isValidOrganizationRoleKey(key)) throw new RoleInputError("key");
   if (!name || name.length > 80) throw new RoleInputError("name");
   if (!Array.isArray(input.permissionCodes) || input.permissionCodes.length < 1 ||
       input.permissionCodes.length > 50) {
@@ -68,7 +69,7 @@ export async function createOrganizationRole(
   if (idempotencyKey.length < 8 || idempotencyKey.length > 128) {
     throw new RoleInputError("idempotencyKey");
   }
-  if (permissionCodes.some((code) => !context.permissions.includes(code))) {
+  if (!canDelegatePermissions(context.permissions, permissionCodes)) {
     throw new RolePermissionEscalationError();
   }
 

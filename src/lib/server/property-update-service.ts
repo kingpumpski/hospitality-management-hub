@@ -22,7 +22,23 @@ export class PropertyUpdateConflictError extends Error {
   }
 }
 
-function stableJson(value: unknown): string {\n  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;\n  if (value && typeof value === "object") {\n    const record = value as Record<string, unknown>;\n    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`).join(",")}}`;\n  }\n  return JSON.stringify(value);\n}\n\nexport class PropertyNotFoundError extends Error {\n  constructor() {\n    super("Property not found");\n    this.name = "PropertyNotFoundError";\n  }\n}\n\nfunction validateUpdate(input: UpdatePropertyInput): UpdatePropertyInput {
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export class PropertyNotFoundError extends Error {
+  constructor() {
+    super("Property not found");
+    this.name = "PropertyNotFoundError";
+  }
+}
+
+function validateUpdate(input: UpdatePropertyInput): UpdatePropertyInput {
   const keys = Object.keys(input);
   if (keys.length === 0) throw new PropertyInputError("body");
 

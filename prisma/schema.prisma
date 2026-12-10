@@ -322,6 +322,7 @@ model OutboxEvent {
   id             String      @id @default(cuid())
   organizationId String
   eventType      String
+  dedupeKey      String      @unique
   aggregateType  String
   aggregateId    String
   payload        Json

@@ -19,7 +19,7 @@
 | GET | `/api/v1/workspaces` | Registered workspace catalogue | Implemented; registry-backed metadata |
 | GET | `/api/v1/workspaces/:module` | Workspace manifest and dependencies | Implemented; registry-backed metadata |
 | GET | `/api/v1/identity/context` | Verified tenant and permission context | Implemented; denies until identity adapter is configured |
-| GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |
+| GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |\n| POST | `/api/v1/properties` | Create organization-owned property | Implemented; requires `property.create`, idempotency key and atomic audit/outbox writes |
 | GET | `/api/v1/properties/:propertyId` | Authorized property detail | Implemented; tenant and property permissions enforced |\n| GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
 
 ## Server-side services

@@ -56,6 +56,9 @@ export async function POST(request: Request) {
     }, idempotencyKey);
     return NextResponse.json({ data: property }, { status: 201 });
   } catch (error) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "invalid_request_body" }, { status: 400 });
+    }
     if (error instanceof PropertyInputError) {
       return NextResponse.json({ error: "invalid_property_input", field: error.field }, { status: 400 });
     }

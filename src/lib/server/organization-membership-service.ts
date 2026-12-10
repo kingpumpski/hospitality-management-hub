@@ -42,7 +42,7 @@ export async function listOrganizationMembers(
       startedAt: true,
       endedAt: true,
       createdAt: true,
-      identity: { select: { id: true, email: true, displayName: true } },
+      identityId: true,
       roleAssignments: {
         where: { role: { scope: "ORGANIZATION" } },
         select: { role: { select: { key: true, name: true } } },
@@ -72,7 +72,7 @@ export async function listOrganizationMembers(
     startedAt: membership.startedAt,
     endedAt: membership.endedAt,
     createdAt: membership.createdAt,
-    identity: membership.identity,
+    identityId: membership.identityId,
     roles: membership.roleAssignments.map(({ role }) => role),
     properties: membership.propertyMemberships.map((propertyMembership) => ({
       id: propertyMembership.id,

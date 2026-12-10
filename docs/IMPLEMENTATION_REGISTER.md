@@ -47,9 +47,10 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Additive Prisma models for organization, identity, memberships, roles, permissions, audit and outbox.
 - Property service applies both property membership and organization ownership filters.
 - Read-only, cursor-paginated organization membership directory enforces `organization.membership.view` and scopes all records to the verified tenant.
+- Organization role catalogue and custom-role creation enforce tenant ownership; creation requires `organization.roles.manage`, audit/outbox transaction and idempotency key.
+- Role permission delegation is deny-by-default: a role manager may grant only permission codes already held by that actor; unit tests are included in CI.
 - Property creation enforces `property.create`, validates business type/timezone, scopes ownership to the trusted tenant, supports idempotency replay, and commits audit/outbox records atomically.
-- Idempotent permission seed ensures the implemented property and organization-membership permission definitions without assigning them to roles.
-- Property creation validates name/type/timezone, binds ownership to the trusted organization, and atomically records audit and outbox events with an idempotency key.
+- Idempotent permission seed ensures property, membership and organization-role permission definitions without assigning them to roles.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.
 - CI validates the Prisma schema and generates the Prisma client before typecheck/build.

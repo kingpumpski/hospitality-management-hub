@@ -4,7 +4,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { getModule, getModuleByRoute, moduleRegistry } from "@/modules/registry";
 
 export function generateStaticParams() {
-  return moduleRegistry.map((module) => ({ slug: module.route.slice(1).split("/") }));
+  return moduleRegistry.map((manifest) => ({ slug: manifest.route.slice(1).split("/") }));
 }
 
 export default async function ModuleRoute({
@@ -36,7 +36,7 @@ export default async function ModuleRoute({
         <section className="ghop-workspace-panel">
           <span className="ghop-panel-label">DEPENDENCY WORKSPACES</span>
           <h2>Required platform capabilities</h2>
-          {dependencies.length ? <ul className="ghop-dependency-list">{dependencies.map((dependency) => dependency && <li key={dependency.key}><a href={dependency.route}>{dependency.name}</a><span>Required dependency</span></li>)}</ul> : <p>No module dependencies are declared in the current registry.</p>}
+          {dependencies.length ? <ul className="ghop-dependency-list">{dependencies.map((dependency) => dependency && <li key={dependency.key}><Link href={dependency.route}>{dependency.name}</Link><span>Required dependency</span></li>)}</ul> : <p>No module dependencies are declared in the current registry.</p>}
         </section>
         <section className="ghop-workspace-panel">
           <span className="ghop-panel-label">ACCESS CONTRACT</span>

@@ -18,7 +18,9 @@
 | GET | `/api/v1/system/health` | Application/database readiness | Implemented; no secrets returned |
 | GET | `/api/v1/workspaces` | Registered workspace catalogue | Implemented; registry-backed metadata |
 | GET | `/api/v1/workspaces/:module` | Workspace manifest and dependencies | Implemented; registry-backed metadata |
-| GET | `/api/v1/properties` | Accessible property list | Implemented; denies until identity adapter is configured |
+| GET | `/api/v1/identity/context` | Verified tenant and permission context | Implemented; denies until identity adapter is configured |
+| GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |
+| GET | `/api/v1/properties/:propertyId` | Authorized property detail | Implemented; tenant and property permissions enforced |
 
 ## Server-side services
 
@@ -26,6 +28,9 @@
 - `src/lib/server/identity-provider.ts`: provider-neutral verified identity adapter contract; current implementation intentionally returns no identity.
 - `src/lib/server/tenant-context.ts`: resolves active database membership and organization/property role grants.
 - `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.
+- `src/lib/server/audited-transaction.ts`: atomic business write, audit record and outbox enqueue.
+
+Tenant selection is a selector only: the server always verifies active membership before returning a context. The context endpoint returns only the signed-in internal identity ID, active tenant/property scope and permission codes.
 - `src/lib/server/audited-transaction.ts`: atomic domain write + audit event + idempotency-keyed outbox enqueue.
 
 ## Identity and authorization boundary

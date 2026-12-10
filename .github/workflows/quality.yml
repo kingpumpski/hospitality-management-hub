@@ -40,6 +40,10 @@ jobs:
           fi
       - name: Install locked dependencies
         run: npm ci --include=optional
+      - name: Validate Prisma schema and generate client
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ghop_ci
+        run: npx prisma validate && npm run db:generate
       - name: Preserve normalized lockfile for repository repair
         uses: actions/upload-artifact@v4
         with:

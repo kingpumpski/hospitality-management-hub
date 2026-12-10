@@ -48,6 +48,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Property service applies both property membership and organization ownership filters.
 - Read-only, cursor-paginated organization membership directory enforces `organization.membership.view` and scopes all records to the verified tenant.
 - Property creation enforces `property.create`, validates business type/timezone, scopes ownership to the trusted tenant, supports idempotency replay, and commits audit/outbox records atomically.
+- Idempotent permission seed ensures the implemented property and organization-membership permission definitions without assigning them to roles.
 - Property creation validates name/type/timezone, binds ownership to the trusted organization, and atomically records audit and outbox events with an idempotency key.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.

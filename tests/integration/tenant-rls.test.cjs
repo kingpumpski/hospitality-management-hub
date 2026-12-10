@@ -81,6 +81,71 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
   assert.deepEqual(tenantAData.rooms.map((row) => row.number), ["A-101"]);
   assert.deepEqual(tenantAData.guests, []);
 
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    await tx.property.create({
+      data: { organizationId: orgA.id, name: "RLS Tenant A New Property", type: "HOTEL" },
+    });
+    await tx.auditEvent.create({
+      data: {
+        organizationId: orgA.id,
+        actorIdentityId: identityA.id,
+        action: "rls.test",
+        entityType: "Property",
+        entityId: propertyA.id,
+      },
+    });
+    await tx.outboxEvent.create({
+      data: {
+        organizationId: orgA.id,
+        eventType: "rls.test",
+        aggregateType: "Property",
+        aggregateId: propertyA.id,
+        dedupeKey: "rls-test:tenant-a",
+        payload: { propertyId: propertyA.id },
+      },
+    });
+  });
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.auditEvent.create({
+      data: {
+        organizationId: orgB.id,
+        actorIdentityId: identityA.id,
+        action: "rls.test.cross-tenant",
+        entityType: "Property",
+        entityId: propertyB.id,
+      },
+    });
+  }));
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.outboxEvent.create({
+      data: {
+        organizationId: orgB.id,
+        eventType: "rls.test.cross-tenant",
+        aggregateType: "Property",
+        aggregateId: propertyB.id,
+        dedupeKey: "rls-test:tenant-b-forbidden",
+        payload: { propertyId: propertyB.id },
+      },
+    });
+  }));
+
   await assert.rejects(() => prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
     await tx.$queryRawUnsafe(

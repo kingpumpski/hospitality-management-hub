@@ -75,7 +75,7 @@ A candidate policy set is stored in `prisma/diagnostics/proposed-tenant-rls.sql`
 - cross-tenant property writes are rejected by RLS;
 - the legacy globally keyed Guest table remains inaccessible to the tenant application role until guest identity is redesigned.
 
-The candidate uses a transaction-local `app.current_organization_id` setting and a non-superuser `ghop_app` role. The current application has not yet propagated that setting through every Prisma query, so these policies are not enabled in application databases. Production activation requires a complete service/query-path audit, a verified transaction context mechanism, role/privilege review, guest model migration and tests under the actual deployment role.
+The candidate uses transaction-local `app.current_identity_issuer` / `app.current_identity_subject` settings for identity-first membership resolution and `app.current_organization_id` for tenant-owned service operations, under a non-superuser `ghop_app` role. The application now has shared transaction-context helpers and tenant context is applied to the current property, membership, role, room-availability and housekeeping service paths, as well as audited mutations. This remains partial coverage: the outbox worker, system jobs, any future direct Prisma query and the full deployment role setup still require review. These policies are not enabled in application databases. Production activation requires a complete service/query-path audit, identity-provider verification, dedicated role/privilege provisioning, guest model migration and tests under the actual deployment role.
 
 ## Open prerequisites
 1. Confirm the production/development database target and migration history.

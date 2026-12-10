@@ -22,7 +22,7 @@ export class PropertyUpdateConflictError extends Error {
   }
 }
 
-function validateUpdate(input: UpdatePropertyInput): UpdatePropertyInput {
+function stableJson(value: unknown): string {\n  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;\n  if (value && typeof value === "object") {\n    const record = value as Record<string, unknown>;\n    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`).join(",")}}`;\n  }\n  return JSON.stringify(value);\n}\n\nexport class PropertyNotFoundError extends Error {\n  constructor() {\n    super("Property not found");\n    this.name = "PropertyNotFoundError";\n  }\n}\n\nfunction validateUpdate(input: UpdatePropertyInput): UpdatePropertyInput {
   const keys = Object.keys(input);
   if (keys.length === 0) throw new PropertyInputError("body");
 
@@ -94,7 +94,7 @@ export async function updateOrganizationProperty(
   });
   if (priorEvent) {
     if (priorEvent.organizationId !== context.tenantId ||
-        JSON.stringify(priorEvent.payload) !== JSON.stringify(payload)) {
+        stableJson(priorEvent.payload) !== stableJson(payload)) {
       throw new PropertyUpdateConflictError();
     }
     return prisma.property.findFirst({
@@ -121,7 +121,7 @@ export async function updateOrganizationProperty(
         where: { id: propertyId, organizationId: context.tenantId },
         data: patch,
       });
-      if (result.count !== 1) return null;
+      if (result.count !== 1) throw new PropertyNotFoundError();
       return transaction.property.findFirst({
         where: { id: propertyId, organizationId: context.tenantId },
         select: { id: true, name: true, type: true, address: true, timezone: true },
@@ -134,7 +134,7 @@ export async function updateOrganizationProperty(
         select: { organizationId: true, payload: true },
       });
       if (event?.organizationId === context.tenantId &&
-          JSON.stringify(event.payload) === JSON.stringify(payload)) {
+          stableJson(event.payload) === stableJson(payload)) {
         return prisma.property.findFirst({
           where: { id: propertyId, organizationId: context.tenantId },
           select: { id: true, name: true, type: true, address: true, timezone: true },

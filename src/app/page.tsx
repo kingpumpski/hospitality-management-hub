@@ -27,7 +27,7 @@ export default function Home() {
           <div className="ghop-section-heading"><h2>{group.title}</h2><span>{group.keys.length} workspaces</span></div>
           <div className="ghop-module-grid">
             {group.keys.map((key) => {
-              const item = moduleRegistry.find((module) => module.key === key);
+              const item = moduleRegistry.find((manifest) => manifest.key === key);
               if (!item) return null;
               return <Link className={`ghop-module-card workspace--${item.design}`} href={item.route} key={item.key}>
                 <span className="ghop-card-tag">{item.activation === "platform" ? "PLATFORM CAPABILITY" : "OPTIONAL MODULE"}</span>

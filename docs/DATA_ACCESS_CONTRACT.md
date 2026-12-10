@@ -3,39 +3,50 @@
 ## Standard request path
 
 1. A page or client component calls a versioned route under `/api/v1`, or a server component calls an exported server service.
-2. The route validates input and delegates to the owning service. Routes do not contain Prisma queries.
-3. The service requires a trusted tenant context created by the authentication adapter. Browser-provided tenant IDs, property IDs, roles and permission arrays are never trusted.
-4. The access policy checks identity, tenant, property scope and permission.
-5. The repository/service applies the authorized scope to every database query.
-6. Mutations (when introduced) validate domain state and write the business record, audit event and outbox event in one database transaction.
-7. Responses use stable JSON contracts and never expose provider credentials or raw database errors.
+2. The route validates input and delegates to the owning service. Routes do not contain business Prisma queries.
+3. The identity adapter returns a provider-verified issuer/subject pair. Email is not an identity key.
+4. The tenant-context resolver finds an active external identity, organization membership and active property memberships in the database.
+5. The authorization policy checks tenant, property and permission grants. Organization grants and property-scoped grants are evaluated separately.
+6. Services apply both membership-derived property scope and organization ownership filters to every database query.
+7. Domain mutations use `withAuditedTransaction` to commit the business change, audit record and outbox event atomically.
+8. API responses use stable JSON contracts and never expose provider credentials, SQL text or raw database errors.
 
 ## Current endpoints
 
 | Method | Route | Purpose | Current state |
 |---|---|---|---|
 | GET | `/api/v1/system/health` | Application/database readiness | Implemented; no secrets returned |
-| GET | `/api/v1/workspaces/:module` | Workspace manifest and dependencies | Implemented; registry-backed metadata only |
+| GET | `/api/v1/workspaces` | Registered workspace catalogue | Implemented; registry-backed metadata |
+| GET | `/api/v1/workspaces/:module` | Workspace manifest and dependencies | Implemented; registry-backed metadata |
+| GET | `/api/v1/properties` | Accessible property list | Implemented; denies until identity adapter is configured |
 
 ## Server-side services
 
-- `src/lib/server/prisma.ts`: one shared Prisma client per runtime process.
-- `src/lib/server/tenant-context.ts`: trusted context contract and deny-by-default gate.
-- `src/lib/server/property-service.ts`: property reads scoped to the authorized property IDs.
+- `src/lib/server/prisma.ts`: shared server-only Prisma client.
+- `src/lib/server/identity-provider.ts`: provider-neutral verified identity adapter contract; current implementation intentionally returns no identity.
+- `src/lib/server/tenant-context.ts`: resolves active database membership and organization/property role grants.
+- `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.
+- `src/lib/server/audited-transaction.ts`: atomic domain write + audit event + idempotency-keyed outbox enqueue.
 
-## Important activation boundary
+## Identity and authorization boundary
 
-No identity provider or membership persistence is configured yet. Consequently, `requireTrustedTenantContext` denies access rather than inventing a user or trusting a browser header. The property service is ready for the future verified identity adapter, but cannot be invoked by public routes as an authenticated user today.
+The identity adapter is deliberately unconfigured and returns `null`. Therefore protected routes return an authentication denial rather than manufacturing a user or trusting browser headers. Once a provider is selected, its server-side session validation must return stable issuer/subject claims; the corresponding ExternalIdentity and memberships must be provisioned before access is granted.
+
+A tenant identifier may be used as a selector when a user belongs to multiple organizations, but the resolver always rechecks active membership in the database. Property-scoped permissions do not become organization-wide permissions.
 
 ## Database migration policy
 
-The existing schema contains live-looking legacy hospitality entities but no verified migration history or confirmed production database. Do not run `prisma migrate dev`, `db push`, destructive SQL, or tenant backfills against an unknown database. The next schema tranche must first establish the migration baseline and backup/restore procedure, then introduce additive organization and membership tables, verify legacy property ownership, and only then enforce tenant constraints and row-level security.
+The Prisma schema now contains additive organization, external identity, membership, role, permission, audit and outbox models. Property.organizationId remains nullable so legacy property rows are not assigned an invented owner. No migration has been generated or applied. First verify the authoritative database, existing migration history, backups and legacy ownership mapping. Only then create and test the additive migration and RLS policies.
+
+## Audit and event delivery
+
+The business mutation, audit event and outbox enqueue must share one database transaction. The outbox `dedupeKey` is unique; consumers must still be idempotent because delivery is at-least-once, not exactly-once. Do not place secrets, payment credentials or unnecessary guest personal data in event payloads. Audit records must not be editable through ordinary business APIs.
 
 ## Error and response conventions
 
 - `400`: malformed input or invalid domain transition.
-- `401`: no verified identity.
-- `403`: identity exists but lacks tenant/property permission.
+- `401`: no verified identity or identity not provisioned.
+- `403`: identity exists but lacks active tenant/property permission.
 - `404`: resource absent within the caller's authorized scope.
 - `409`: uniqueness or concurrency conflict.
 - `422`: valid shape but failed business validation.

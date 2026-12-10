@@ -16,6 +16,10 @@ const permissions = [
     description: "View room inventory and reservation conflicts for assigned properties.",
   },
   {
+    code: "housekeeping.rooms.view",
+    description: "View room status lanes and housekeeping readiness for assigned properties.",
+  },
+  {
     code: "organization.membership.view",
     description: "View organization membership records and assigned property roles.",
   },

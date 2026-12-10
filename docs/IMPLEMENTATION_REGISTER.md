@@ -38,6 +38,8 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-032 | Property configuration lifecycle | Property configuration | In progress | Tenant-scoped update, audit/outbox, idempotency and PostgreSQL integration tests |
 | GHOP-033 | Role assignment scope policy | Identity and security | In progress | PostgreSQL constraints and cross-tenant integration tests |
 | GHOP-034 | Hotel PMS room availability query | Accommodation | In progress | PostgreSQL query tests, property authorization and reservation overlap verification |
+| GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
+| GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
 
 ## Implemented engineering foundations
 
@@ -56,11 +58,13 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Property creation enforces `property.create`, validates business type/timezone, scopes ownership to the trusted tenant, supports idempotency replay, and commits audit/outbox records atomically.
 - Property configuration updates are PATCH-only, require `property.update` on an assigned property, allow only name/type/address/timezone, validate input, and atomically record audit/outbox events with idempotency conflict detection. No property deletion/archive or ownership reassignment is exposed.
 - Hotel PMS exposes a read-only, tenant-scoped room availability query requiring `pms.rooms.view`. It uses explicit-timezone ISO timestamps, half-open stay intervals, excludes cancelled/checked-out/no-show reservations from conflicts, paginates room results and does not expose guest details or claim operational readiness.
+- Housekeeping exposes a read-only, tenant-scoped room status board requiring `housekeeping.rooms.view`, with room counts by status and lanes for ready, cleaning, inspection and out-of-service. Task assignment, cleaning checklists and status transitions are not represented as implemented because the current schema has no housekeeping task entity.
+- Housekeeping exposes a read-only, tenant-scoped room status board requiring `housekeeping.rooms.view`, with room counts by status and lanes for ready, cleaning, inspection and out-of-service. Task assignment, cleaning checklists and status transitions are not represented as implemented because the current schema has no housekeeping task entity.
 - Idempotent permission seed ensures property, membership and organization-role permission definitions without assigning them to roles.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.
 - Read-only PostgreSQL tenant-foundation preflight inventories schema, migration metadata, RLS flags, legacy property ownership, role-assignment cardinality, role-scope/tenant consistency and indexes; it performs no data or schema changes.
-- CI validates the Prisma schema, tests module/access/role delegation/role assignment/room availability policies, and generates the Prisma client before typecheck/build.
+- CI validates the Prisma schema, tests module/access/role delegation/role assignment/room availability/housekeeping policies, and generates the Prisma client before typecheck/build.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 

@@ -24,6 +24,12 @@ Tenant and organization administration; identity and access; scoped permissions;
 - Reservation creation remains gated on tenant-safe guest identity, PostgreSQL double-booking protection and migration verification.
 | Front desk | Check-in/out, room assignment, guest requests | Reception desk with arrival/departure lanes |
 | Housekeeping | Room tasks, cleaning, inspections, readiness | Room-status board with task queues |
+
+### Current housekeeping implementation slice
+- Read-only room status board at `GET /api/v1/properties/{propertyId}/housekeeping/rooms`.
+- Requires `housekeeping.rooms.view` and verified property membership in the active organization.
+- Returns room status counts and explicit lanes for clean, dirty, in-progress, inspection and out-of-service rooms.
+- Does not claim to create housekeeping tasks, assign attendants, run checklists or transition room states; those require a dedicated task/work-order model and audited write workflow.
 | Laundry | Linen inventory, batches, provider dispatch, loss | Batch and linen movement tracker |
 | Room service | Guest orders, dispatch, delivery proof, folio posting | Delivery dispatch board |
 | Kitchen & production | KDS, prep batches, recipes, quality and temperatures | Ticket lanes, prep timeline and production board |

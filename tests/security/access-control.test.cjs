@@ -10,12 +10,42 @@ const context = {
   permissions: ["reservation.read", "reservation.create"],
 };
 
-test("allows a permission within the verified tenant and property scope", () => {
+test("allows an organization-level grant inside the verified tenant and property scope", () => {
   assert.deepEqual(authorize(context, {
     permission: "reservation.read",
     tenantId: "tenant-a",
     propertyId: "property-1",
   }), { allowed: true });
+});
+
+test("allows a property-level grant only at the assigned property", () => {
+  const scoped = {
+    ...context,
+    permissions: [],
+    propertyPermissions: { "property-1": ["room.status.update"] },
+  };
+  assert.deepEqual(authorize(scoped, {
+    permission: "room.status.update",
+    tenantId: "tenant-a",
+    propertyId: "property-1",
+  }), { allowed: true });
+  assert.deepEqual(authorize(scoped, {
+    permission: "room.status.update",
+    tenantId: "tenant-a",
+    propertyId: "property-2",
+  }), { allowed: false, reason: "property_scope_mismatch" });
+});
+
+test("does not apply a property-only grant to tenant-wide requests", () => {
+  const scoped = {
+    ...context,
+    permissions: [],
+    propertyPermissions: { "property-1": ["room.status.update"] },
+  };
+  assert.deepEqual(authorize(scoped, {
+    permission: "room.status.update",
+    tenantId: "tenant-a",
+  }), { allowed: false, reason: "permission_missing" });
 });
 
 test("denies unauthenticated contexts", () => {

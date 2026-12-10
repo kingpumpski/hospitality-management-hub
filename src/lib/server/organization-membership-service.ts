@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@/lib/server/prisma";
+import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 
 export class InvalidMembershipCursorError extends Error {
@@ -22,15 +22,16 @@ export async function listOrganizationMembers(
   assertTenantAccess(context, { permission: "organization.membership.view" });
 
   const limit = Math.min(100, Math.max(1, Math.trunc(options.limit) || 25));
+  return withTenantDatabaseContext(context.tenantId, async (transaction) => {
   if (options.cursor) {
-    const cursorExists = await prisma.organizationMembership.findFirst({
+    const cursorExists = await transaction.organizationMembership.findFirst({
       where: { id: options.cursor, organizationId: context.tenantId },
       select: { id: true },
     });
     if (!cursorExists) throw new InvalidMembershipCursorError();
   }
 
-  const rows = await prisma.organizationMembership.findMany({
+  const rows = await transaction.organizationMembership.findMany({
     where: { organizationId: context.tenantId },
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
     take: limit + 1,
@@ -41,7 +42,7 @@ export async function listOrganizationMembers(
       startedAt: true,
       endedAt: true,
       createdAt: true,
-      identity: { select: { id: true, email: true, displayName: true } },
+      identityId: true,
       roleAssignments: {
         where: { role: { scope: "ORGANIZATION" } },
         select: { role: { select: { key: true, name: true } } },
@@ -71,7 +72,7 @@ export async function listOrganizationMembers(
     startedAt: membership.startedAt,
     endedAt: membership.endedAt,
     createdAt: membership.createdAt,
-    identity: membership.identity,
+    identityId: membership.identityId,
     roles: membership.roleAssignments.map(({ role }) => role),
     properties: membership.propertyMemberships.map((propertyMembership) => ({
       id: propertyMembership.id,
@@ -92,4 +93,5 @@ export async function listOrganizationMembers(
       nextCursor: hasMore ? rows[limit - 1]?.id ?? null : null,
     },
   };
+  });
 }

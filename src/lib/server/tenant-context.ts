@@ -1,7 +1,10 @@
 import "server-only";
 import { authorize, type AccessContext, type AccessRequest } from "@/security/access-control";
-import { prisma } from "@/lib/server/prisma";
 import { getVerifiedIdentity } from "@/lib/server/identity-provider";
+import {
+  withIdentityDatabaseContext,
+  withTenantDatabaseContext,
+} from "@/lib/server/tenant-database";
 
 export interface TrustedTenantContext extends AccessContext {
   tenantId: string;
@@ -35,7 +38,9 @@ function permissionCodes(assignments: PermissionGrant[]): string[] {
 
 /**
  * The optional tenant ID is only a membership selector, never proof of access.
- * Identity comes exclusively from the configured server-side provider adapter.
+ * Verified issuer/subject claims establish identity context first. The selected
+ * organization context is then set inside a separate transaction before any
+ * tenant-scoped membership, role or property data is loaded.
  */
 export async function requireTrustedTenantContext(
   requestedTenantId?: string,
@@ -43,24 +48,30 @@ export async function requireTrustedTenantContext(
   const verified = await getVerifiedIdentity();
   if (!verified) throw new AccessDeniedError("unauthenticated");
 
-  const identity = await prisma.externalIdentity.findUnique({
-    where: { issuer_subject: { issuer: verified.issuer, subject: verified.subject } },
-    select: { id: true },
-  });
-  if (!identity) throw new AccessDeniedError("identity_not_provisioned");
+  const identityResolution = await withIdentityDatabaseContext(verified, async (transaction) => {
+    const identity = await transaction.externalIdentity.findUnique({
+      where: { issuer_subject: { issuer: verified.issuer, subject: verified.subject } },
+      select: { id: true },
+    });
+    if (!identity) return null;
 
-  const now = new Date();
-  const memberships = await prisma.organizationMembership.findMany({
-    where: {
-      identityId: identity.id,
-      status: "ACTIVE",
-      startedAt: { lte: now },
-      OR: [{ endedAt: null }, { endedAt: { gt: now } }],
-      organization: { status: "ACTIVE" },
-      ...(requestedTenantId ? { organizationId: requestedTenantId } : {}),
-    },
-    select: { id: true, organizationId: true },
+    const now = new Date();
+    const memberships = await transaction.organizationMembership.findMany({
+      where: {
+        identityId: identity.id,
+        status: "ACTIVE",
+        startedAt: { lte: now },
+        OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+        organization: { status: "ACTIVE" },
+        ...(requestedTenantId ? { organizationId: requestedTenantId } : {}),
+      },
+      select: { id: true, organizationId: true },
+    });
+    return { identity, memberships };
   });
+
+  if (!identityResolution) throw new AccessDeniedError("identity_not_provisioned");
+  const { identity, memberships } = identityResolution;
 
   if (memberships.length === 0) throw new AccessDeniedError("active_membership_not_found");
   if (!requestedTenantId && memberships.length > 1) {
@@ -68,34 +79,39 @@ export async function requireTrustedTenantContext(
   }
 
   const membership = memberships[0];
-  const fullMembership = await prisma.organizationMembership.findFirst({
-    where: {
-      id: membership.id,
-      status: "ACTIVE",
-      startedAt: { lte: now },
-      OR: [{ endedAt: null }, { endedAt: { gt: now } }],
-    },
-    include: {
-      roleAssignments: {
-        where: { role: { scope: "ORGANIZATION" } },
-        include: { role: { include: { permissions: { include: { permission: true } } } } },
+  const now = new Date();
+  const fullMembership = await withTenantDatabaseContext(
+    membership.organizationId,
+    (transaction) => transaction.organizationMembership.findFirst({
+      where: {
+        id: membership.id,
+        organizationId: membership.organizationId,
+        status: "ACTIVE",
+        startedAt: { lte: now },
+        OR: [{ endedAt: null }, { endedAt: { gt: now } }],
       },
-      propertyMemberships: {
-        where: {
-          status: "ACTIVE",
-          startedAt: { lte: now },
-          OR: [{ endedAt: null }, { endedAt: { gt: now } }],
-          property: { organizationId: membership.organizationId },
+      include: {
+        roleAssignments: {
+          where: { role: { scope: "ORGANIZATION" } },
+          include: { role: { include: { permissions: { include: { permission: true } } } } },
         },
-        include: {
-          roleAssignments: {
-            where: { role: { scope: "PROPERTY" } },
-            include: { role: { include: { permissions: { include: { permission: true } } } } },
+        propertyMemberships: {
+          where: {
+            status: "ACTIVE",
+            startedAt: { lte: now },
+            OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+            property: { organizationId: membership.organizationId },
+          },
+          include: {
+            roleAssignments: {
+              where: { role: { scope: "PROPERTY" } },
+              include: { role: { include: { permissions: { include: { permission: true } } } } },
+            },
           },
         },
       },
-    },
-  });
+    }),
+  );
   if (!fullMembership) throw new AccessDeniedError("active_membership_not_found");
 
   const propertyPermissions: Record<string, string[]> = {};

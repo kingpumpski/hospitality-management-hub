@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { prisma } from "@/lib/server/prisma";
+import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import { Prisma, type PropertyType } from "@prisma/client";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
@@ -45,15 +45,19 @@ export async function createOrganizationProperty(
   assertTenantAccess(context, { permission: "property.create" });
 
   const dedupeKey = `property.create:${context.tenantId}:${idempotencyKey}`;
-  const priorEvent = await prisma.outboxEvent.findUnique({
-    where: { dedupeKey },
-    select: { aggregateId: true, organizationId: true },
-  });
+  const priorEvent = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+    transaction.outboxEvent.findUnique({
+      where: { dedupeKey },
+      select: { aggregateId: true, organizationId: true },
+    }),
+  );
   if (priorEvent?.organizationId === context.tenantId) {
-    const priorProperty = await prisma.property.findFirst({
-      where: { id: priorEvent.aggregateId, organizationId: context.tenantId },
-      select: { id: true, name: true, type: true, address: true, timezone: true },
-    });
+    const priorProperty = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+      transaction.property.findFirst({
+        where: { id: priorEvent.aggregateId, organizationId: context.tenantId },
+        select: { id: true, name: true, type: true, address: true, timezone: true },
+      }),
+    );
     if (priorProperty) return priorProperty;
   }
 
@@ -87,15 +91,19 @@ export async function createOrganizationProperty(
   }));
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      const event = await prisma.outboxEvent.findUnique({
-        where: { dedupeKey },
-        select: { aggregateId: true, organizationId: true },
-      });
+      const event = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+        transaction.outboxEvent.findUnique({
+          where: { dedupeKey },
+          select: { aggregateId: true, organizationId: true },
+        }),
+      );
       if (event?.organizationId === context.tenantId) {
-        const existing = await prisma.property.findFirst({
-          where: { id: event.aggregateId, organizationId: context.tenantId },
-          select: { id: true, name: true, type: true, address: true, timezone: true },
-        });
+        const existing = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+          transaction.property.findFirst({
+            where: { id: event.aggregateId, organizationId: context.tenantId },
+            select: { id: true, name: true, type: true, address: true, timezone: true },
+          }),
+        );
         if (existing) return existing;
       }
     }

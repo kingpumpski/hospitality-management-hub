@@ -13,6 +13,7 @@ $role$;
 GRANT USAGE ON SCHEMA public TO ghop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
 GRANT INSERT, UPDATE ON "Property" TO ghop_app;
+GRANT INSERT ON "Role", "RolePermission", "AuditEvent", "OutboxEvent" TO ghop_app;
 
 CREATE OR REPLACE FUNCTION ghop_current_organization_id()
 RETURNS text
@@ -30,13 +31,38 @@ CREATE POLICY "Organization_tenant_isolation" ON "Organization"
 
 ALTER TABLE "ExternalIdentity" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ExternalIdentity" FORCE ROW LEVEL SECURITY;
-CREATE POLICY "ExternalIdentity_tenant_isolation" ON "ExternalIdentity"
+-- ExternalIdentity is queried only during verified issuer/subject resolution.
+-- Tenant membership projections use identityId and do not expose other identities' contact fields.
+
+CREATE POLICY "ExternalIdentity_verified_claim_lookup" ON "ExternalIdentity"
   FOR SELECT TO ghop_app
   USING (
-    EXISTS (
-      SELECT 1 FROM "OrganizationMembership" om
-      WHERE om."identityId" = "ExternalIdentity".id
-        AND om."organizationId" = ghop_current_organization_id()
+    ghop_current_organization_id() IS NULL
+    AND "issuer" = NULLIF(current_setting('app.current_identity_issuer', true), '')
+    AND "subject" = NULLIF(current_setting('app.current_identity_subject', true), '')
+  );
+
+CREATE OR REPLACE FUNCTION ghop_current_identity_id()
+RETURNS text
+LANGUAGE sql
+STABLE
+AS $identity$
+  SELECT id
+  FROM "ExternalIdentity"
+  WHERE "issuer" = NULLIF(current_setting('app.current_identity_issuer', true), '')
+    AND "subject" = NULLIF(current_setting('app.current_identity_subject', true), '')
+  LIMIT 1
+$identity$;
+
+CREATE POLICY "Organization_verified_membership_lookup" ON "Organization"
+  FOR SELECT TO ghop_app
+  USING (
+    ghop_current_organization_id() IS NULL
+    AND EXISTS (
+      SELECT 1
+      FROM "OrganizationMembership" om
+      WHERE om."organizationId" = "Organization".id
+        AND om."identityId" = ghop_current_identity_id()
     )
   );
 
@@ -46,6 +72,10 @@ CREATE POLICY "OrganizationMembership_tenant_isolation" ON "OrganizationMembersh
   FOR ALL TO ghop_app
   USING ("organizationId" = ghop_current_organization_id())
   WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+CREATE POLICY "OrganizationMembership_verified_identity_lookup" ON "OrganizationMembership"
+  FOR SELECT TO ghop_app
+  USING (ghop_current_organization_id() IS NULL AND "identityId" = ghop_current_identity_id());
 
 ALTER TABLE "Property" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Property" FORCE ROW LEVEL SECURITY;
@@ -269,6 +299,10 @@ ALTER TABLE "OutboxEvent" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "OutboxEvent_tenant_isolation" ON "OutboxEvent"
   FOR SELECT TO ghop_app
   USING ("organizationId" = ghop_current_organization_id());
+
+CREATE POLICY "OutboxEvent_tenant_enqueue" ON "OutboxEvent"
+  FOR INSERT TO ghop_app
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
 
 -- Guest remains globally keyed in the legacy schema. Deny direct tenant-app
 -- access until a tenant-owned guest identity model and migration are approved.

@@ -42,7 +42,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-036 | PMS and housekeeping operational workspace UI | UX Platform + modules | In progress | Browser tests, authenticated API integration and accessibility review |
 | GHOP-037 | PostgreSQL role assignment integrity tests | Data and security | In progress | Production-baseline migration review, RLS tests and backup/restore evidence |
 | GHOP-038 | PostgreSQL tenant RLS isolation verification | Data security | In progress | Application tenant-context propagation, guest identity redesign and production role review |
-| GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
+| GHOP-039 | Transaction-local tenant context propagation | Security and data access | In progress | Full Prisma query-path audit, worker role separation and live identity-provider integration |
 
 ## Implemented engineering foundations
 
@@ -54,6 +54,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Database-backed active membership resolution and organization/property-scoped role permissions.
 - Additive Prisma models for organization, identity, memberships, roles, permissions, audit and outbox.
 - Property service applies both property membership and organization ownership filters.
+- Tenant context is now resolved in two stages: verified issuer/subject claims establish identity context for membership discovery, then the selected organization ID is set transaction-locally for tenant-scoped reads and audited mutations. The shared helper is used by property, membership, role, PMS and housekeeping services; system/worker query paths still need separate review.
 - Read-only, cursor-paginated organization membership directory enforces `organization.membership.view` and scopes all records to the verified tenant.
 - Organization role catalogue and custom-role creation enforce tenant ownership; creation requires `organization.roles.manage`, audit/outbox transaction and idempotency key.
 - Role permission delegation is deny-by-default: a role manager may grant only permission codes already held by that actor; unit tests are included in CI.

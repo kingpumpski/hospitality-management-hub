@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
+import { setDatabaseTenantContext } from "@/lib/server/tenant-database";
 import {
   assertTenantAccess,
   type TrustedTenantContext,
@@ -39,6 +40,7 @@ export async function withAuditedTransaction<T>(
   });
 
   return prisma.$transaction(async (transaction) => {
+    await setDatabaseTenantContext(transaction, context.tenantId);
     const result = await work(transaction);
 
     await transaction.auditEvent.create({

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/server/prisma";
+import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import { canDelegatePermissions, isValidOrganizationRoleKey } from "@/security/role-policy";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
@@ -29,7 +29,7 @@ export class UnknownRolePermissionError extends Error {
 
 export async function listOrganizationRoles(context: TrustedTenantContext) {
   assertTenantAccess(context, { permission: "organization.roles.view" });
-  return prisma.role.findMany({
+  return withTenantDatabaseContext(context.tenantId, (transaction) => transaction.role.findMany({
     where: { organizationId: context.tenantId, scope: "ORGANIZATION" },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     select: {
@@ -43,7 +43,7 @@ export async function listOrganizationRoles(context: TrustedTenantContext) {
         orderBy: { permission: { code: "asc" } },
       },
     },
-  });
+  }));
 }
 
 export async function createOrganizationRole(
@@ -74,18 +74,20 @@ export async function createOrganizationRole(
   }
 
   const dedupeKey = `role.create:${context.tenantId}:${idempotencyKey}`;
-  const previous = await prisma.outboxEvent.findUnique({
-    where: { dedupeKey },
-    select: { aggregateId: true, organizationId: true },
-  });
+  const previous = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+    transaction.outboxEvent.findUnique({
+      where: { dedupeKey },
+      select: { aggregateId: true, organizationId: true },
+    }),
+  );
   if (previous?.organizationId === context.tenantId) {
-    const existing = await prisma.role.findFirst({
+    const existing = await withTenantDatabaseContext(context.tenantId, (transaction) => transaction.role.findFirst({
       where: { id: previous.aggregateId, organizationId: context.tenantId, scope: "ORGANIZATION" },
       select: {
         id: true, key: true, name: true, isSystem: true, createdAt: true,
         permissions: { select: { permission: { select: { code: true, description: true } } } },
       },
-    });
+    }));
     if (existing) return existing;
   }
 
@@ -128,18 +130,20 @@ export async function createOrganizationRole(
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      const event = await prisma.outboxEvent.findUnique({
-        where: { dedupeKey },
-        select: { aggregateId: true, organizationId: true },
-      });
+      const event = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+        transaction.outboxEvent.findUnique({
+          where: { dedupeKey },
+          select: { aggregateId: true, organizationId: true },
+        }),
+      );
       if (event?.organizationId === context.tenantId) {
-        const existing = await prisma.role.findFirst({
+        const existing = await withTenantDatabaseContext(context.tenantId, (transaction) => transaction.role.findFirst({
           where: { id: event.aggregateId, organizationId: context.tenantId, scope: "ORGANIZATION" },
           select: {
             id: true, key: true, name: true, isSystem: true, createdAt: true,
             permissions: { select: { permission: { select: { code: true, description: true } } } },
           },
-        });
+        }));
         if (existing) return existing;
       }
     }

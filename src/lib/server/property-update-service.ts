@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma, type PropertyType } from "@prisma/client";
-import { prisma } from "@/lib/server/prisma";
+import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import { PropertyInputError } from "@/lib/server/property-write-service";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import {
@@ -93,10 +93,12 @@ export async function updateOrganizationProperty(
 
   assertTenantAccess(context, { permission: "property.update", propertyId });
 
-  const current = await prisma.property.findFirst({
-    where: { id: propertyId, organizationId: context.tenantId },
-    select: { id: true },
-  });
+  const current = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+    transaction.property.findFirst({
+      where: { id: propertyId, organizationId: context.tenantId },
+      select: { id: true },
+    }),
+  );
   if (!current) return null;
 
   const dedupeKey = `property.update:${context.tenantId}:${propertyId}:${idempotencyKey}`;
@@ -105,19 +107,23 @@ export async function updateOrganizationProperty(
     propertyId,
     changes: serializedPatch,
   } satisfies Prisma.InputJsonObject;
-  const priorEvent = await prisma.outboxEvent.findUnique({
-    where: { dedupeKey },
-    select: { organizationId: true, payload: true },
-  });
+  const priorEvent = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+    transaction.outboxEvent.findUnique({
+      where: { dedupeKey },
+      select: { organizationId: true, payload: true },
+    }),
+  );
   if (priorEvent) {
     if (priorEvent.organizationId !== context.tenantId ||
         stableJson(priorEvent.payload) !== stableJson(payload)) {
       throw new PropertyUpdateConflictError();
     }
-    return prisma.property.findFirst({
-      where: { id: propertyId, organizationId: context.tenantId },
-      select: { id: true, name: true, type: true, address: true, timezone: true },
-    });
+    return withTenantDatabaseContext(context.tenantId, (transaction) =>
+      transaction.property.findFirst({
+        where: { id: propertyId, organizationId: context.tenantId },
+        select: { id: true, name: true, type: true, address: true, timezone: true },
+      }),
+    );
   }
 
   try {
@@ -146,16 +152,20 @@ export async function updateOrganizationProperty(
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      const event = await prisma.outboxEvent.findUnique({
-        where: { dedupeKey },
-        select: { organizationId: true, payload: true },
-      });
+      const event = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+        transaction.outboxEvent.findUnique({
+          where: { dedupeKey },
+          select: { organizationId: true, payload: true },
+        }),
+      );
       if (event?.organizationId === context.tenantId &&
           stableJson(event.payload) === stableJson(payload)) {
-        return prisma.property.findFirst({
-          where: { id: propertyId, organizationId: context.tenantId },
-          select: { id: true, name: true, type: true, address: true, timezone: true },
-        });
+        return withTenantDatabaseContext(context.tenantId, (transaction) =>
+          transaction.property.findFirst({
+            where: { id: propertyId, organizationId: context.tenantId },
+            select: { id: true, name: true, type: true, address: true, timezone: true },
+          }),
+        );
       }
       throw new PropertyUpdateConflictError();
     }

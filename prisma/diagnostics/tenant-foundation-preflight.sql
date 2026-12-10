@@ -68,7 +68,20 @@ DECLARE
   property_total bigint;
   property_assigned bigint;
   assignment_invalid bigint;
+  migration_rows bigint;
+  unfinished_migrations bigint;
 BEGIN
+  IF to_regclass('public._prisma_migrations') IS NOT NULL THEN
+    EXECUTE 'SELECT count(*) FROM public._prisma_migrations' INTO migration_rows;
+    EXECUTE 'SELECT count(*) FROM public._prisma_migrations
+      WHERE finished_at IS NULL AND rolled_back_at IS NULL'
+      INTO unfinished_migrations;
+    RAISE NOTICE 'Prisma migration records: %, unfinished/unrolled-back records: %',
+      migration_rows, unfinished_migrations;
+  ELSE
+    RAISE NOTICE 'public._prisma_migrations is absent; migration history must be established from the database owner and deployment records.';
+  END IF;
+
   IF to_regclass('public."Property"') IS NOT NULL THEN
     SELECT EXISTS (
       SELECT 1

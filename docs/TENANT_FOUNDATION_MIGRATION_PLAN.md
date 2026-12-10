@@ -2,7 +2,7 @@
 
 ## Objective
 
-Introduce organization ownership and tenant-safe identity without breaking existing property and hospitality records. This plan is additive and staged. No production database has been changed.
+Introduce organization ownership and tenant-safe identity without breaking existing property and hospitality records. The Prisma schema now contains additive identity and governance models. No migration has been generated or applied, and no production database has been changed.
 
 ## Phase 0 — inventory and baseline
 - Confirm the authoritative database and current migration history.
@@ -14,16 +14,16 @@ Introduce organization ownership and tenant-safe identity without breaking exist
 
 **Gate:** no migration until the actual target database and current schema state are verified.
 
-## Phase 1 — additive ownership tables
-Proposed models:
-- Organization: tenant root, display/legal name, status, locale, timezone and timestamps.
-- ExternalIdentity: internal user link plus unique issuer/subject pair.
-- OrganizationMembership: user, organization, status, effective dates.
-- PropertyMembership: organization membership, property, status and effective dates.
-- Role and Permission: normalized authorization vocabulary.
-- MembershipRole: scoped role assignment with optional property scope.
+## Phase 1 — additive ownership and identity schema (schema drafted)
+The Prisma schema now defines:
+- Organization with status, locale and timezone.
+- ExternalIdentity keyed by unique issuer/subject pair; email is not an identity key.
+- OrganizationMembership and PropertyMembership with status and effective dates.
+- Role, Permission, RolePermission and scoped RoleAssignment.
+- Nullable Property.organizationId and organization relation.
+- AuditEvent and OutboxEvent, including a unique outbox deduplication key.
 
-Add a nullable `organizationId` to Property and index it. Do not yet enforce non-null ownership or enable RLS.
+Property.organizationId is intentionally nullable. The schema is not a migration and must not be treated as deployed. Role-assignment scope constraints and RLS policies still require database-level enforcement in the migration.
 
 ## Phase 2 — controlled legacy backfill
 - Create or confirm one organization owner for each existing property using verified business ownership data.
@@ -43,7 +43,8 @@ Add a nullable `organizationId` to Property and index it. Do not yet enforce non
 - Review guest deduplication separately; guest identity may span properties only under explicit privacy and consent rules.
 
 ## Phase 4 — RLS and service integration
-- Set a trusted tenant context inside each database transaction from verified server identity and membership.
+- Configure a verified identity-provider adapter and active membership provisioning.
+- Set trusted tenant context inside each database transaction from verified server identity and membership.
 - Enable RLS with deny-by-default policies.
 - Test direct SQL access under each application role.
 - Ensure service-role credentials are never exposed to browser clients.

@@ -13,14 +13,9 @@ export interface VerifiedDatabaseIdentity {
 export async function setDatabaseTenantContext(
   transaction: TenantDatabaseTransaction,
   tenantId: string,
-  identityId?: string,
 ): Promise<void> {
   if (!tenantId || tenantId.length > 256) throw new Error("Invalid tenant database context");
   await transaction.$queryRaw`SELECT set_config('app.current_organization_id', ${tenantId}, true)`;
-  if (identityId) {
-    if (identityId.length > 256) throw new Error("Invalid verified identity ID");
-    await transaction.$queryRaw`SELECT set_config('app.current_identity_id', ${identityId}, true)`;
-  }
 }
 
 /** Set transaction-local identity claims before resolving organization memberships. */
@@ -40,10 +35,9 @@ export async function setDatabaseIdentityContext(
 export async function withTenantDatabaseContext<T>(
   tenantId: string,
   work: (transaction: TenantDatabaseTransaction) => Promise<T>,
-  identityId?: string,
 ): Promise<T> {
   return prisma.$transaction(async (transaction) => {
-    await setDatabaseTenantContext(transaction, tenantId, identityId);
+    await setDatabaseTenantContext(transaction, tenantId);
     return work(transaction);
   });
 }

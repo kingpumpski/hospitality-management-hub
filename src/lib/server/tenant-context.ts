@@ -111,7 +111,6 @@ export async function requireTrustedTenantContext(
         },
       },
     }),
-    identity.id,
   );
   if (!fullMembership) throw new AccessDeniedError("active_membership_not_found");
 

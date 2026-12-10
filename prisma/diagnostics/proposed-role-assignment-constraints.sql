@@ -159,7 +159,7 @@ END;
 $$;
 
 CREATE TRIGGER "RoleAssignment_validate_scope"
-  BEFORE INSERT OR UPDATE OF "roleId", "organizationMembershipId", "propertyMembershipId"
+  AFTER INSERT OR UPDATE OF "roleId", "organizationMembershipId", "propertyMembershipId"
   ON "RoleAssignment"
   FOR EACH ROW
   EXECUTE FUNCTION ghop_role_assignment_validate_trigger();

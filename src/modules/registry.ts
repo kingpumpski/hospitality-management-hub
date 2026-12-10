@@ -76,10 +76,21 @@ export function getModule(key: ModuleKey): ModuleManifest | undefined {
   return moduleRegistry.find((module) => module.key === key);
 }
 
+export interface ModuleDependencyValidation {
+  valid: boolean;
+  missing: Array<{ module: ModuleKey; dependency: ModuleKey }>;
+  unknown: string[];
+  duplicates: ModuleKey[];
+}
+
+/** Validate a requested activation set without silently enabling dependencies. */
 export function validateModuleDependencies(
   enabled: readonly ModuleKey[],
-): { valid: boolean; missing: Array<{ module: ModuleKey; dependency: ModuleKey }> } {
+): ModuleDependencyValidation {
+  const known = new Set(moduleRegistry.map((module) => module.key));
   const enabledSet = new Set(enabled);
+  const duplicates = enabled.filter((key, index) => enabled.indexOf(key) !== index);
+  const unknown = [...new Set(enabled.filter((key) => !known.has(key)))];
   const missing = moduleRegistry.flatMap((module) =>
     enabledSet.has(module.key)
       ? module.dependencies
@@ -87,7 +98,56 @@ export function validateModuleDependencies(
           .map((dependency) => ({ module: module.key, dependency }))
       : [],
   );
-  return { valid: missing.length === 0, missing };
+  return { valid: missing.length === 0 && unknown.length === 0 && duplicates.length === 0, missing, unknown, duplicates };
+}
+
+/** Return the transitive dependency closure in deterministic dependency-first order. */
+export function resolveModuleDependencies(requested: readonly ModuleKey[]): ModuleKey[] {
+  const known = new Set(moduleRegistry.map((module) => module.key));
+  const result: ModuleKey[] = [];
+  const visiting = new Set<ModuleKey>();
+  const visited = new Set<ModuleKey>();
+
+  function visit(key: ModuleKey): void {
+    if (!known.has(key)) throw new Error(`Unknown module: ${key}`);
+    if (visiting.has(key)) throw new Error(`Module dependency cycle detected at: ${key}`);
+    if (visited.has(key)) return;
+    visiting.add(key);
+    const manifest = getModule(key);
+    if (!manifest) throw new Error(`Unknown module: ${key}`);
+    manifest.dependencies.forEach(visit);
+    visiting.delete(key);
+    visited.add(key);
+    result.push(key);
+  }
+
+  requested.forEach(visit);
+  return result;
+}
+
+/** Detect malformed registry metadata early (duplicate keys/routes, bad references, cycles). */
+export function validateModuleRegistry(): string[] {
+  const errors: string[] = [];
+  const keys = new Set<ModuleKey>();
+  const routes = new Set<string>();
+  for (const module of moduleRegistry) {
+    if (keys.has(module.key)) errors.push(`Duplicate module key: ${module.key}`);
+    keys.add(module.key);
+    if (routes.has(module.route)) errors.push(`Duplicate module route: ${module.route}`);
+    routes.add(module.route);
+    if (module.dependencies.includes(module.key)) errors.push(`Self dependency: ${module.key}`);
+    for (const dependency of module.dependencies) {
+      if (!moduleRegistry.some((candidate) => candidate.key === dependency)) {
+        errors.push(`Unknown dependency: ${module.key} -> ${dependency}`);
+      }
+    }
+  }
+  try {
+    moduleRegistry.forEach((module) => resolveModuleDependencies([module.key]));
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : "Unknown dependency graph error");
+  }
+  return errors;
 }
 
 export function getModulesForBusinessType(type: BusinessType): readonly ModuleManifest[] {

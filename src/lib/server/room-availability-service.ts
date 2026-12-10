@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@/lib/server/prisma";
+import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 import { isValidAvailabilityWindow } from "@/modules/hotel-pms/availability-policy";
 
@@ -33,22 +33,26 @@ export async function listRoomAvailability(
     throw new RoomAvailabilityInputError("window");
   }
 
-  const property = await prisma.property.findFirst({
-    where: { id: propertyId, organizationId: context.tenantId },
-    select: { id: true },
-  });
+  const property = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+    transaction.property.findFirst({
+      where: { id: propertyId, organizationId: context.tenantId },
+      select: { id: true },
+    }),
+  );
   if (!property) return null;
 
   const limit = Math.min(100, Math.max(1, Math.trunc(options.limit ?? 25) || 25));
   if (options.cursor) {
-    const cursorExists = await prisma.room.findFirst({
-      where: { id: options.cursor, propertyId },
-      select: { id: true },
-    });
+    const cursorExists = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+      transaction.room.findFirst({
+        where: { id: options.cursor, propertyId },
+        select: { id: true },
+      }),
+    );
     if (!cursorExists) throw new InvalidRoomCursorError();
   }
 
-  const rows = await prisma.room.findMany({
+  const rows = await withTenantDatabaseContext(context.tenantId, (transaction) => transaction.room.findMany({
     where: { propertyId },
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
     take: limit + 1,
@@ -75,7 +79,7 @@ export async function listRoomAvailability(
         },
       },
     },
-  });
+  }));
 
   const hasMore = rows.length > limit;
   const data = rows.slice(0, limit).map((room) => ({

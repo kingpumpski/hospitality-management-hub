@@ -8,6 +8,10 @@ const permissions = [
     description: "Create a property owned by the active organization.",
   },
   {
+    code: "property.update",
+    description: "Update configuration fields of an assigned property within the active organization.",
+  },
+  {
     code: "organization.membership.view",
     description: "View organization membership records and assigned property roles.",
   },

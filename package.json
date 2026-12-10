@@ -12,7 +12,8 @@
     "test:registry": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --outDir .test-build src/modules/registry.ts && node --test tests/modules/registry.test.cjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:registry && npm run test:security",
-    "test:security": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .security-build src/security/access-control.ts && node --test tests/security/access-control.test.cjs"
+    "test:security": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .security-build src/security/access-control.ts && node --test tests/security/access-control.test.cjs",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

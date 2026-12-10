@@ -33,7 +33,8 @@ ALTER TABLE "ExternalIdentity" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "ExternalIdentity_tenant_isolation" ON "ExternalIdentity"
   FOR SELECT TO ghop_app
   USING (
-    EXISTS (
+    ghop_current_organization_id() IS NOT NULL
+    AND EXISTS (
       SELECT 1 FROM "OrganizationMembership" om
       WHERE om."identityId" = "ExternalIdentity".id
         AND om."organizationId" = ghop_current_organization_id()
@@ -43,7 +44,8 @@ CREATE POLICY "ExternalIdentity_tenant_isolation" ON "ExternalIdentity"
 CREATE POLICY "ExternalIdentity_verified_claim_lookup" ON "ExternalIdentity"
   FOR SELECT TO ghop_app
   USING (
-    "issuer" = NULLIF(current_setting('app.current_identity_issuer', true), '')
+    ghop_current_organization_id() IS NULL
+    AND "issuer" = NULLIF(current_setting('app.current_identity_issuer', true), '')
     AND "subject" = NULLIF(current_setting('app.current_identity_subject', true), '')
   );
 
@@ -62,7 +64,8 @@ $;
 CREATE POLICY "Organization_verified_membership_lookup" ON "Organization"
   FOR SELECT TO ghop_app
   USING (
-    EXISTS (
+    ghop_current_organization_id() IS NULL
+    AND EXISTS (
       SELECT 1
       FROM "OrganizationMembership" om
       WHERE om."organizationId" = "Organization".id
@@ -79,7 +82,7 @@ CREATE POLICY "OrganizationMembership_tenant_isolation" ON "OrganizationMembersh
 
 CREATE POLICY "OrganizationMembership_verified_identity_lookup" ON "OrganizationMembership"
   FOR SELECT TO ghop_app
-  USING ("identityId" = ghop_current_identity_id());
+  USING (ghop_current_organization_id() IS NULL AND "identityId" = ghop_current_identity_id());
 
 ALTER TABLE "Property" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Property" FORCE ROW LEVEL SECURITY;

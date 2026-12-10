@@ -16,3 +16,5 @@ After the preceding checks passed, the production build failed because the Linux
 
 ## Verification discipline
 A passing registry test, access-policy test, TypeScript check or lint run is recorded only when its GitHub Actions step reports success. A production build remains unverified until its own step completes successfully. Do not infer build readiness from earlier checks.
+
+The quality workflow now regenerates the lockfile from scratch with optional native packages included, verifies the Linux GNU binaries are present, and rebases its lockfile commit on the latest branch head to avoid overwriting concurrent work. The next workflow run is the acceptance check for this repair.

@@ -93,5 +93,5 @@ export async function listOrganizationMembers(
       nextCursor: hasMore ? rows[limit - 1]?.id ?? null : null,
     },
   };
-  });
-}
+  }, context.subjectId);
+}}

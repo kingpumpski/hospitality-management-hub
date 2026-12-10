@@ -73,12 +73,12 @@ export const moduleRegistry: readonly ModuleManifest[] = [
 ] as const;
 
 export function getModule(key: ModuleKey): ModuleManifest | undefined {
-  return moduleRegistry.find((module) => manifest.key === key);
+  return moduleRegistry.find((manifest) => manifest.key === key);
 }
 
 export function getModuleByRoute(route: string): ModuleManifest | undefined {
   const normalized = route.replace(/[/]+$/, "") || "/";
-  return moduleRegistry.find((module) => manifest.route === normalized);
+  return moduleRegistry.find((manifest) => manifest.route === normalized);
 }
 
 export interface ModuleDependencyValidation {
@@ -92,11 +92,11 @@ export interface ModuleDependencyValidation {
 export function validateModuleDependencies(
   enabled: readonly ModuleKey[],
 ): ModuleDependencyValidation {
-  const known = new Set(moduleRegistry.map((module) => manifest.key));
+  const known = new Set(moduleRegistry.map((manifest) => manifest.key));
   const enabledSet = new Set(enabled);
   const duplicates = enabled.filter((key, index) => enabled.indexOf(key) !== index);
   const unknown = [...new Set(enabled.filter((key) => !known.has(key)))];
-  const missing = moduleRegistry.flatMap((module) =>
+  const missing = moduleRegistry.flatMap((manifest) =>
     enabledSet.has(manifest.key)
       ? manifest.dependencies
           .filter((dependency) => !enabledSet.has(dependency))
@@ -108,7 +108,7 @@ export function validateModuleDependencies(
 
 /** Return the transitive dependency closure in deterministic dependency-first order. */
 export function resolveModuleDependencies(requested: readonly ModuleKey[]): ModuleKey[] {
-  const known = new Set(moduleRegistry.map((module) => manifest.key));
+  const known = new Set(moduleRegistry.map((manifest) => manifest.key));
   const result: ModuleKey[] = [];
   const visiting = new Set<ModuleKey>();
   const visited = new Set<ModuleKey>();
@@ -148,7 +148,7 @@ export function validateModuleRegistry(): string[] {
     }
   }
   try {
-    moduleRegistry.forEach((module) => resolveModuleDependencies([manifest.key]));
+    moduleRegistry.forEach((manifest) => resolveModuleDependencies([manifest.key]));
   } catch (error) {
     errors.push(error instanceof Error ? error.message : "Unknown dependency graph error");
   }
@@ -156,5 +156,5 @@ export function validateModuleRegistry(): string[] {
 }
 
 export function getModulesForBusinessType(type: BusinessType): readonly ModuleManifest[] {
-  return moduleRegistry.filter((module) => module.businessTypes.includes(type));
+  return moduleRegistry.filter((manifest) => manifest.businessTypes.includes(type));
 }

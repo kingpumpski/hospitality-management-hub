@@ -29,7 +29,7 @@ async function main() {
 }
 
 main()
-  .catch((error) => {
+  .catch(() => {
     process.stderr.write("Permission seed failed.\n");
     process.exitCode = 1;
   })

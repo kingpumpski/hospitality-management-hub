@@ -114,6 +114,21 @@ The application now has a pure role-assignment policy that rejects:
 
 Unit tests cover valid and invalid combinations and run in CI. This is an early rejection layer only. It does not replace the database CHECK/constraint-trigger/composite-FK requirements above, and it does not authorize enabling a role-assignment API before PostgreSQL constraints and integration tests are in place.
 
+### Disposable PostgreSQL CI verification
+
+A non-production SQL guardrail candidate is stored at `prisma/diagnostics/proposed-role-assignment-constraints.sql`. CI creates an isolated PostgreSQL 16 service, pushes the current Prisma schema into that disposable database, applies the candidate constraints/triggers, and runs `tests/integration/role-assignment-constraints.test.cjs`.
+
+The integration suite covers valid organization/property assignments and rejects:
+- cross-organization role assignment;
+- role/target scope mismatches;
+- platform roles assigned through tenant memberships;
+- property memberships that point across organizations;
+- assignments without exactly one target;
+- membership suspension/revocation that would invalidate existing assignments;
+- property ownership changes and role scope changes that would invalidate assignments.
+
+This is test-only evidence for the proposed invariants. The SQL file is not a production migration and is not applied to any user database. Before release, reconcile existing rows, review the exact production baseline, adapt the SQL into a versioned migration and verify rollback/restore behavior.
+
 ### Required verification
 
 Migration tests must prove each invalid assignment is rejected and valid organization/property assignments succeed. Run them against PostgreSQL, not only SQLite or mocked Prisma. Keep these changes in the same reviewed migration sequence as the verified tenant ownership backfill; do not apply them to an unknown database baseline.

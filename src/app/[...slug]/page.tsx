@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "@/components/workspace-shell";
-import { getModule, moduleRegistry } from "@/modules/registry";
+import { getModule, getModuleByRoute, moduleRegistry } from "@/modules/registry";
 
 export function generateStaticParams() {
   return moduleRegistry.map((module) => ({ slug: module.route.slice(1).split("/") }));
@@ -14,7 +14,7 @@ export default async function ModuleRoute({
 }) {
   const { slug } = await params;
   const routePath = `/${slug.join("/")}`;
-  const module = moduleRegistry.find((item) => item.route === routePath);
+  const module = getModuleByRoute(routePath);
   if (!module) notFound();
   const dependencies = module.dependencies.map((key) => getModule(key)).filter(Boolean);
   return (

@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { getAccessibleProperty } from "@/lib/server/property-service";
 import {
   updateOrganizationProperty,
-  PropertyUpdateConflictError,\n  PropertyNotFoundError,
+  PropertyUpdateConflictError,
+  PropertyNotFoundError,
 } from "@/lib/server/property-update-service";
 import { PropertyInputError } from "@/lib/server/property-write-service";
 import {
@@ -85,7 +86,10 @@ export async function PATCH(
     if (error instanceof SyntaxError) {
       return NextResponse.json({ error: "invalid_request_body" }, { status: 400 });
     }
-    if (error instanceof PropertyNotFoundError) {\n      return NextResponse.json({ error: "property_not_found" }, { status: 404 });\n    }\n    if (error instanceof PropertyInputError) {
+    if (error instanceof PropertyNotFoundError) {
+      return NextResponse.json({ error: "property_not_found" }, { status: 404 });
+    }
+    if (error instanceof PropertyInputError) {
       return NextResponse.json({ error: "invalid_property_input", field: error.field }, { status: 400 });
     }
     if (error instanceof PropertyUpdateConflictError ||

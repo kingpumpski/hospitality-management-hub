@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    await prisma.$queryRaw\`SELECT 1\`;
+    await prisma.$queryRaw`SELECT 1`;
     return NextResponse.json({
       status: "ok",
       components: { application: "ok", database: "ok" },
@@ -15,10 +15,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: "degraded",
-        components: {
-          application: "ok",
-          database: "unavailable",
-        },
+        components: { application: "ok", database: "unavailable" },
         timestamp: new Date().toISOString(),
       },
       { status: 503 },

@@ -1,0 +1,280 @@
+-- GHOP tenant RLS candidate for disposable PostgreSQL CI only.
+-- Do not apply to production until the authoritative DB baseline, all query
+-- paths, service roles, tenant context propagation and rollback plan are reviewed.
+
+DO $role$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ghop_app') THEN
+    CREATE ROLE ghop_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+END
+$role$;
+
+GRANT USAGE ON SCHEMA public TO ghop_app;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
+GRANT INSERT, UPDATE ON "Property" TO ghop_app;
+
+CREATE OR REPLACE FUNCTION ghop_current_organization_id()
+RETURNS text
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT NULLIF(current_setting('app.current_organization_id', true), '')
+$$;
+
+ALTER TABLE "Organization" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Organization" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Organization_tenant_isolation" ON "Organization"
+  FOR SELECT TO ghop_app
+  USING (id = ghop_current_organization_id());
+
+ALTER TABLE "ExternalIdentity" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ExternalIdentity" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "ExternalIdentity_tenant_isolation" ON "ExternalIdentity"
+  FOR SELECT TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "OrganizationMembership" om
+      WHERE om."identityId" = "ExternalIdentity".id
+        AND om."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "OrganizationMembership" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "OrganizationMembership" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "OrganizationMembership_tenant_isolation" ON "OrganizationMembership"
+  FOR ALL TO ghop_app
+  USING ("organizationId" = ghop_current_organization_id())
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+ALTER TABLE "Property" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Property" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Property_tenant_isolation" ON "Property"
+  FOR ALL TO ghop_app
+  USING ("organizationId" = ghop_current_organization_id())
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+ALTER TABLE "PropertyMembership" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "PropertyMembership" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "PropertyMembership_tenant_isolation" ON "PropertyMembership"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM "OrganizationMembership" om
+      JOIN "Property" p ON p.id = "PropertyMembership"."propertyId"
+      WHERE om.id = "PropertyMembership"."organizationMembershipId"
+        AND om."organizationId" = ghop_current_organization_id()
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1
+      FROM "OrganizationMembership" om
+      JOIN "Property" p ON p.id = "PropertyMembership"."propertyId"
+      WHERE om.id = "PropertyMembership"."organizationMembershipId"
+        AND om."organizationId" = ghop_current_organization_id()
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "Role" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Role" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Role_tenant_isolation" ON "Role"
+  FOR ALL TO ghop_app
+  USING ("organizationId" = ghop_current_organization_id())
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+ALTER TABLE "Permission" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Permission" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Permission_catalog_read" ON "Permission"
+  FOR SELECT TO ghop_app
+  USING (true);
+
+ALTER TABLE "RolePermission" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "RolePermission" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "RolePermission_tenant_isolation" ON "RolePermission"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "Role" r
+      WHERE r.id = "RolePermission"."roleId"
+        AND r."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "Role" r
+      WHERE r.id = "RolePermission"."roleId"
+        AND r."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "RoleAssignment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "RoleAssignment" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "RoleAssignment_tenant_isolation" ON "RoleAssignment"
+  FOR ALL TO ghop_app
+  USING (
+    (
+      "organizationMembershipId" IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM "OrganizationMembership" om
+        WHERE om.id = "RoleAssignment"."organizationMembershipId"
+          AND om."organizationId" = ghop_current_organization_id()
+      )
+    )
+    OR
+    (
+      "propertyMembershipId" IS NOT NULL
+      AND EXISTS (
+        SELECT 1
+        FROM "PropertyMembership" pm
+        JOIN "OrganizationMembership" om ON om.id = pm."organizationMembershipId"
+        JOIN "Property" p ON p.id = pm."propertyId"
+        WHERE pm.id = "RoleAssignment"."propertyMembershipId"
+          AND om."organizationId" = ghop_current_organization_id()
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  )
+  WITH CHECK (
+    (
+      "organizationMembershipId" IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM "OrganizationMembership" om
+        WHERE om.id = "RoleAssignment"."organizationMembershipId"
+          AND om."organizationId" = ghop_current_organization_id()
+      )
+    )
+    OR
+    (
+      "propertyMembershipId" IS NOT NULL
+      AND EXISTS (
+        SELECT 1
+        FROM "PropertyMembership" pm
+        JOIN "OrganizationMembership" om ON om.id = pm."organizationMembershipId"
+        JOIN "Property" p ON p.id = pm."propertyId"
+        WHERE pm.id = "RoleAssignment"."propertyMembershipId"
+          AND om."organizationId" = ghop_current_organization_id()
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  );
+
+ALTER TABLE "Room" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Room" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Room_tenant_isolation" ON "Room"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "Room"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "Room"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "Reservation" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Reservation" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Reservation_tenant_isolation" ON "Reservation"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "Reservation"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "Reservation"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "RestaurantTable" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "RestaurantTable" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "RestaurantTable_tenant_isolation" ON "RestaurantTable"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "RestaurantTable"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "RestaurantTable"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "TableBooking" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "TableBooking" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "TableBooking_tenant_isolation" ON "TableBooking"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "TableBooking"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "TableBooking"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "StaffMember" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "StaffMember" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "StaffMember_tenant_isolation" ON "StaffMember"
+  FOR ALL TO ghop_app
+  USING (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "StaffMember"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "StaffMember"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "AuditEvent" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "AuditEvent" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "AuditEvent_tenant_isolation" ON "AuditEvent"
+  FOR ALL TO ghop_app
+  USING ("organizationId" = ghop_current_organization_id())
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+ALTER TABLE "OutboxEvent" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "OutboxEvent" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "OutboxEvent_tenant_isolation" ON "OutboxEvent"
+  FOR SELECT TO ghop_app
+  USING ("organizationId" = ghop_current_organization_id());
+
+-- Guest remains globally keyed in the legacy schema. Deny direct tenant-app
+-- access until a tenant-owned guest identity model and migration are approved.
+ALTER TABLE "Guest" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Guest" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Guest_direct_access_blocked" ON "Guest"
+  FOR ALL TO ghop_app
+  USING (false)
+  WITH CHECK (false);

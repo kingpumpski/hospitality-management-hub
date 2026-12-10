@@ -1,11 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { moduleRegistry, type ModuleKey } from "@/modules/registry";
 
 export function WorkspaceShell({
   children,
   activeModule,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   activeModule?: ModuleKey;
 }) {
   const active = moduleRegistry.find((item) => item.key === activeModule);

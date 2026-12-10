@@ -41,6 +41,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
 | GHOP-036 | PMS and housekeeping operational workspace UI | UX Platform + modules | In progress | Browser tests, authenticated API integration and accessibility review |
 | GHOP-037 | PostgreSQL role assignment integrity tests | Data and security | In progress | Production-baseline migration review, RLS tests and backup/restore evidence |
+| GHOP-038 | PostgreSQL tenant RLS isolation verification | Data security | In progress | Application tenant-context propagation, guest identity redesign and production role review |
 | GHOP-035 | Housekeeping room status board | Accommodation Ops | In progress | PostgreSQL query tests, property authorization and task lifecycle integration |
 
 ## Implemented engineering foundations
@@ -69,6 +70,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Read-only PostgreSQL tenant-foundation preflight inventories schema, migration metadata, RLS flags, legacy property ownership, role-assignment cardinality, role-scope/tenant consistency and indexes; it performs no data or schema changes.
 - CI validates the Prisma schema, tests module/access/role delegation/role assignment/room availability/housekeeping policies, and generates the Prisma client before typecheck/build.
 - CI provisions a disposable PostgreSQL 16 service, pushes the Prisma schema into that isolated database, applies the proposed role-assignment guardrail SQL and runs integration tests for assignment scope, tenant consistency and invalidating updates. This does not alter a user or production database.
+- CI also applies candidate tenant RLS policies to the disposable PostgreSQL service and tests missing-context denial, tenant-separated property/room reads, cross-tenant write rejection and blocked direct access to the legacy global Guest table. These policies are not active in application databases because transaction-local tenant context propagation is not yet implemented across all query paths.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 

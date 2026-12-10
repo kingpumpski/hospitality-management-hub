@@ -66,6 +66,17 @@ Property.organizationId is intentionally nullable. The schema is not a migration
 - Never run migrations against production from this repository workflow.
 - Capture row counts, referential integrity checks and reconciliation evidence at each gate.
 
+## Disposable PostgreSQL RLS verification
+
+A candidate policy set is stored in `prisma/diagnostics/proposed-tenant-rls.sql`. CI applies it only to the disposable PostgreSQL 16 database after `prisma db push`, then tests that:
+- tenant-scoped reads return no rows when no tenant context is set;
+- organization A sees only its own properties and rooms;
+- organization B sees only its own properties;
+- cross-tenant property writes are rejected by RLS;
+- the legacy globally keyed Guest table remains inaccessible to the tenant application role until guest identity is redesigned.
+
+The candidate uses a transaction-local `app.current_organization_id` setting and a non-superuser `ghop_app` role. The current application has not yet propagated that setting through every Prisma query, so these policies are not enabled in application databases. Production activation requires a complete service/query-path audit, a verified transaction context mechanism, role/privilege review, guest model migration and tests under the actual deployment role.
+
 ## Open prerequisites
 1. Confirm the production/development database target and migration history.
 2. Select the authentication provider for the deployment.

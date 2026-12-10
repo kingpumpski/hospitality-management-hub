@@ -68,6 +68,10 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/diagnostics/proposed-role-assignment-constraints.sql
       - name: Run PostgreSQL role assignment integration tests
         run: node --test tests/integration/role-assignment-constraints.test.cjs
+      - name: Apply candidate tenant RLS policies to disposable CI database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/diagnostics/proposed-tenant-rls.sql
+      - name: Run PostgreSQL tenant RLS integration tests
+        run: node --test tests/integration/tenant-rls.test.cjs
       - name: Preserve normalized lockfile for repository repair
         uses: actions/upload-artifact@v4
         with:

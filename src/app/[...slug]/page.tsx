@@ -14,18 +14,18 @@ export default async function ModuleRoute({
 }) {
   const { slug } = await params;
   const routePath = `/${slug.join("/")}`;
-  const module = getModuleByRoute(routePath);
-  if (!module) notFound();
-  const dependencies = module.dependencies.map((key) => getModule(key)).filter(Boolean);
+  const moduleManifest = getModuleByRoute(routePath);
+  if (!moduleManifest) notFound();
+  const dependencies = moduleManifest.dependencies.map((key) => getModule(key)).filter(Boolean);
   return (
-    <WorkspaceShell activeModule={module.key}>
-      <section className={`ghop-workspace workspace--${module.design}`}>
-        <span className="ghop-eyebrow">{module.design.replaceAll("-", " ").toUpperCase()} WORKSPACE</span>
-        <h1>{module.name}</h1>
-        <p className="ghop-workspace-description">{module.description}</p>
+    <WorkspaceShell activeModule={moduleManifest.key}>
+      <section className={`ghop-workspace workspace--${moduleManifest.design}`}>
+        <span className="ghop-eyebrow">{moduleManifest.design.replaceAll("-", " ").toUpperCase()} WORKSPACE</span>
+        <h1>{moduleManifest.name}</h1>
+        <p className="ghop-workspace-description">{moduleManifest.description}</p>
         <div className="ghop-workspace-meta">
-          <span>{module.activation === "platform" ? "Core platform capability" : "Optional business module"}</span>
-          <span>{module.businessTypes.length} supported business types</span>
+          <span>{moduleManifest.activation === "platform" ? "Core platform capability" : "Optional business module"}</span>
+          <span>{moduleManifest.businessTypes.length} supported business types</span>
         </div>
         <section className="ghop-workspace-panel">
           <span className="ghop-panel-label">WORKSPACE READINESS</span>
@@ -41,7 +41,7 @@ export default async function ModuleRoute({
         <section className="ghop-workspace-panel">
           <span className="ghop-panel-label">ACCESS CONTRACT</span>
           <h2>Permission identifiers</h2>
-          <ul className="ghop-permission-list">{module.permissions.map((permission) => <li key={permission}><code>{permission}</code></li>)}</ul>
+          <ul className="ghop-permission-list">{moduleManifest.permissions.map((permission) => <li key={permission}><code>{permission}</code></li>)}</ul>
           <p>These identifiers are metadata only at this stage. They are not a substitute for server-side authorization.</p>
         </section>
         <Link className="ghop-back-link" href="/">← Return to platform overview</Link>

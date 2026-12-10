@@ -18,10 +18,12 @@ export async function listHousekeepingRoomBoard(
 ) {
   assertTenantAccess(context, { permission: "housekeeping.rooms.view", propertyId });
 
-  const property = await transaction.property.findFirst({
-    where: { id: propertyId, organizationId: context.tenantId },
-    select: { id: true, name: true },
-  });
+  const property = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+    transaction.property.findFirst({
+      where: { id: propertyId, organizationId: context.tenantId },
+      select: { id: true, name: true },
+    }),
+  );
   if (!property) return null;
 
   const limit = Math.min(100, Math.max(1, Math.trunc(options.limit ?? 50) || 50));

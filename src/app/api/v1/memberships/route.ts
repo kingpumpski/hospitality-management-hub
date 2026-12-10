@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listOrganizationMembers } from "@/lib/server/organization-membership-service";
+import { InvalidMembershipCursorError, listOrganizationMembers } from "@/lib/server/organization-membership-service";
 import {
   AccessDeniedError,
   requireTrustedTenantContext,
@@ -24,6 +24,9 @@ export async function GET(request: Request) {
     const result = await listOrganizationMembers(context, { limit, cursor });
     return NextResponse.json(result);
   } catch (error) {
+    if (error instanceof InvalidMembershipCursorError) {
+      return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
+    }
     if (error instanceof AccessDeniedError) {
       if (error.reason === "unauthenticated") {
         return NextResponse.json({ error: "authentication_required" }, { status: 401 });

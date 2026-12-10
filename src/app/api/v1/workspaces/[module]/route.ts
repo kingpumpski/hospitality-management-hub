@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { getModule } from "@/modules/registry";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ module: string }> },

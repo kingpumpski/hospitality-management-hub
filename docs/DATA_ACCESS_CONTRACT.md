@@ -47,6 +47,20 @@ The Prisma schema now contains additive organization, external identity, members
 
 The business mutation, audit event and outbox enqueue must share one database transaction. The outbox `dedupeKey` is unique; consumers must still be idempotent because delivery is at-least-once, not exactly-once. Do not place secrets, payment credentials or unnecessary guest personal data in event payloads. Audit records must not be editable through ordinary business APIs.
 
+## Outbox processing foundation
+
+`src/lib/server/outbox-worker.ts` provides a bounded server-only worker primitive:
+- Claims batches with PostgreSQL `FOR UPDATE SKIP LOCKED`.
+- Uses a worker lease so abandoned PROCESSING events can be reclaimed.
+- Increments attempts and retries with capped exponential backoff.
+- Marks successful delivery only when the same worker still owns the lease.
+- Moves events to FAILED after the configured attempt limit.
+- Uses a generic failure code rather than persisting exception text that may contain sensitive data.
+
+This is a worker primitive, not an activated delivery system. No scheduler, deployment worker, event-specific delivery handlers, or operational alerting has been configured. Delivery remains at-least-once: every registered handler must use the event dedupe key or another stable idempotency key at its destination. A handler that performs an external side effect and crashes before acknowledgement may be invoked again.
+
+The new lease and error fields exist in Prisma schema only. They require a reviewed additive migration against the verified database baseline before the worker can run.
+
 ## Error and response conventions
 
 - `400`: malformed input or invalid domain transition.

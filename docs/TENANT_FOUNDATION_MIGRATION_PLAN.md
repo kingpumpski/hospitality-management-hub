@@ -71,3 +71,38 @@ Property.organizationId is intentionally nullable. The schema is not a migration
 2. Select the authentication provider for the deployment.
 3. Confirm how existing properties map to legal/business organizations.
 4. Identify the first verified platform administrator and property administrators.
+
+## Database invariants to enforce after the baseline is verified
+
+The following are migration requirements, not constraints currently active in a database.
+
+### Role assignment target cardinality
+
+Require exactly one assignment target:
+
+```sql
+ALTER TABLE "RoleAssignment"
+ADD CONSTRAINT "RoleAssignment_exactly_one_scope_target"
+CHECK (
+  ("organizationMembershipId" IS NOT NULL AND "propertyMembershipId" IS NULL)
+  OR
+  ("organizationMembershipId" IS NULL AND "propertyMembershipId" IS NOT NULL)
+);
+```
+
+### Cross-table scope consistency
+
+A normal PostgreSQL CHECK constraint cannot validate `Role.scope` or membership ownership in other tables. Implement a constraint trigger (or a carefully designed denormalized composite foreign-key model) that rejects:
+- an ORGANIZATION role assigned to a property membership;
+- a PROPERTY role assigned to an organization membership;
+- a property membership whose property belongs to a different organization than its organization membership;
+- a tenant-owned role assigned to a membership from another organization;
+- a PLATFORM role assigned through either tenant membership target until a distinct platform-principal model exists.
+
+### Global and tenant role keys
+
+Review uniqueness before adding indexes. PostgreSQL unique indexes treat NULL values as distinct by default, so the existing nullable `Role.organizationId` plus `@@unique([organizationId, key])` does not prevent duplicate global role keys. After checking existing rows, add separate partial unique indexes for global roles and organization-owned roles.
+
+### Required verification
+
+Migration tests must prove each invalid assignment is rejected and valid organization/property assignments succeed. Run them against PostgreSQL, not only SQLite or mocked Prisma. Keep these changes in the same reviewed migration sequence as the verified tenant ownership backfill; do not apply them to an unknown database baseline.

@@ -7,11 +7,11 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-001 | Repository baseline and dependency inventory | Platform | Implemented | Repeatable clean install/build |
 | GHOP-002 | Modular monolith architecture and bounded contexts | Platform | Implemented | Architecture tests and ADR |
 | GHOP-003 | Module capability registry and dependency validation | Platform | Implemented | Registry unit/integration tests |
-| GHOP-004 | Tenant/org/brand/region/property/outlet hierarchy | Tenancy | Planned | PostgreSQL isolation tests |
-| GHOP-005 | Authentication, MFA and session lifecycle | Identity | Not assessed | Auth and session security tests |
-| GHOP-006 | RBAC/ABAC and scoped authorization | Identity | In progress | Deny-by-default permission tests and verified identity adapter |
-| GHOP-007 | Audit trail and privileged action history | Governance | Planned | Tamper/authorization tests |
-| GHOP-008 | PostgreSQL migration baseline and RLS | Data | Blocked pending schema review | Clean DB + existing-data migration |
+| GHOP-004 | Tenant/org/brand/region/property/outlet hierarchy | Tenancy | In progress | Additive migration, ownership backfill and PostgreSQL isolation tests |
+| GHOP-005 | Authentication, MFA and session lifecycle | Identity | Blocked pending provider selection | Provider session and MFA security tests |
+| GHOP-006 | RBAC/ABAC and scoped authorization | Identity | In progress | Database-backed role tests and verified identity adapter |
+| GHOP-007 | Audit trail and privileged action history | Governance | In progress | Immutable audit policy and transactional tests |
+| GHOP-008 | PostgreSQL migration baseline and RLS | Data | Blocked pending database review | Clean DB + existing-data migration and RLS tests |
 | GHOP-009 | Shared design tokens and accessible shell | UX Platform | In progress | WCAG and responsive tests |
 | GHOP-010 | Per-module visual and interaction systems | UX Platform + modules | Planned | Module-specific acceptance review |
 | GHOP-011 | Catalog, menus and price books | Catalog | Planned | Domain and persistence tests |
@@ -36,16 +36,20 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-030 | Ghana localization and jurisdiction adapters | Localization | Planned | Verified jurisdiction configuration |
 | GHOP-031 | Security, performance, backup and release gates | Reliability | Planned | Evidence-backed release review |
 
-## Newly implemented communication foundation
+## Implemented engineering foundations
 
-- Shared Prisma server client.
-- Deny-by-default trusted tenant-context contract.
-- Property read service scoped to trusted property IDs.
-- Versioned workspace catalogue, workspace metadata, database health and protected property API routes.
+- 30 registered module destinations with registry-backed navigation.
 - Shared not-found, loading and recoverable error pages.
-- Page/API/database contracts documented in `docs/DATA_ACCESS_CONTRACT.md`.
+- Versioned workspace catalogue, workspace metadata, system health and protected property API routes.
+- Shared server-only Prisma client.
+- Provider-neutral identity adapter contract, intentionally deny-by-default until a provider is configured.
+- Database-backed active membership resolution and organization/property-scoped role permissions.
+- Additive Prisma models for organization, identity, memberships, roles, permissions, audit and outbox.
+- Property service applies both property membership and organization ownership filters.
+- Atomic audited transaction helper writes domain changes, audit events and outbox events together.
+- CI validates the Prisma schema and generates the Prisma client before typecheck/build.
 
-These are infrastructure foundations, not proof of configured authentication, production database connectivity, tenant persistence, RLS or operational transactions.
+These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 
 ## Evidence rule
 Do not mark a row Verified from code inspection alone. Link test runs, migration checks, screenshots or operational evidence in the relevant module record.

@@ -43,6 +43,10 @@ The identity adapter is deliberately unconfigured and returns `null`. Therefore 
 
 A tenant identifier may be used as a selector when a user belongs to multiple organizations, but the resolver always rechecks active membership in the database. Property-scoped permissions do not become organization-wide permissions.
 
+## Permission catalogue and seeding
+
+`prisma/seed.cjs` idempotently ensures the implemented platform permission codes (`property.view`, `property.create`, `organization.membership.view`). Run `npm run db:seed` only after the verified database schema is migrated. Seeding creates permission definitions; it does not grant them to any role. Role grants must be explicitly provisioned through a separately authorized administration process.
+
 ## Database migration policy
 
 The Prisma schema now contains additive organization, external identity, membership, role, permission, audit and outbox models. Property.organizationId remains nullable so legacy property rows are not assigned an invented owner. No migration has been generated or applied. First verify the authoritative database, existing migration history, backups and legacy ownership mapping. Only then create and test the additive migration and RLS policies.

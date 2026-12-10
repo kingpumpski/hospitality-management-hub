@@ -77,7 +77,7 @@ export function getModule(key: ModuleKey): ModuleManifest | undefined {
 }
 
 export function getModuleByRoute(route: string): ModuleManifest | undefined {
-  const normalized = route.length > 1 ? route.replace(/\\/+$/, "") : route;
+  const normalized = route.replace(/[/]+$/, "") || "/";
   return moduleRegistry.find((module) => module.route === normalized);
 }
 

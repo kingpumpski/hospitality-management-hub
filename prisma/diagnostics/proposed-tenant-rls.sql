@@ -31,16 +31,8 @@ CREATE POLICY "Organization_tenant_isolation" ON "Organization"
 
 ALTER TABLE "ExternalIdentity" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ExternalIdentity" FORCE ROW LEVEL SECURITY;
-CREATE POLICY "ExternalIdentity_tenant_isolation" ON "ExternalIdentity"
-  FOR SELECT TO ghop_app
-  USING (
-    ghop_current_organization_id() IS NOT NULL
-    AND EXISTS (
-      SELECT 1 FROM "OrganizationMembership" om
-      WHERE om."identityId" = "ExternalIdentity".id
-        AND om."organizationId" = ghop_current_organization_id()
-    )
-  );
+-- ExternalIdentity is queried only during verified issuer/subject resolution.
+-- Tenant membership projections use identityId and do not expose other identities' contact fields.
 
 CREATE POLICY "ExternalIdentity_verified_claim_lookup" ON "ExternalIdentity"
   FOR SELECT TO ghop_app

@@ -126,9 +126,13 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
       const page = payload.page as { nextCursor?: string | null } | undefined;
       setNextCursor(page?.nextCursor ?? null);
       if (kind === "hotel-pms") {
-        setRooms(Array.isArray(payload.data) ? payload.data as RoomAvailability[] : []);
+        setRooms((current) => cursor
+          ? [...current, ...(Array.isArray(payload.data) ? payload.data as RoomAvailability[] : [])]
+          : (Array.isArray(payload.data) ? payload.data as RoomAvailability[] : []));
       } else {
-        setHousekeepingRooms(Array.isArray(payload.data) ? payload.data as HousekeepingRoom[] : []);
+        setHousekeepingRooms((current) => cursor
+          ? [...current, ...(Array.isArray(payload.data) ? payload.data as HousekeepingRoom[] : [])]
+          : (Array.isArray(payload.data) ? payload.data as HousekeepingRoom[] : []));
         setSummary(payload.summary && typeof payload.summary === "object"
           ? payload.summary as Record<string, number>
           : {});

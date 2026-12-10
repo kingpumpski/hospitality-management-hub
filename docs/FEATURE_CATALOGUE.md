@@ -14,7 +14,7 @@ Tenant and organization administration; identity and access; scoped permissions;
 | Pub | Unified food/beverage tabs and kitchen/bar routing | Hybrid service board |
 | Club | Guest lists, entry, VIP, memberships, cover charges | Door/guest-list control desk and event timeline |
 | Cafeteria | Queue tickets, meal plans, batch service, pickup | Queue-first production and pickup board |
-| Hotel PMS | Rooms, rates, availability, reservations, stays, folios | Reservation tape/calendar and room inventory grid |
+| Hotel PMS | Rooms, rates, availability, reservations, stays, folios | Reservation tape/calendar and room inventory grid |\n\n### Current PMS implementation slice\n- Read-only room availability API at `GET /api/v1/properties/{propertyId}/rooms/availability`.\n- Requires the `pms.rooms.view` permission and a verified property membership in the active organization.\n- Requires explicit-timezone ISO 8601 `checkIn` and `checkOut` values; check-out is exclusive for overlap calculations.\n- Reports only room identifiers/status and reservation time conflicts; it does not expose guest details or create reservations.\n- Reservation creation remains gated on tenant-safe guest identity, PostgreSQL double-booking protection and migration verification.
 | Front desk | Check-in/out, room assignment, guest requests | Reception desk with arrival/departure lanes |
 | Housekeeping | Room tasks, cleaning, inspections, readiness | Room-status board with task queues |
 | Laundry | Linen inventory, batches, provider dispatch, loss | Batch and linen movement tracker |

@@ -53,6 +53,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Idempotent permission seed ensures property, membership and organization-role permission definitions without assigning them to roles.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.
+- Read-only PostgreSQL tenant-foundation preflight inventories schema, migration metadata, RLS flags, legacy property ownership, role-assignment cardinality and indexes; it performs no data or schema changes.
 - CI validates the Prisma schema and generates the Prisma client before typecheck/build.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.

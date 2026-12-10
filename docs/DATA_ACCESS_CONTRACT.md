@@ -19,15 +19,18 @@
 | GET | `/api/v1/workspaces` | Registered workspace catalogue | Implemented; registry-backed metadata |
 | GET | `/api/v1/workspaces/:module` | Workspace manifest and dependencies | Implemented; registry-backed metadata |
 | GET | `/api/v1/identity/context` | Verified tenant and permission context | Implemented; denies until identity adapter is configured |
-| GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |\n| POST | `/api/v1/properties` | Create organization-owned property | Implemented; requires `property.create`, idempotency key and atomic audit/outbox writes |
-| GET | `/api/v1/properties/:propertyId` | Authorized property detail | Implemented; tenant and property permissions enforced |\n| GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
+| GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |
+| POST | `/api/v1/properties` | Create organization-owned property | Implemented; requires `property.create`, idempotency key and atomic audit/outbox writes |
+| GET | `/api/v1/properties/:propertyId` | Authorized property detail | Implemented; tenant and property permissions enforced |
+| GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
 
 ## Server-side services
 
 - `src/lib/server/prisma.ts`: shared server-only Prisma client.
 - `src/lib/server/identity-provider.ts`: provider-neutral verified identity adapter contract; current implementation intentionally returns no identity.
 - `src/lib/server/tenant-context.ts`: resolves active database membership and organization/property role grants.
-- `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.\n- `src/lib/server/organization-membership-service.ts`: paginated organization membership reads with explicit organization-level permission and nested property-role projection.
+- `src/lib/server/property-service.ts`: organization-filtered property reads with per-property permission checks.
+- `src/lib/server/organization-membership-service.ts`: paginated organization membership reads with explicit organization-level permission and nested property-role projection.
 - `src/lib/server/audited-transaction.ts`: atomic business write, audit record and outbox enqueue.
 
 The membership directory is read-only in this tranche. It returns membership status, verified internal identity contact fields, organization roles and property assignments; it does not invite, activate, suspend, revoke or modify roles. Tenant selection is a selector only: the server always verifies active membership before returning a context. The context endpoint returns only the signed-in internal identity ID, active tenant/property scope and permission codes.

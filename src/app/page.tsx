@@ -82,7 +82,8 @@ export default function Home() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">H</div>
-          <div><strong>Horizon</strong><span>Hospitality</span></div>
+          {/* <div><strong>Horizon</strong><span>Hospitality</span></div> */}
+          <div><strong>Breeze</strong><span>Hospitality</span></div>
         </div>
 
         <nav className="nav-list" aria-label="Main navigation">
@@ -137,25 +138,11 @@ export default function Home() {
           </div>
 
           {activeNav !== "Overview" ? (
-            <section className="module-panel">
-              <div className="module-toolbar">
-                <div>
-                  <h2>{activeNav}</h2>
-                  <p>{moduleRows[activeNav]?.length ?? 0} records · {property}</p>
-                </div>
-                <button className="new-reservation"><Icon name="plus" size={16} /> Add {activeNav === "Reservations" ? "reservation" : activeNav === "Rooms" ? "room" : activeNav.slice(0, -1).toLowerCase()}</button>
-              </div>
-              <div className="module-table">
-                <div className="module-table-head"><span>Name</span><span>Details</span><span>Schedule / context</span><span>Status</span></div>
-                {(moduleRows[activeNav] ?? []).map((row) => (
-                  <button className="module-row" key={row.name}>
-                    <strong>{row.name}</strong>
-                    <span>{row.detail}</span>
-                    <span>{row.meta}</span>
-                    <b className="status confirmed">{row.status}</b>
-                  </button>
-                ))}
-              </div>
+            <section className="module-placeholder">
+              <div className="placeholder-icon"><Icon name={navItems.find((item) => item.label === activeNav)?.icon ?? "grid"} size={26} /></div>
+              <h2>{activeNav}</h2>
+              <p>Your {activeNav.toLowerCase()} workspace is ready to connect to live property data.</p>
+              <button className="new-reservation">Configure {activeNav}</button>
             </section>
           ) : (
             <>

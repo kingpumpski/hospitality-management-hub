@@ -34,7 +34,8 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-028 | API marketplace and provider integrations | Integrations | Planned | Contract/webhook tests |
 | GHOP-029 | SaaS subscription and franchise controls | Platform | Planned | Entitlement enforcement tests |
 | GHOP-030 | Ghana localization and jurisdiction adapters | Localization | Planned | Verified jurisdiction configuration |
-| GHOP-031 | Security, performance, backup and release gates | Reliability | Planned | Evidence-backed release review |\n| GHOP-032 | Property configuration lifecycle | Property configuration | In progress | Tenant-scoped update, audit/outbox, idempotency and PostgreSQL integration tests |
+| GHOP-031 | Security, performance, backup and release gates | Reliability | Planned | Evidence-backed release review |
+| GHOP-032 | Property configuration lifecycle | Property configuration | In progress | Tenant-scoped update, audit/outbox, idempotency and PostgreSQL integration tests |
 
 ## Implemented engineering foundations
 
@@ -49,7 +50,8 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - Read-only, cursor-paginated organization membership directory enforces `organization.membership.view` and scopes all records to the verified tenant.
 - Organization role catalogue and custom-role creation enforce tenant ownership; creation requires `organization.roles.manage`, audit/outbox transaction and idempotency key.
 - Role permission delegation is deny-by-default: a role manager may grant only permission codes already held by that actor; unit tests are included in CI.
-- Property creation enforces `property.create`, validates business type/timezone, scopes ownership to the trusted tenant, supports idempotency replay, and commits audit/outbox records atomically.\n- Property configuration updates are PATCH-only, require `property.update` on an assigned property, allow only name/type/address/timezone, validate input, and atomically record audit/outbox events with idempotency conflict detection. No property deletion/archive or ownership reassignment is exposed.
+- Property creation enforces `property.create`, validates business type/timezone, scopes ownership to the trusted tenant, supports idempotency replay, and commits audit/outbox records atomically.
+- Property configuration updates are PATCH-only, require `property.update` on an assigned property, allow only name/type/address/timezone, validate input, and atomically record audit/outbox events with idempotency conflict detection. No property deletion/archive or ownership reassignment is exposed.
 - Idempotent permission seed ensures property, membership and organization-role permission definitions without assigning them to roles.
 - Atomic audited transaction helper writes domain changes, audit events and outbox events together.
 - Outbox worker primitive supports leased batch claims, SKIP LOCKED concurrency, retry backoff and terminal failure state; activation is blocked pending migration, delivery handlers and scheduler.

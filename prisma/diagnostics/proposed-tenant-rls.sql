@@ -13,6 +13,7 @@ $role$;
 GRANT USAGE ON SCHEMA public TO ghop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
 GRANT INSERT, UPDATE ON "Property" TO ghop_app;
+GRANT INSERT ON "Role", "RolePermission", "AuditEvent", "OutboxEvent" TO ghop_app;
 
 CREATE OR REPLACE FUNCTION ghop_current_organization_id()
 RETURNS text
@@ -306,6 +307,10 @@ ALTER TABLE "OutboxEvent" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "OutboxEvent_tenant_isolation" ON "OutboxEvent"
   FOR SELECT TO ghop_app
   USING ("organizationId" = ghop_current_organization_id());
+
+CREATE POLICY "OutboxEvent_tenant_enqueue" ON "OutboxEvent"
+  FOR INSERT TO ghop_app
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
 
 -- Guest remains globally keyed in the legacy schema. Deny direct tenant-app
 -- access until a tenant-owned guest identity model and migration are approved.

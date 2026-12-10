@@ -39,7 +39,7 @@ async function claimBatch(
   leaseSeconds: number,
 ): Promise<ClaimedOutboxEvent[]> {
   return prisma.$transaction((transaction) =>
-    transaction.$queryRaw<ClaimedOutboxEvent[]>\`
+    transaction.$queryRaw<ClaimedOutboxEvent[]>`
       WITH candidates AS (
         SELECT "id"
         FROM "OutboxEvent"
@@ -47,18 +47,18 @@ async function claimBatch(
           ("status" = 'PENDING'::"OutboxStatus" AND "availableAt" <= NOW())
           OR
           ("status" = 'PROCESSING'::"OutboxStatus"
-            AND "lockedAt" <= NOW() - (\${leaseSeconds} * INTERVAL '1 second'))
+            AND "lockedAt" <= NOW() - (${leaseSeconds} * INTERVAL '1 second'))
         )
-        AND "attempts" < \${MAX_ATTEMPTS}
+        AND "attempts" < ${MAX_ATTEMPTS}
         ORDER BY "availableAt" ASC, "createdAt" ASC
         FOR UPDATE SKIP LOCKED
-        LIMIT \${batchSize}
+        LIMIT ${batchSize}
       )
       UPDATE "OutboxEvent" AS event
       SET
         "status" = 'PROCESSING'::"OutboxStatus",
         "lockedAt" = NOW(),
-        "lockedBy" = \${workerId},
+        "lockedBy" = ${workerId},
         "attempts" = event."attempts" + 1,
         "lastErrorCode" = NULL
       FROM candidates
@@ -72,7 +72,7 @@ async function claimBatch(
         event."payload",
         event."attempts",
         event."dedupeKey"
-    \`,
+    `,
   );
 }
 

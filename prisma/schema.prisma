@@ -331,10 +331,13 @@ model OutboxEvent {
   availableAt    DateTime    @default(now())
   createdAt      DateTime    @default(now())
   processedAt    DateTime?
+  lockedAt       DateTime?
+  lockedBy       String?
+  lastErrorCode  String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  @@index([status, availableAt])
+  @@index([status, availableAt, lockedAt])
   @@index([organizationId, createdAt])
   @@index([aggregateType, aggregateId])
 }

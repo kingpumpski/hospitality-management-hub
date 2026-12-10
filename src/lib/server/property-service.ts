@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/server/prisma";
+import { authorize } from "@/security/access-control";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 
 export interface PropertySummary {
@@ -10,28 +11,37 @@ export interface PropertySummary {
   timezone: string;
 }
 
-/** Reads only properties explicitly included in the trusted server context. */
+/** Returns only tenant-owned properties for which the subject has view permission. */
 export async function listAccessibleProperties(
   context: TrustedTenantContext,
 ): Promise<PropertySummary[]> {
-  assertTenantAccess(context, { permission: "property.view" });
-  if (context.propertyIds.length === 0) return [];
+  const permittedPropertyIds = context.propertyIds.filter((propertyId) =>
+    authorize(context, {
+      permission: "property.view",
+      tenantId: context.tenantId,
+      propertyId,
+    }).allowed,
+  );
+  if (permittedPropertyIds.length === 0) return [];
 
   return prisma.property.findMany({
-    where: { id: { in: [...context.propertyIds] } },
+    where: {
+      organizationId: context.tenantId,
+      id: { in: permittedPropertyIds },
+    },
     select: { id: true, name: true, type: true, address: true, timezone: true },
     orderBy: { name: "asc" },
   });
 }
 
-/** Every property read is both permission-checked and scope-filtered. */
+/** Every property read is permission-checked and organization-scoped. */
 export async function getAccessibleProperty(
   context: TrustedTenantContext,
   propertyId: string,
 ): Promise<PropertySummary | null> {
   assertTenantAccess(context, { permission: "property.view", propertyId });
   return prisma.property.findFirst({
-    where: { id: { equals: propertyId, in: [...context.propertyIds] } },
+    where: { id: propertyId, organizationId: context.tenantId },
     select: { id: true, name: true, type: true, address: true, timezone: true },
   });
 }

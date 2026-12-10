@@ -30,19 +30,177 @@ enum ReservationStatus {
   NO_SHOW
 }
 
-model Property {
-  id        String   @id @default(cuid())
-  name      String
-  type      PropertyType @default(MIXED)
-  address   String?
-  timezone  String   @default("UTC")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
 
-  rooms        Room[]
-  reservations Reservation[]
-  tableBookings TableBooking[]
-  staff        StaffMember[]
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum RoleScope {
+  PLATFORM
+  ORGANIZATION
+  PROPERTY
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  FAILED
+}
+
+model Organization {
+  id          String             @id @default(cuid())
+  name        String
+  legalName   String?
+  status      OrganizationStatus @default(ACTIVE)
+  locale      String             @default("en")
+  timezone    String             @default("UTC")
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  properties  Property[]
+  memberships OrganizationMembership[]
+  roles       Role[]
+  auditEvents AuditEvent[]
+  outboxEvents OutboxEvent[]
+}
+
+model ExternalIdentity {
+  id          String   @id @default(cuid())
+  issuer      String
+  subject     String
+  email       String?
+  displayName String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships OrganizationMembership[]
+  auditEvents AuditEvent[]
+
+  @@unique([issuer, subject])
+  @@index([email])
+}
+
+model OrganizationMembership {
+  id             String           @id @default(cuid())
+  organizationId String
+  identityId     String
+  status         MembershipStatus @default(INVITED)
+  startedAt      DateTime         @default(now())
+  endedAt        DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  identity          ExternalIdentity   @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  propertyMemberships PropertyMembership[]
+  roleAssignments   RoleAssignment[]
+
+  @@unique([organizationId, identityId])
+  @@index([identityId, status])
+}
+
+model PropertyMembership {
+  id                       String           @id @default(cuid())
+  organizationMembershipId String
+  propertyId               String
+  status                   MembershipStatus @default(INVITED)
+  startedAt                DateTime         @default(now())
+  endedAt                  DateTime?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+
+  organizationMembership OrganizationMembership @relation(fields: [organizationMembershipId], references: [id], onDelete: Restrict)
+  property               Property               @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  roleAssignments        RoleAssignment[]
+
+  @@unique([organizationMembershipId, propertyId])
+  @@index([propertyId, status])
+}
+
+model Role {
+  id             String    @id @default(cuid())
+  organizationId String?
+  key            String
+  name           String
+  scope          RoleScope
+  isSystem       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization?  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  permissions  RolePermission[]
+  assignments  RoleAssignment[]
+
+  @@unique([organizationId, key])
+  @@index([scope, isSystem])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model RoleAssignment {
+  id                       String   @id @default(cuid())
+  roleId                   String
+  organizationMembershipId String?
+  propertyMembershipId     String?
+  assignedAt               DateTime @default(now())
+  assignedByIdentityId     String?
+
+  role                   Role                    @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  organizationMembership OrganizationMembership? @relation(fields: [organizationMembershipId], references: [id], onDelete: Restrict)
+  propertyMembership     PropertyMembership?     @relation(fields: [propertyMembershipId], references: [id], onDelete: Restrict)
+
+  @@unique([roleId, organizationMembershipId])
+  @@unique([roleId, propertyMembershipId])
+  @@index([organizationMembershipId])
+  @@index([propertyMembershipId])
+}
+
+model Property {
+  id             String   @id @default(cuid())
+  organizationId String?
+  name           String
+  type           PropertyType @default(MIXED)
+  address        String?
+  timezone       String   @default("UTC")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization    Organization?       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  propertyMemberships PropertyMembership[]
+  rooms            Room[]
+  reservations     Reservation[]
+  tableBookings    TableBooking[]
+  staff            StaffMember[]
+
+  @@index([organizationId])
 }
 
 model Guest {
@@ -139,4 +297,47 @@ model StaffMember {
   createdAt  DateTime @default(now())
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+model AuditEvent {
+  id                String   @id @default(cuid())
+  organizationId    String
+  actorIdentityId   String?
+  action            String
+  entityType        String
+  entityId          String
+  requestId         String?
+  metadata          Json?
+  occurredAt        DateTime @default(now())
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actor        ExternalIdentity? @relation(fields: [actorIdentityId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, occurredAt])
+  @@index([entityType, entityId])
+  @@index([actorIdentityId, occurredAt])
+}
+
+model OutboxEvent {
+  id             String      @id @default(cuid())
+  organizationId String
+  eventType      String
+  dedupeKey      String      @unique
+  aggregateType  String
+  aggregateId    String
+  payload        Json
+  status         OutboxStatus @default(PENDING)
+  attempts       Int         @default(0)
+  availableAt    DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+  processedAt    DateTime?
+  lockedAt       DateTime?
+  lockedBy       String?
+  lastErrorCode  String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([status, availableAt, lockedAt])
+  @@index([organizationId, createdAt])
+  @@index([aggregateType, aggregateId])
 }

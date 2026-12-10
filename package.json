@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "test:registry": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --outDir .test-build src/modules/registry.ts && node --test tests/modules/registry.test.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:registry && npm run test:security",
+    "test:security": "tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .security-build src/security/access-control.ts && node --test tests/security/access-control.test.cjs",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",
@@ -26,5 +31,8 @@
     "prisma": "^6.2.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.cjs"
   }
 }

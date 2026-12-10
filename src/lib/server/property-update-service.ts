@@ -152,10 +152,12 @@ export async function updateOrganizationProperty(
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      const event = await transaction.outboxEvent.findUnique({
-        where: { dedupeKey },
-        select: { organizationId: true, payload: true },
-      });
+      const event = await withTenantDatabaseContext(context.tenantId, (transaction) =>
+        transaction.outboxEvent.findUnique({
+          where: { dedupeKey },
+          select: { organizationId: true, payload: true },
+        }),
+      );
       if (event?.organizationId === context.tenantId &&
           stableJson(event.payload) === stableJson(payload)) {
         return withTenantDatabaseContext(context.tenantId, (transaction) =>

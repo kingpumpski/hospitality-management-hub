@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   getModulesForBusinessType,
   moduleRegistry,
+  searchModules,
   type BusinessType,
 } from "@/modules/registry";
 
@@ -36,14 +37,7 @@ export function ModuleDirectory() {
     () => businessType === "ALL" ? moduleRegistry : getModulesForBusinessType(businessType),
     [businessType],
   );
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase();
-    if (!normalized) return available;
-    return available.filter((item) =>
-      [item.name, item.description, item.key, ...item.permissions]
-        .some((value) => value.toLocaleLowerCase().includes(normalized)),
-    );
-  }, [available, query]);
+  const filtered = useMemo(() => searchModules(query, available), [available, query]);
   const visibleKeys = useMemo(() => new Set(filtered.map((item) => item.key)), [filtered]);
 
   return (

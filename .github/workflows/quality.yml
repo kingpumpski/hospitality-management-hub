@@ -116,6 +116,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .inventory-build src/modules/inventory/stock-policy.ts
       - name: Run inventory stock policy tests
         run: node --test tests/modules/stock-policy.test.cjs
+      - name: Compile finance journal and cash policies for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .finance-build src/modules/commerce/money.ts src/modules/finance/journal-policy.ts src/modules/finance/cash-reconciliation-policy.ts
+      - name: Run finance journal and cash reconciliation tests
+        run: node --test tests/modules/journal-policy.test.cjs tests/modules/cash-reconciliation-policy.test.cjs
       - name: TypeScript project check
         run: npm run typecheck
       - name: Lint

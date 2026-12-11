@@ -69,3 +69,8 @@ No production data migration, destructive schema change, RLS activation or legac
 - End-to-end tests for reservation and table-booking creation, modification and cancellation using tenant-owned profiles.
 
 Until all evidence exists, this decision is an architecture guardrail only and must not be reported as an implemented workflow.
+
+
+## Current implementation gate
+
+Guest-profile schema changes and reservation/table-booking writes remain deferred until the owner connects the dedicated GHOP database and confirms the authoritative migration baseline. This does not block database-independent workspace, policy, validation, documentation or test improvements. The existing global Guest model must not be used for new tenant-owned writes.

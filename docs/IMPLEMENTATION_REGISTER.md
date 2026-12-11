@@ -20,7 +20,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
 | GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption and recipe batch costing policies implemented; procurement workflows, supplier invoice matching, persistence and valuation ledger posting remain. |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | In progress | Table service session and kitchen ticket lifecycle policies implemented; table allocation persistence, POS workflow, kitchen dispatch adapters and operational UI remain. |
-| GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | Planned | Double-booking concurrency tests |
+| GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | In progress | Reservation lifecycle, half-open stay validation and room-conflict policy implemented; tenant-owned guest persistence, transactional room locking and booking APIs remain. |
 | GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | Planned | Status transition tests |
 | GHOP-019 | Events, catering and venue scheduling | Events | Planned | Resource conflict tests |
 | GHOP-020 | HR, rostering and attendance | Workforce | Planned | Policy and schedule tests |
@@ -135,3 +135,13 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - FIFO consumption previews deterministic oldest-first layer consumption and returns remaining layer balances without mutating inputs. A database adapter must lock and persist layer consumption atomically to prevent concurrent overselling.
 - Recipe costing aggregates ingredient quantities and unit costs for a batch and normalizes the batch cost to one whole output unit. Yield, waste, trim loss, labor, utilities, tax and selling-price decisions require explicit future domain policies; this calculation does not invent them.
 - No stock or recipe records are persisted and no purchase, issue, transfer or journal is posted by these policies.
+
+
+### Hotel reservation contract
+
+- Reservations require organization/property scope, an opaque tenant-owned guest profile reference, one or more unique room identifiers and explicit-timezone check-in/check-out instants.
+- Stay intervals are half-open: a room becomes available at the prior guest's checkout instant.
+- Pending, confirmed and checked-in reservations block overlapping room/time windows. Cancelled, checked-out and no-show reservations do not.
+- Conflicts are checked across all requested rooms and within the same property. Corrupt blocking reservation dates fail closed instead of being silently ignored.
+- State transitions are explicit; no-show is allowed only for a confirmed reservation at or after its check-in instant.
+- This policy is not a booking transaction. Concurrent booking protection requires database exclusion/locking constraints, tenant-scoped authorization, idempotency, audit/outbox and a confirmed tenant-owned guest-profile migration. The existing global Guest model remains a blocker for enabling guest-linked writes.

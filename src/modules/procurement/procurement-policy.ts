@@ -47,6 +47,7 @@ export function validatePurchaseOrder(order: PurchaseOrder): string[] {
   const currency = order.currency.trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) errors.push("Purchase order currency must be a three-letter code.");
   if (order.lines.length === 0) errors.push("A purchase order must contain at least one line.");
+  if (!["DRAFT", "APPROVED", "PARTIALLY_RECEIVED", "RECEIVED", "CANCELLED"].includes(order.status)) errors.push("Purchase order status is invalid.");
   const ids = new Set<string>();
   for (const [index, line] of order.lines.entries()) {
     if (!line.id.trim() || !line.itemId.trim() || ids.has(line.id)) errors.push(`Purchase order line ${index + 1}: line and item identifiers must be present and line identifiers unique.`);
@@ -77,8 +78,14 @@ export function recordGoodsReceipt(
   if (!["APPROVED", "PARTIALLY_RECEIVED"].includes(order.status)) throw new Error("Goods can be received only against an approved, not fully received purchase order.");
   if (receiptLines.length === 0) throw new Error("A goods receipt must contain at least one line.");
   const orderLines = new Map(order.lines.map((line) => [line.id, line]));
-  const seen = new Set<string>();
   const next: Record<string, number> = { ...previouslyReceived };
+  for (const [lineId, quantity] of Object.entries(previouslyReceived)) {
+    const line = orderLines.get(lineId);
+    if (!line || !Number.isSafeInteger(quantity) || quantity < 0 || quantity > maximumReceivable(line)) {
+      throw new Error("Previously received quantities contain an unknown or invalid purchase order line.");
+    }
+  }
+  const seen = new Set<string>();
   for (const [index, receipt] of receiptLines.entries()) {
     const line = orderLines.get(receipt.purchaseOrderLineId);
     if (!line) throw new Error(`Receipt line ${index + 1}: purchase order line does not exist.`);
@@ -129,8 +136,15 @@ export function matchSupplierInvoice(
     throw new Error("Invoice price tolerance must be between 0 and 10000 basis points.");
   }
   const orderLines = new Map(order.lines.map((line) => [line.id, line]));
-  const seen = new Set<string>();
   const matched: Record<string, number> = { ...previouslyInvoicedQuantities };
+  for (const [lineId, quantity] of Object.entries(previouslyInvoicedQuantities)) {
+    const line = orderLines.get(lineId);
+    const received = receivedQuantities[lineId] ?? 0;
+    if (!line || !Number.isSafeInteger(quantity) || quantity < 0 || !Number.isSafeInteger(received) || received < 0 || quantity > received) {
+      throw new Error("Previously invoiced quantities contain an unknown or invalid purchase order line.");
+    }
+  }
+  const seen = new Set<string>();
   let totalMinor = BigInt(0);
   for (const [index, invoiceLine] of invoice.lines.entries()) {
     const line = orderLines.get(invoiceLine.purchaseOrderLineId);

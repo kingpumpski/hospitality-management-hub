@@ -18,7 +18,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-012 | Orders, POS and kitchen routing | Commerce | Planned | End-to-end restaurant workflow |
 | GHOP-013 | Payment lifecycle and provider adapters | Billing | In progress | Provider-independent authorization/capture/refund policy implemented; durable idempotency, webhook verification, persistence, provider adapters and reconciliation remain. |
 | GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
-| GHOP-015 | Inventory, recipes and procurement | Supply Chain | Planned | Stock valuation and variance tests |
+| GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption and recipe batch costing policies implemented; procurement workflows, supplier invoice matching, persistence and valuation ledger posting remain. |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | Planned | Business-type workflow suites |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | Planned | Double-booking concurrency tests |
 | GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | Planned | Status transition tests |
@@ -117,3 +117,12 @@ The initial commerce domain layer is deliberately pure TypeScript and independen
 ### Payment lifecycle contract
 
 The payment domain is independent of order fulfillment and payment-provider SDKs. A payment snapshot tracks requested, authorized, captured and refunded amounts separately in one currency. Authorization cannot exceed the requested amount; captures cannot exceed the remaining authorization; refunds cannot exceed the captured balance. Partial captures and refunds are represented explicitly. State transitions are allow-listed and terminal states cannot be reopened by this policy. This is a deterministic domain policy only: it does not call a provider, persist a payment, claim settlement, process a webhook, or guarantee idempotency across concurrent requests. The application adapter must implement provider-specific idempotency keys, signed webhook verification, transactional locking, audit/outbox recording and reconciliation.
+
+
+### Inventory valuation and recipe costing contract
+
+- Stock extension costs use integer minor units and thousandth quantities with integer half-up rounding.
+- Moving weighted-average unit cost uses exact integer arithmetic; inventory value is derived from quantity and average cost.
+- FIFO consumption previews deterministic oldest-first layer consumption and returns remaining layer balances without mutating inputs. A database adapter must lock and persist layer consumption atomically to prevent concurrent overselling.
+- Recipe costing aggregates ingredient quantities and unit costs for a batch and normalizes the batch cost to one whole output unit. Yield, waste, trim loss, labor, utilities, tax and selling-price decisions require explicit future domain policies; this calculation does not invent them.
+- No stock or recipe records are persisted and no purchase, issue, transfer or journal is posted by these policies.

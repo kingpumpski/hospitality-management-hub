@@ -53,3 +53,19 @@ Use shared semantic tokens and primitives with module-specific themes and layout
 8. No migrations are present in the inspected tree.
 9. No automated tests or CI are present in the inspected tree.
 10. No module registry or capability entitlement mechanism exists yet.
+
+
+## Frontend engineering contract (GHOP frontend foundation branch)
+
+The frontend is a presentation and interaction layer over explicit module contracts. It must not become a second source of business truth.
+
+- **Design tokens:** shared semantic colors, spacing, control sizing, radii, elevation and focus treatment live in the shared token stylesheet. Module accents are token overrides, not independent palettes.
+- **Reusable patterns:** module workspaces should use shared page toolbars, form grids, field hints/errors, alerts, empty states, table overflow wrappers and visually-hidden utility patterns before adding module-specific primitives.
+- **Accessibility:** every interactive control needs a programmatic name, keyboard operation and visible focus. Status changes and result counts use appropriate live/status semantics. Reduced-motion and forced-colors modes are supported.
+- **Responsive behavior:** layouts must reflow without page-level horizontal scrolling; wide data tables may scroll inside a labelled container. Controls remain usable at touch sizes on narrow screens.
+- **Data integrity:** loading, error, empty, permission-denied and stale/offline states must remain distinct. Never display sample values as live operational data. A disabled or unavailable integration must not be represented as a successful action.
+- **Forms:** client validation improves feedback but never replaces server validation. Field errors are associated with their controls; destructive and financial actions require explicit confirmation and server-side authorization when implemented.
+- **Navigation:** route and active-module identity come from the typed registry. Search and local UI state do not confer access. Server authorization remains authoritative.
+- **Testing:** each reusable component and workflow receives unit or component coverage; critical navigation and operational journeys receive browser-level coverage. CI must pass on the exact pull-request head before merge.
+
+The frontend foundation branch introduces shared accessibility, responsive, form, alert, empty-state and table primitives. It does not claim that module-specific workflows, authentication, persistence or transactions are complete.

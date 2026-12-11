@@ -1,7 +1,9 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/server/prisma";
+import { Prisma, type Prisma as PrismaTypes } from "@prisma/client";
+import { getOutboxPrisma, disconnectOutboxPrisma } from "./outbox-prisma";
+
+export { disconnectOutboxPrisma };
 
 const MAX_ATTEMPTS = 8;
 const DEFAULT_LEASE_SECONDS = 90;
@@ -13,7 +15,7 @@ export interface ClaimedOutboxEvent {
   eventType: string;
   aggregateType: string;
   aggregateId: string;
-  payload: Prisma.JsonValue;
+  payload: PrismaTypes.JsonValue;
   attempts: number;
   dedupeKey: string;
 }
@@ -28,18 +30,15 @@ export interface OutboxBatchResult {
   deadLettered: number;
 }
 
-/**
- * Claims events using PostgreSQL row locks and SKIP LOCKED. Expired PROCESSING
- * leases can be reclaimed after a crashed worker. The worker must have a
- * unique instance ID and handlers must be idempotent.
- */
 async function claimBatch(
   workerId: string,
   batchSize: number,
   leaseSeconds: number,
+  eventTypes: readonly string[],
 ): Promise<ClaimedOutboxEvent[]> {
-  return prisma.$transaction((transaction) =>
-    transaction.$queryRaw<ClaimedOutboxEvent[]>`
+  const workerPrisma = getOutboxPrisma();
+  return workerPrisma.$transaction((transaction) =>
+    transaction.$queryRaw<ClaimedOutboxEvent[]> `
       WITH candidates AS (
         SELECT "id"
         FROM "OutboxEvent"
@@ -50,6 +49,7 @@ async function claimBatch(
             AND "lockedAt" <= NOW() - (${leaseSeconds} * INTERVAL '1 second'))
         )
         AND "attempts" < ${MAX_ATTEMPTS}
+        AND "eventType" IN (${Prisma.join(eventTypes)})
         ORDER BY "availableAt" ASC, "createdAt" ASC
         FOR UPDATE SKIP LOCKED
         LIMIT ${batchSize}
@@ -77,7 +77,7 @@ async function claimBatch(
 }
 
 async function markDelivered(eventId: string, workerId: string): Promise<boolean> {
-  const result = await prisma.outboxEvent.updateMany({
+  const result = await getOutboxPrisma().outboxEvent.updateMany({
     where: { id: eventId, status: "PROCESSING", lockedBy: workerId },
     data: {
       status: "DELIVERED",
@@ -99,7 +99,7 @@ async function markFailed(
   const backoffSeconds = Math.min(3600, 15 * 2 ** Math.max(0, event.attempts - 1));
   const safeCode = /^[A-Z0-9_]{1,64}$/.test(errorCode) ? errorCode : "DELIVERY_FAILED";
 
-  const result = await prisma.outboxEvent.updateMany({
+  const result = await getOutboxPrisma().outboxEvent.updateMany({
     where: { id: event.id, status: "PROCESSING", lockedBy: workerId },
     data: {
       status: terminal ? "FAILED" : "PENDING",
@@ -114,10 +114,6 @@ async function markFailed(
   return terminal ? "deadLettered" : "retried";
 }
 
-/**
- * Processes one bounded batch. This function does not start a scheduler or
- * expose a public endpoint; invoke it from a trusted background runtime.
- */
 export async function processOutboxBatch(
   workerId: string,
   handlers: OutboxHandlers,
@@ -129,7 +125,11 @@ export async function processOutboxBatch(
 
   const batchSize = Math.max(1, Math.min(MAX_BATCH_SIZE, options.batchSize ?? 25));
   const leaseSeconds = Math.max(30, Math.min(600, options.leaseSeconds ?? DEFAULT_LEASE_SECONDS));
-  const events = await claimBatch(workerId, batchSize, leaseSeconds);
+  const eventTypes = Object.keys(handlers);
+  if (eventTypes.length === 0) {
+    return { claimed: 0, delivered: 0, retried: 0, deadLettered: 0 };
+  }
+  const events = await claimBatch(workerId, batchSize, leaseSeconds, eventTypes);
 
   const result: OutboxBatchResult = {
     claimed: events.length,
@@ -142,10 +142,9 @@ export async function processOutboxBatch(
     try {
       const handler = handlers[event.eventType];
       if (!handler) {
-        await markFailed(event, workerId, "HANDLER_NOT_REGISTERED").then((outcome) => {
-          if (outcome === "retried") result.retried += 1;
-          if (outcome === "deadLettered") result.deadLettered += 1;
-        });
+        const outcome = await markFailed(event, workerId, "HANDLER_NOT_REGISTERED");
+        if (outcome === "retried") result.retried += 1;
+        if (outcome === "deadLettered") result.deadLettered += 1;
         continue;
       }
 

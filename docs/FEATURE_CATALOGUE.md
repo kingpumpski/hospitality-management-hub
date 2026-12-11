@@ -70,3 +70,10 @@ A module must define its own:
 
 ## Shared visual foundations
 Shared shell, typography scale, spacing scale, focus ring, elevation, borders, icon system, motion rules, accessibility primitives, form controls, date/time and money formatting. Module tokens may specialize accent, surface treatment, density and layout but cannot redefine semantic success/warning/danger meanings.
+
+
+### Database-independent module planning preview
+- The platform overview includes an offline module planner that filters registered modules by business type.
+- Operators can select intended workspaces and inspect the transitive dependency set in dependency-first order.
+- The planner is a non-persistent design aid: it does not activate entitlements, assign permissions, save tenant configuration or create operational records.
+- Final activation remains an authenticated tenant-administration workflow and is intentionally not simulated while the database and identity provider are disconnected.

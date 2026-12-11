@@ -49,3 +49,39 @@ test("every registered route resolves to its owning module", () => {
   }
   assert.equal(registry.getModuleByRoute("/missing-route"), undefined);
 });
+
+
+test("all registered dependencies are available for each supported business type", () => {
+  const types = [
+    "HOTEL", "RESORT", "RESTAURANT", "BAR", "PUB",
+    "CLUB", "CAFETERIA", "CATERING", "EVENT_VENUE", "MULTI_PROPERTY",
+  ];
+  for (const type of types) {
+    const compatible = new Set(
+      registry.getModulesForBusinessType(type).map((item) => item.key),
+    );
+    for (const item of registry.getModulesForBusinessType(type)) {
+      for (const dependency of item.dependencies) {
+        assert.ok(
+          compatible.has(dependency),
+          `${type}: ${item.key} requires incompatible dependency ${dependency}`,
+        );
+      }
+    }
+  }
+});
+
+
+test("module search matches names, descriptions, keys and permission identifiers", () => {
+  assert.ok(registry.searchModules("reservations").some((item) => item.key === "hotel-pms"));
+  assert.ok(registry.searchModules("inventory").some((item) => item.key === "inventory"));
+  assert.ok(registry.searchModules("pms.rooms.view").some((item) => item.key === "hotel-pms"));
+  assert.ok(registry.searchModules("  HOTEL-PMS  ").some((item) => item.key === "hotel-pms"));
+  assert.deepEqual(registry.searchModules("no-such-capability"), []);
+});
+
+test("module search can be restricted to a business-compatible module collection", () => {
+  const compatible = registry.getModulesForBusinessType("CLUB");
+  const results = registry.searchModules("service", compatible);
+  assert.ok(results.every((item) => item.businessTypes.includes("CLUB")));
+});

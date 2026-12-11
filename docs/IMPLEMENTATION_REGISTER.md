@@ -8,7 +8,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-002 | Modular monolith architecture and bounded contexts | Platform | Implemented | Architecture tests and ADR |
 | GHOP-003 | Module capability registry and dependency validation | Platform | Implemented | Registry unit/integration tests |
 | GHOP-004 | Tenant/org/brand/region/property/outlet hierarchy | Tenancy | In progress | Additive migration, ownership backfill and PostgreSQL isolation tests |
-| GHOP-005 | Authentication, MFA and session lifecycle | Identity | Blocked pending provider selection | Provider session and MFA security tests |
+| GHOP-005 | Authentication, MFA and session lifecycle | Identity | Supabase Auth selected; integration pending approved project configuration | Verified server-side sessions, TOTP MFA, revocation, CSRF and security tests |
 | GHOP-006 | RBAC/ABAC and scoped authorization | Identity | In progress | Database-backed role tests and verified identity adapter |
 | GHOP-007 | Audit trail and privileged action history | Governance | In progress | Immutable audit policy and transactional tests |
 | GHOP-008 | PostgreSQL migration baseline and RLS | Data | Blocked pending database review | Clean DB + existing-data migration and RLS tests |
@@ -42,7 +42,10 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-036 | PMS and housekeeping operational workspace UI | UX Platform + modules | In progress | Browser tests, authenticated API integration and accessibility review |
 | GHOP-037 | PostgreSQL role assignment integrity tests | Data and security | In progress | Production-baseline migration review, RLS tests and backup/restore evidence |
 | GHOP-038 | PostgreSQL tenant RLS isolation verification | Data security | In progress | Application tenant-context propagation, guest identity redesign and production role review |
-| GHOP-039 | Transaction-local tenant context propagation | Security and data access | In progress | Full Prisma query-path audit, worker role separation and live identity-provider integration |
+| GHOP-039 | Transaction-local tenant context propagation | Security and data access | In progress | Full Prisma query-path audit and live identity-provider integration |
+| GHOP-040 | Isolated outbox worker database principal | Reliability and data security | Verified in disposable PostgreSQL CI | PR #10 merged; dedicated `OUTBOX_DATABASE_URL`, least-privilege `ghop_worker` role, restricted table grants, handler-filtered claims and worker integration test. Production role provisioning and worker deployment remain pending. |
+| GHOP-041 | Tenant-owned guest profile architecture | CRM, Data and Security | Design accepted; implementation blocked | Confirmed database baseline, ownership mapping, additive migration, RLS and guest workflow integration tests |
+| GHOP-042 | Managed identity provider selection | Identity and Platform Security | Supabase Auth selected; integration pending | Approved Auth project, pinned SSR packages, verified issuer/subject, TOTP MFA, session lifecycle and route/browser tests |
 
 ## Implemented engineering foundations
 
@@ -77,3 +80,5 @@ These items are code foundations. They are not evidence that a database migratio
 
 ## Evidence rule
 Do not mark a row Verified from code inspection alone. Link test runs, migration checks, screenshots or operational evidence in the relevant module record.
+
+| GHOP-043 | Database-independent module scope planner | Platform configuration and onboarding | Implemented in code; CI verification pending | Business-type filtering and dependency-first preview use the typed module registry. The tool is explicitly non-persistent and does not activate modules or alter tenant configuration. |

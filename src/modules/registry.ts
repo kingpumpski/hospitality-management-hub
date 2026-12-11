@@ -158,3 +158,16 @@ export function validateModuleRegistry(): string[] {
 export function getModulesForBusinessType(type: BusinessType): readonly ModuleManifest[] {
   return moduleRegistry.filter((manifest) => manifest.businessTypes.includes(type));
 }
+
+/** Search a module collection by user-facing metadata or permission code. */
+export function searchModules(
+  query: string,
+  modules: readonly ModuleManifest[] = moduleRegistry,
+): ModuleManifest[] {
+  const normalized = query.trim().toLocaleLowerCase();
+  if (!normalized) return [...modules];
+  return modules.filter((manifest) =>
+    [manifest.name, manifest.description, manifest.key, ...manifest.permissions]
+      .some((value) => value.toLocaleLowerCase().includes(normalized)),
+  );
+}

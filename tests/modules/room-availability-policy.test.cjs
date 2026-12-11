@@ -6,6 +6,7 @@ const {
   isValidAvailabilityWindow,
   overlapsBookingWindow,
   isBlockingReservationState,
+  validateAvailabilityInput,
 } = require("../../.pms-build/modules/hotel-pms/availability-policy.js");
 
 test("availability timestamps require an explicit timezone", () => {
@@ -38,4 +39,12 @@ test("pending, confirmed and checked-in reservations block availability", () => 
   assert.equal(isBlockingReservationState("CHECKED_OUT"), false);
   assert.equal(isBlockingReservationState("CANCELLED"), false);
   assert.equal(isBlockingReservationState("NO_SHOW"), false);
+});
+
+test("availability form validation explains missing offsets and invalid stay windows", () => {
+  assert.match(validateAvailabilityInput("", ""), /check-in date and time/i);
+  assert.match(validateAvailabilityInput("2026-12-10T14:00:00", "2026-12-12T11:00:00Z"), /explicit UTC offset/i);
+  assert.match(validateAvailabilityInput("2026-12-10T14:00:00Z", "2026-12-10T14:00:00Z"), /after check-in/i);
+  assert.match(validateAvailabilityInput("2026-12-10T14:00:00Z", "2028-01-01T00:00:00Z"), /366 days/i);
+  assert.equal(validateAvailabilityInput("2026-12-10T14:00:00+00:00", "2026-12-12T11:00:00+00:00"), null);
 });

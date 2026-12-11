@@ -82,6 +82,7 @@ jobs:
       - name: Run isolated outbox worker integration tests
         env:
           NODE_OPTIONS: --conditions=react-server
+          NODE_PATH: ${{ github.workspace }}/tests/support
         run: node --test tests/integration/outbox-worker-isolation.test.cjs
       - name: Preserve normalized lockfile for repository repair
         uses: actions/upload-artifact@v4

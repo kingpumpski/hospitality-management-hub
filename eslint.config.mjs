@@ -22,6 +22,7 @@ const eslintConfig = defineConfig([
     ".availability-build/**",
     ".commerce-build/**",
     ".inventory-build/**",
+    ".finance-build/**",
   ]),
 ]);
 

@@ -16,9 +16,12 @@ test("outbox worker uses isolated cross-tenant event privileges and safe retries
     data: { name: "Outbox Worker Test Organization" },
   });
 
-  // Clear older pending test events so this batch has deterministic contents.
+  // Keep cleanup strictly inside this test's event namespace; never alter unrelated events.
   await appPrisma.outboxEvent.updateMany({
-    where: { status: { in: ["PENDING", "PROCESSING"] } },
+    where: {
+      eventType: { in: ["ci.outbox.success", "ci.outbox.retry"] },
+      status: { in: ["PENDING", "PROCESSING"] },
+    },
     data: {
       status: "DELIVERED",
       processedAt: new Date(),

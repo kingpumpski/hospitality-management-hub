@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { validateAvailabilityInput } from "@/modules/hotel-pms/availability-policy";
 
 type PropertyOption = {
   id: string;
@@ -110,9 +111,8 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
     try {
       let path: string;
       if (kind === "hotel-pms") {
-        if (!checkIn || !checkOut) {
-          throw new Error("Enter both check-in and check-out timestamps.");
-        }
+        const validationMessage = validateAvailabilityInput(checkIn, checkOut);
+        if (validationMessage) throw new Error(validationMessage);
         const query = new URLSearchParams({ checkIn, checkOut, limit: "50" });
         if (cursor) query.set("cursor", cursor);
         path = `/api/v1/properties/${encodeURIComponent(propertyId)}/rooms/availability?${query.toString()}`;

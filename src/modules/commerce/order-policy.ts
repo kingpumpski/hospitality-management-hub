@@ -6,17 +6,14 @@ export type OrderStatus =
 export type OrderLine = Readonly<{
   itemId: string;
   description: string;
-  quantity: number;
+  /** Quantity in thousandths: 1.000 unit is represented as 1000. */
+  quantityMilli: number;
   unitPrice: Money;
   discountBasisPoints?: number;
 }>;
-export type OrderTotals = Readonly<{
-  subtotal: Money;
-  discount: Money;
-  tax: Money;
-  total: Money;
-}>;
+export type OrderTotals = Readonly<{ subtotal: Money; discount: Money; tax: Money; total: Money }>;
 
+const QUANTITY_SCALE = 1_000;
 const transitions: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   DRAFT: ["OPEN", "CANCELLED"],
   OPEN: ["SENT_TO_KITCHEN", "FULFILLED", "CANCELLED"],
@@ -37,7 +34,7 @@ export function validateOrderLines(lines: readonly OrderLine[]): string[] {
   for (const [index, line] of lines.entries()) {
     if (!line.itemId.trim()) errors.push(`Line ${index + 1}: item is required.`);
     if (!line.description.trim()) errors.push(`Line ${index + 1}: description is required.`);
-    if (!Number.isSafeInteger(line.quantity) || line.quantity <= 0) errors.push(`Line ${index + 1}: quantity must be a positive integer.`);
+    if (!Number.isSafeInteger(line.quantityMilli) || line.quantityMilli <= 0) errors.push(`Line ${index + 1}: quantity must be a positive integer in thousandths.`);
     if (line.unitPrice.amountMinor < 0) errors.push(`Line ${index + 1}: unit price cannot be negative.`);
     if (line.discountBasisPoints !== undefined &&
       (!Number.isSafeInteger(line.discountBasisPoints) || line.discountBasisPoints < 0 || line.discountBasisPoints > 10_000)) {
@@ -50,10 +47,15 @@ export function validateOrderLines(lines: readonly OrderLine[]): string[] {
   return errors;
 }
 
-export function calculateOrderTotals(
-  lines: readonly OrderLine[],
-  taxBasisPoints: number,
-): OrderTotals {
+function lineAmountMinor(unitAmountMinor: number, quantityMilli: number): number {
+  const product = unitAmountMinor * quantityMilli;
+  if (!Number.isSafeInteger(product)) throw new Error("Order line calculation exceeded the safe integer range.");
+  const rounded = Math.floor((product + QUANTITY_SCALE / 2) / QUANTITY_SCALE);
+  if (!Number.isSafeInteger(rounded)) throw new Error("Order line total exceeded the safe integer range.");
+  return rounded;
+}
+
+export function calculateOrderTotals(lines: readonly OrderLine[], taxBasisPoints: number): OrderTotals {
   const validation = validateOrderLines(lines);
   if (validation.length) throw new Error(validation.join(" "));
   if (!Number.isSafeInteger(taxBasisPoints) || taxBasisPoints < 0 || taxBasisPoints > 10_000) {
@@ -63,8 +65,7 @@ export function calculateOrderTotals(
   let subtotal = money(0, currency);
   let discount = money(0, currency);
   for (const line of lines) {
-    const lineSubtotal = money(line.unitPrice.amountMinor * line.quantity, currency);
-    if (!Number.isSafeInteger(lineSubtotal.amountMinor)) throw new Error("Order line total exceeded the safe integer range.");
+    const lineSubtotal = money(lineAmountMinor(line.unitPrice.amountMinor, line.quantityMilli), currency);
     subtotal = addMoney(subtotal, lineSubtotal);
     discount = addMoney(discount, percentageOfMoney(lineSubtotal, line.discountBasisPoints ?? 0));
   }

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const policy = require("../../.inventory-build/modules/inventory/stock-policy.js");
 
 test("stock movement requires a valid item, location, reference and positive quantity", () => {

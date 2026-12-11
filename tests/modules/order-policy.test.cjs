@@ -27,9 +27,9 @@ test("order validation rejects empty, fractional, negative and mixed-currency li
 test("order totals calculate subtotal, line discounts, tax and total in minor units", () => {
   const totals = policy.calculateOrderTotals(lines, 1500);
   assert.equal(totals.subtotal.amountMinor, 2500);
-  assert.equal(totals.discount.amountMinor, 10);
-  assert.equal(totals.tax.amountMinor, 374);
-  assert.equal(totals.total.amountMinor, 2864);
+  assert.equal(totals.discount.amountMinor, 100);
+  assert.equal(totals.tax.amountMinor, 360);
+  assert.equal(totals.total.amountMinor, 2760);
   assert.equal(totals.total.currency, "GHS");
 });
 

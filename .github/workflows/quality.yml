@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ghop_ci
+      OUTBOX_DATABASE_URL: postgresql://ghop_worker_login:ci_worker_password@localhost:5432/ghop_ci
     services:
       postgres:
         image: postgres:16
@@ -72,6 +73,17 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/diagnostics/proposed-tenant-rls.sql
       - name: Run PostgreSQL tenant RLS integration tests
         run: node --test tests/integration/tenant-rls.test.cjs
+      - name: Create disposable least-privilege outbox worker login
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE ghop_worker_login LOGIN PASSWORD 'ci_worker_password' INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT ghop_worker TO ghop_worker_login"
+      - name: Compile isolated outbox worker
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .outbox-build src/lib/server/outbox-worker.ts src/lib/server/outbox-prisma.ts
+      - name: Run isolated outbox worker integration tests
+        env:
+          NODE_OPTIONS: --conditions=react-server
+          NODE_PATH: ${{ github.workspace }}/tests/support
+        run: node --test tests/integration/outbox-worker-isolation.test.cjs
       - name: Preserve normalized lockfile for repository repair
         uses: actions/upload-artifact@v4
         with:

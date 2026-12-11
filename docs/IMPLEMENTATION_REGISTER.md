@@ -79,3 +79,5 @@ These items are code foundations. They are not evidence that a database migratio
 
 ## Evidence rule
 Do not mark a row Verified from code inspection alone. Link test runs, migration checks, screenshots or operational evidence in the relevant module record.
+
+| GHOP-043 | Database-independent module scope planner | Platform configuration and onboarding | Implemented in code; CI verification pending | Business-type filtering and dependency-first preview use the typed module registry. The tool is explicitly non-persistent and does not activate modules or alter tenant configuration. |

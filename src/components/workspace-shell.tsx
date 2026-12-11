@@ -13,6 +13,7 @@ export function WorkspaceShell({
   const active = moduleRegistry.find((item) => item.key === activeModule);
   return (
     <div className="ghop-shell">
+      <a className="ghop-skip-link" href="#ghop-main">Skip to main content</a>
       <aside className="ghop-sidebar">
         <Link className="ghop-brand" href="/">
           <span className="ghop-brand-mark">G</span>
@@ -24,7 +25,7 @@ export function WorkspaceShell({
           <small>Operational data connections pending</small>
         </div>
       </aside>
-      <main className="ghop-main">
+      <main className="ghop-main" id="ghop-main" tabIndex={-1}>
         <header className="ghop-topbar">
           <div><span className="ghop-topbar-kicker">GLOBAL HOSPITALITY OPERATIONS PLATFORM</span><strong>{active?.name ?? "Platform overview"}</strong></div>
           <Link className="ghop-home-link" href="/">Overview</Link>

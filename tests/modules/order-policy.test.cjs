@@ -1,9 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const policy = require("../../.commerce-build/modules/commerce/order-policy.js");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { money } = require("../../.commerce-build/modules/commerce/money.js");
 
 const lines = [

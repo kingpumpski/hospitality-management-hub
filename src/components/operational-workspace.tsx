@@ -232,7 +232,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
         <div className="ghop-operational-results">
           <div className="ghop-operational-results-heading">
             <div><h3>Room availability</h3><p>Reservation conflicts are shown without guest details.</p></div>
-            <span>{visibleAvailabilityRooms.length} of {rooms.length} rooms shown on loaded pages</span>
+            <span aria-live="polite" aria-atomic="true">{visibleAvailabilityRooms.length} of {rooms.length} rooms shown on loaded pages</span>
           </div>
           {rooms.length > 0 ? (
             <div className="ghop-availability-controls" aria-label="Filter and sort loaded availability results">
@@ -247,14 +247,15 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
           ) : (
             <div className="ghop-operational-table-wrap">
               <table className="ghop-operational-table">
-                <thead><tr><th>Room</th><th>Type</th><th>Floor</th><th>Room status</th><th>Reservation window</th><th>Conflicts</th></tr></thead>
+                <caption className="ghop-visually-hidden">Room availability and reservation conflicts for the selected stay window</caption>
+                <thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Floor</th><th scope="col">Room status</th><th scope="col">Reservation window</th><th scope="col">Conflicts</th></tr></thead>
                 <tbody>{visibleAvailabilityRooms.map((room) => (
                   <tr key={room.id}>
                     <td><strong>{room.number}</strong></td>
                     <td>{room.type}</td>
                     <td>{room.floor ?? "—"}</td>
                     <td>{room.operationalStatus.replaceAll("_", " ")}</td>
-                    <td><span className={room.reservationWindowAvailable ? "ghop-state-pill available" : "ghop-state-pill occupied"}>{room.reservationWindowAvailable ? "No booking conflict" : "Booked"}</span></td>
+                    <td><span className={room.reservationWindowAvailable ? "ghop-state-pill available" : "ghop-state-pill occupied"}>{room.reservationWindowAvailable ? "No reservation conflict" : "Has reservation conflict"}</span></td>
                     <td>{room.reservationConflicts.length}</td>
                   </tr>
                 ))}</tbody>
@@ -267,7 +268,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
         <div className="ghop-operational-results">
           <div className="ghop-operational-results-heading">
             <div><h3>Housekeeping room board</h3><p>Read-only room status lanes.</p></div>
-            <span>{housekeepingRooms.length} rooms in this page</span>
+            <span aria-live="polite" aria-atomic="true">{housekeepingRooms.length} rooms in this page</span>
           </div>
           <div className="ghop-housekeeping-summary">
             {Object.entries(summary).map(([status, count]) => (
@@ -279,7 +280,8 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
           ) : (
             <div className="ghop-operational-table-wrap">
               <table className="ghop-operational-table">
-                <thead><tr><th>Room</th><th>Type</th><th>Floor</th><th>Current status</th><th>Board lane</th></tr></thead>
+                <caption className="ghop-visually-hidden">Current housekeeping room status and board lane</caption>
+                <thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Floor</th><th scope="col">Current status</th><th scope="col">Board lane</th></tr></thead>
                 <tbody>{visibleHousekeepingRooms.map((room) => (
                   <tr key={room.id}>
                     <td><strong>{room.number}</strong></td>

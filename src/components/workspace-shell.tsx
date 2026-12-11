@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { WorkspaceNavigation } from "@/components/workspace-navigation";
 import { moduleRegistry, type ModuleKey } from "@/modules/registry";
 
 export function WorkspaceShell({
@@ -17,21 +18,7 @@ export function WorkspaceShell({
           <span className="ghop-brand-mark">G</span>
           <span><strong>GHOP</strong><small>Global Hospitality Operations</small></span>
         </Link>
-        <nav className="ghop-nav" aria-label="Platform navigation">
-          <Link className={!activeModule ? "ghop-nav-link active" : "ghop-nav-link"} href="/">Platform overview</Link>
-          <p className="ghop-nav-label">Workspaces</p>
-          {moduleRegistry.map((item) => (
-            <Link
-              className={activeModule === item.key ? "ghop-nav-link active" : "ghop-nav-link"}
-              href={item.route}
-              key={item.key}
-              aria-current={activeModule === item.key ? "page" : undefined}
-            >
-              <span>{item.name}</span>
-              <small>{item.activation === "platform" ? "Core" : "Module"}</small>
-            </Link>
-          ))}
-        </nav>
+        <WorkspaceNavigation activeModule={activeModule} />
         <div className="ghop-sidebar-foot">
           <span>Modular platform foundation</span>
           <small>Operational data connections pending</small>

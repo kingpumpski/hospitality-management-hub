@@ -34,7 +34,6 @@ export function OfflineModulePlanner() {
     () => resolveModuleDependencies(requested),
     [requested],
   );
-  const resolvedSet = useMemo(() => new Set(resolved), [resolved]);
   const requestedSet = useMemo(() => new Set(requested), [requested]);
   const moduleByKey = useMemo(
     () => new Map(moduleRegistry.map((item) => [item.key, item])),

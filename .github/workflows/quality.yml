@@ -108,6 +108,14 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .availability-build src/modules/hotel-pms/availability-results-policy.ts
       - name: Run PMS availability result policy tests
         run: node --test tests/modules/availability-results-policy.test.cjs
+      - name: Compile commerce and inventory policies for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .commerce-build src/modules/commerce/money.ts src/modules/commerce/catalog-policy.ts src/modules/commerce/order-policy.ts
+      - name: Run commerce money, catalog and order policy tests
+        run: node --test tests/modules/commerce-money.test.cjs tests/modules/catalog-policy.test.cjs tests/modules/order-policy.test.cjs
+      - name: Compile inventory stock policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .inventory-build src/modules/inventory/stock-policy.ts
+      - name: Run inventory stock policy tests
+        run: node --test tests/modules/stock-policy.test.cjs
       - name: TypeScript project check
         run: npm run typecheck
       - name: Lint

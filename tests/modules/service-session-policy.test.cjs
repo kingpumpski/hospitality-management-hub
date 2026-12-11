@@ -11,7 +11,8 @@ const session = () => ({
 
 test("validates a multi-table service session", () => {
   assert.deepEqual(policy.validateServiceSession(session()), []);
-  assert.throws(() => policy.transitionServiceSession(session(), "SETTLED", amount(1000), []), /outstanding/);
+  const billRequested = policy.transitionServiceSession(session(), "BILL_REQUESTED");
+  assert.throws(() => policy.transitionServiceSession(billRequested, "SETTLED", amount(1000), []), /outstanding/);
 });
 
 test("rejects duplicate tables and invalid session details", () => {

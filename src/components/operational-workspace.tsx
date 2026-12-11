@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { validateAvailabilityInput } from "@/modules/hotel-pms/availability-policy";
 import { filterAndSortHousekeepingRooms } from "@/modules/housekeeping/room-board-policy";
 import { filterAndSortAvailabilityRooms } from "@/modules/hotel-pms/availability-results-policy";
@@ -84,6 +84,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
   const [housekeepingQuery, setHousekeepingQuery] = useState("");
   const [housekeepingStatus, setHousekeepingStatus] = useState("ALL");
   const [housekeepingSort, setHousekeepingSort] = useState<"room" | "floor" | "status">("room");
+  const activeRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -109,11 +110,16 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => () => activeRequestRef.current?.abort(), []);
+
   const loadWorkspaceData = useCallback(async (cursor?: string) => {
     if (!propertyId) {
       setError("Select an accessible property first.");
       return;
     }
+    activeRequestRef.current?.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
     setLoading(true);
     setError("");
     try {
@@ -129,7 +135,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
         if (cursor) query.set("cursor", cursor);
         path = `/api/v1/properties/${encodeURIComponent(propertyId)}/housekeeping/rooms?${query.toString()}`;
       }
-      const response = await fetch(path, { cache: "no-store" });
+      const response = await fetch(path, { cache: "no-store", signal: controller.signal });
       const payload = await readJson(response);
       const page = payload.page as { nextCursor?: string | null } | undefined;
       setNextCursor(page?.nextCursor ?? null);
@@ -146,9 +152,14 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
           : {});
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to load workspace data.");
+      if (!controller.signal.aborted) {
+        setError(cause instanceof Error ? cause.message : "Unable to load workspace data.");
+      }
     } finally {
-      setLoading(false);
+      if (activeRequestRef.current === controller) {
+        activeRequestRef.current = null;
+        setLoading(false);
+      }
     }
   }, [checkIn, checkOut, kind, propertyId]);
 
@@ -188,6 +199,8 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
             setHousekeepingStatus("ALL");
             setHousekeepingSort("room");
             setSummary({});
+            setCheckIn("");
+            setCheckOut("");
             setNextCursor(null);
             setError("");
           }}>

@@ -23,7 +23,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | In progress | Reservation lifecycle, half-open stay validation and room-conflict policy implemented; tenant-owned guest persistence, transactional room locking and booking APIs remain. |
 | GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | In progress | Assignment, execution, blocking, completion, independent inspection and rework lifecycle policies implemented; task persistence, checklists, room readiness and laundry/room-service workflows remain. |
 | GHOP-019 | Events, catering and venue scheduling | Events | Planned | Resource conflict tests |
-| GHOP-020 | HR, rostering and attendance | Workforce | Planned | Policy and schedule tests |
+| GHOP-020 | HR, rostering and attendance | Workforce | In progress | Shift assignment, skill matching, approved-leave exclusion, rest-period and seven-day work-limit policies implemented; roster generation, attendance capture, payroll and workforce persistence remain. |
 | GHOP-021 | CRM, loyalty and guest experience | CRM | Planned | Consent and identity matching tests |
 | GHOP-022 | Workflow, approvals and maker-checker | Workflow | Planned | Bypass and self-approval tests |
 | GHOP-023 | Notifications, messaging and escalation | Communications | Planned | Delivery/idempotency tests |
@@ -164,3 +164,15 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - Goods receipts can be recorded only against approved or partially received orders. Receipt quantities are cumulative and cannot exceed the ordered amount plus an explicitly configured per-line over-receipt tolerance.
 - Supplier invoices must match the purchase-order supplier and currency. Three-way matching prevents invoicing quantities that have not been received or have already been invoiced, and enforces a configured unit-price variance tolerance.
 - All calculations are deterministic domain previews. They do not persist receipts, approve invoices, create supplier liabilities, post inventory or ledger journals, or trigger payments. Transactional adapters must enforce idempotency, tenant isolation, audit/outbox, concurrency and maker-checker controls.
+
+
+| GHOP-050 | Workforce shift assignment and coverage policies | Workforce | Implemented; CI verification pending | Property-scoped skill validation, active-staff eligibility, approved leave blocking, pending-leave warning, overlap prevention, configurable rest/work-hour limits and shift coverage assessment. Persistence, roster optimization, attendance and jurisdiction-specific labor rules remain. |
+
+### Workforce scheduling contract
+
+- Shifts require explicit-timezone start/end instants and are scoped to an organization and property.
+- Only active staff assigned to the same organization/property and holding all required skill codes are eligible.
+- Approved leave blocks assignment; pending leave produces a warning for review; rejected leave does not block.
+- Existing overlapping assignments fail closed. Minimum rest and seven-day work-minute limits are explicit configuration inputs rather than universal legal assumptions.
+- Coverage assessment checks active assigned headcount and skill coverage. It does not auto-generate a roster or claim staffing is adequate beyond the supplied minimums and skills.
+- Production roster assignment must add database-backed concurrency, tenant authorization, approval/audit, local labor-rule configuration and attendance integration.

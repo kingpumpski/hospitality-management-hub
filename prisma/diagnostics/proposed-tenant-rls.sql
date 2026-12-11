@@ -10,10 +10,20 @@ BEGIN
 END
 $role$;
 
+DO $worker_role$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ghop_worker') THEN
+    CREATE ROLE ghop_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+END
+$worker_role$;
+
 GRANT USAGE ON SCHEMA public TO ghop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
 GRANT INSERT, UPDATE ON "Property" TO ghop_app;
 GRANT INSERT ON "Role", "RolePermission", "AuditEvent", "OutboxEvent" TO ghop_app;
+GRANT USAGE ON SCHEMA public TO ghop_worker;
+GRANT SELECT, UPDATE ON "OutboxEvent" TO ghop_worker;
 
 CREATE OR REPLACE FUNCTION ghop_current_organization_id()
 RETURNS text
@@ -303,6 +313,11 @@ CREATE POLICY "OutboxEvent_tenant_isolation" ON "OutboxEvent"
 CREATE POLICY "OutboxEvent_tenant_enqueue" ON "OutboxEvent"
   FOR INSERT TO ghop_app
   WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+CREATE POLICY "OutboxEvent_worker_access" ON "OutboxEvent"
+  FOR ALL TO ghop_worker
+  USING (true)
+  WITH CHECK (true);
 
 -- Guest remains globally keyed in the legacy schema. Deny direct tenant-app
 -- access until a tenant-owned guest identity model and migration are approved.

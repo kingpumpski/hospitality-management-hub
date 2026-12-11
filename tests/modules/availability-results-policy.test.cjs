@@ -10,11 +10,11 @@ test("searches room number, type, floor, status and availability label",()=>{
  assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{query:"deluxe"}),[rooms[0]]);
  assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{query:"2"}).map(r=>r.id),["c","b","a"]);
  assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{query:"maintenance"}),[rooms[2]]);
- assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{query:"no booking conflict"}),[rooms[2],rooms[1]]);
+ assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{query:"no reservation conflict"}),[rooms[2],rooms[1]]);
 });
 test("filters available and booked rooms without changing reservation data",()=>{
- assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{availability:"AVAILABLE"}).map(r=>r.id),["c","b"]);
- assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{availability:"BOOKED"}),[rooms[0]]);
+ assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{availability:"CLEAR"}).map(r=>r.id),["c","b"]);
+ assert.deepEqual(filterAndSortAvailabilityRooms(rooms,{availability:"CONFLICT"}),[rooms[0]]);
  assert.equal(rooms[0].reservationConflicts.length,1);
 });
 test("sorts naturally by room, by floor with null floors last, and by status",()=>{

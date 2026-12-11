@@ -89,7 +89,8 @@ Do not mark a row Verified from code inspection alone. Link test runs, migration
 | GHOP-044 | Currency-safe money and decimal conversion primitives | Commerce platform | Implemented; CI verification pending | Integer minor-unit arithmetic, currency mismatch protection, basis-point rates and explicit rounding tests. Currency exponent is supplied by the caller; do not assume every currency has two decimals. |
 | GHOP-045 | Catalog item and effective price policy | Catalog | Implemented; CI verification pending | SKU normalization and collection-level uniqueness, required-field validation, non-negative prices, explicit-timezone effective timestamps and non-overlapping half-open price periods. Persistence, tax jurisdiction and authorization remain separate work. |
 | GHOP-046 | Order lifecycle and deterministic totals policy | Commerce | Implemented; CI verification pending | Explicit order state transitions, line validation, discounts, tax basis points and thousandth-unit fractional quantities with integer rounding. Payment capture and fulfillment side effects are not performed by this policy. |
-| GHOP-047 | Inventory movement and transfer policy | Supply Chain | Implemented; CI verification pending | Validated receipts/issues/adjustments, thousandth-unit stock arithmetic, negative-stock guard and quantity-conserving transfer preview. Durable ledger posting and concurrency controls remain application/database responsibilities. |
+| GHOP-047 | Inventory movement and transfer policy | Supply Chain | Verified in disposable CI | Validated receipts/issues/adjustments, thousandth-unit stock arithmetic, negative-stock guard and quantity-conserving transfer preview. Durable ledger posting and concurrency controls remain application/database responsibilities. |
+| GHOP-048 | Provider-independent payment lifecycle policy | Billing | Implemented; CI verification pending | Explicit authorization, partial/full capture, partial/full refund, cancellation and failure transitions; integer money invariants and bounded remaining balances. Provider calls, durable idempotency, webhook verification and ledger posting remain separate integration work. |
 
 ### Commerce and inventory domain contract
 
@@ -102,3 +103,8 @@ The initial commerce domain layer is deliberately pure TypeScript and independen
 - Fractional sale and stock quantities use integer thousandths to support weighed and measured hospitality goods without floating-point stock arithmetic.
 - Inventory transfers are balanced quantity movements. A persistence adapter must post both sides atomically and enforce concurrency/locking at the database boundary.
 - These policies validate business decisions; they do not persist records, authorize actors, reserve stock, capture payments, or claim that an operation succeeded.
+
+
+### Payment lifecycle contract
+
+The payment domain is independent of order fulfillment and payment-provider SDKs. A payment snapshot tracks requested, authorized, captured and refunded amounts separately in one currency. Authorization cannot exceed the requested amount; captures cannot exceed the remaining authorization; refunds cannot exceed the captured balance. Partial captures and refunds are represented explicitly. State transitions are allow-listed and terminal states cannot be reopened by this policy. This is a deterministic domain policy only: it does not call a provider, persist a payment, claim settlement, process a webhook, or guarantee idempotency across concurrent requests. The application adapter must implement provider-specific idempotency keys, signed webhook verification, transactional locking, audit/outbox recording and reconciliation.

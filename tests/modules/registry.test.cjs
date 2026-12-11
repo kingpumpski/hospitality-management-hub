@@ -49,3 +49,24 @@ test("every registered route resolves to its owning module", () => {
   }
   assert.equal(registry.getModuleByRoute("/missing-route"), undefined);
 });
+
+
+test("all registered dependencies are available for each supported business type", () => {
+  const types = [
+    "HOTEL", "RESORT", "RESTAURANT", "BAR", "PUB",
+    "CLUB", "CAFETERIA", "CATERING", "EVENT_VENUE", "MULTI_PROPERTY",
+  ];
+  for (const type of types) {
+    const compatible = new Set(
+      registry.getModulesForBusinessType(type).map((item) => item.key),
+    );
+    for (const item of registry.getModulesForBusinessType(type)) {
+      for (const dependency of item.dependencies) {
+        assert.ok(
+          compatible.has(dependency),
+          `${type}: ${item.key} requires incompatible dependency ${dependency}`,
+        );
+      }
+    }
+  }
+});

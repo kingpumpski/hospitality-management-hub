@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".test-build/**",
     ".security-build/**",
+    ".outbox-build/**",
   ]),
 ]);
 

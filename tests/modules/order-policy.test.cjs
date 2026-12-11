@@ -13,6 +13,7 @@ test("order lifecycle permits only explicit forward transitions", () => {
   assert.equal(policy.canTransitionOrder("DRAFT", "OPEN"), true);
   assert.equal(policy.canTransitionOrder("OPEN", "SENT_TO_KITCHEN"), true);
   assert.equal(policy.canTransitionOrder("PARTIALLY_FULFILLED", "CANCELLED"), false);
+  assert.equal(policy.canTransitionOrder("SENT_TO_KITCHEN", "CANCELLED"), false);
   assert.equal(policy.canTransitionOrder("CLOSED", "OPEN"), false);
   assert.deepEqual(policy.getAllowedOrderTransitions("CANCELLED"), []);
 });

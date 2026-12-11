@@ -16,7 +16,7 @@ export default function Home() {
         <span className="ghop-status-pill">Foundation stage</span>
       </section>
       <OfflineModulePlanner />
-      <ModuleDirectory />}
+      <ModuleDirectory />
     </WorkspaceShell>
   );
 }

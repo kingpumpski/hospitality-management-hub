@@ -9,7 +9,7 @@ function assertUnitCost(value: number, label: string): void {
 }
 function roundedDivide(numerator: bigint, denominator: bigint): bigint {
   if (denominator <= BigInt(0)) throw new Error("Cost denominator must be positive.");
-  return (numerator + denominator / 2n) / denominator;
+  return (numerator + denominator / BigInt(2)) / denominator;
 }
 function safeNumber(value: bigint, label: string): number {
   if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {

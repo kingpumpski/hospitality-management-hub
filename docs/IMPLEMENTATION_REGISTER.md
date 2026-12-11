@@ -18,7 +18,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-012 | Orders, POS and kitchen routing | Commerce | Planned | End-to-end restaurant workflow |
 | GHOP-013 | Payment lifecycle and provider adapters | Billing | Planned | Idempotency and reconciliation tests |
 | GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
-| GHOP-015 | Inventory, recipes and procurement | Supply Chain | Planned | Stock valuation and variance tests |
+| GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption and recipe batch costing policies implemented; procurement workflows, supplier invoice matching, persistence and valuation ledger posting remain. |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | Planned | Business-type workflow suites |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | Planned | Double-booking concurrency tests |
 | GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | Planned | Status transition tests |
@@ -111,3 +111,12 @@ The initial commerce domain layer is deliberately pure TypeScript and independen
 - Reversal drafts invert every original debit and credit without mutating the original. The persistence layer must enforce one authorized reversal per original journal, record the actor/reason and post the reversal into an open period.
 - Cash reconciliation computes opening float + receipts - refunds - paid-outs, compares the counted cash and flags variances above a configured approval threshold. It does not post journals or authorize cash adjustments.
 - These are pure domain policies, not a live ledger. Account hierarchy, normal-balance reporting, tenant isolation, posting idempotency, maker-checker approval, audit/outbox, period-close controls and database-backed concurrency are still required before operational use.
+
+
+### Inventory valuation and recipe costing contract
+
+- Stock extension costs use integer minor units and thousandth quantities with integer half-up rounding.
+- Moving weighted-average unit cost uses exact integer arithmetic; inventory value is derived from quantity and average cost.
+- FIFO consumption previews deterministic oldest-first layer consumption and returns remaining layer balances without mutating inputs. A database adapter must lock and persist layer consumption atomically to prevent concurrent overselling.
+- Recipe costing aggregates ingredient quantities and unit costs for a batch and normalizes the batch cost to one whole output unit. Yield, waste, trim loss, labor, utilities, tax and selling-price decisions require explicit future domain policies; this calculation does not invent them.
+- No stock or recipe records are persisted and no purchase, issue, transfer or journal is posted by these policies.

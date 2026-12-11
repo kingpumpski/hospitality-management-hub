@@ -104,6 +104,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .housekeeping-build src/modules/housekeeping/room-board-policy.ts
       - name: Run housekeeping room board policy tests
         run: node --test tests/modules/housekeeping-room-board.test.cjs
+      - name: Compile PMS availability result policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .availability-build src/modules/hotel-pms/availability-results-policy.ts
+      - name: Run PMS availability result policy tests
+        run: node --test tests/modules/availability-results-policy.test.cjs
       - name: TypeScript project check
         run: npm run typecheck
       - name: Lint

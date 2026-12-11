@@ -12,7 +12,7 @@ const staff = (overrides = {}) => ({
   employmentStatus: "ACTIVE", skillCodes: ["FRONT_DESK", "CASH_HANDLING"], ...overrides,
 });
 const assignment = (id, startAt, endAt, overrides = {}) => ({
-  id, shiftId: id, staffId: "staff-1", propertyId: "property-1", startAt, endAt, ...overrides,
+  id, shiftId: "shift-1", staffId: "staff-1", propertyId: "property-1", startAt, endAt, ...overrides,
 });
 const policyConfig = (overrides = {}) => ({ minimumRestMinutes: 660, ...overrides });
 

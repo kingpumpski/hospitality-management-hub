@@ -3,7 +3,7 @@ name: Quality checks
 on:
   pull_request:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "fix/**"]
 
 permissions:
   contents: write
@@ -51,9 +51,12 @@ jobs:
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add package-lock.json
             git commit -m 'chore: synchronize npm lockfile'
-            git fetch origin "$GITHUB_REF_NAME"
-            git rebase "origin/$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            # Pull-request workflows run against refs/pull/<number>/merge, so
+            # GITHUB_REF_NAME is not the source branch. Prefer GITHUB_HEAD_REF.
+            branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git rebase "origin/$branch"
+            git push origin "HEAD:refs/heads/$branch"
           fi
       - name: Install locked dependencies
         run: npm ci --include=optional

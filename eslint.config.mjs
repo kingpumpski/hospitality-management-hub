@@ -28,6 +28,7 @@ const eslintConfig = defineConfig([
     ".restaurant-build/**",
     ".reservation-build/**",
     ".housekeeping-task-build/**",
+    ".procurement-build/**",
   ]),
 ]);
 

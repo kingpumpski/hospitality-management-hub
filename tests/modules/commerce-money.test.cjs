@@ -27,7 +27,7 @@ test("money arithmetic rejects currency mismatch and unsafe values", () => {
 test("basis point calculations use explicit half-up or down rounding", () => {
   assert.equal(money.percentageOfMoney(money.money(105, "GHS"), 500, "HALF_UP").amountMinor, 5);
   assert.equal(money.percentageOfMoney(money.money(105, "GHS"), 500, "DOWN").amountMinor, 5);
-  assert.equal(money.percentageOfMoney(money.money(101, "GHS"), 500, "HALF_UP").amountMinor, 5);
+  assert.equal(money.percentageOfMoney(money.money(110, "GHS"), 500, "HALF_UP").amountMinor, 6);
   assert.throws(() => money.percentageOfMoney(money.money(100, "GHS"), -1), /Basis points/);
 });
 

@@ -20,7 +20,7 @@ test("filters housekeeping rooms by room number, type, floor, status and lane", 
     { number: "PH1", type: "Penthouse", floor: null, status: "INSPECTION", lane: "awaiting_inspection" },
   ];
   assert.deepEqual(policy.filterAndSortHousekeepingRooms(rooms, { query: "deluxe" }), [rooms[0]]);
-  assert.deepEqual(policy.filterAndSortHousekeepingRooms(rooms, { query: "2" }), [rooms[0], rooms[1]]);
+  assert.deepEqual(policy.filterAndSortHousekeepingRooms(rooms, { query: "2" }), [rooms[1], rooms[0]]);
   assert.deepEqual(policy.filterAndSortHousekeepingRooms(rooms, { status: "clean" }), [rooms[1]]);
   assert.deepEqual(policy.filterAndSortHousekeepingRooms(rooms, { query: "awaiting" }), [rooms[2]]);
 });

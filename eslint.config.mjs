@@ -15,6 +15,13 @@ const eslintConfig = defineConfig([
     ".test-build/**",
     ".security-build/**",
     ".outbox-build/**",
+    ".rbac-build/**",
+    ".assignment-build/**",
+    ".pms-build/**",
+    ".housekeeping-build/**",
+    ".availability-build/**",
+    ".commerce-build/**",
+    ".inventory-build/**",
   ]),
 ]);
 

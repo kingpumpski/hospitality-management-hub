@@ -116,6 +116,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .inventory-build src/modules/inventory/stock-policy.ts
       - name: Run inventory stock policy tests
         run: node --test tests/modules/stock-policy.test.cjs
+      - name: Compile hotel reservation policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .reservation-build src/modules/hotel-pms/availability-policy.ts src/modules/hotel-pms/reservation-policy.ts
+      - name: Run hotel reservation lifecycle tests
+        run: node --test tests/modules/reservation-policy.test.cjs
       - name: Compile restaurant service and kitchen policies for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .restaurant-build src/modules/commerce/money.ts src/modules/restaurant-operations/service-session-policy.ts src/modules/restaurant-operations/kitchen-ticket-policy.ts
       - name: Run restaurant service and kitchen policy tests

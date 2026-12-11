@@ -76,6 +76,8 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - CI provisions a disposable PostgreSQL 16 service, pushes the Prisma schema into that isolated database, applies the proposed role-assignment guardrail SQL and runs integration tests for assignment scope, tenant consistency and invalidating updates. This does not alter a user or production database.
 - CI also applies candidate tenant RLS policies to the disposable PostgreSQL service and tests missing-context denial, tenant-separated property/room reads, cross-tenant write rejection and blocked direct access to the legacy global Guest table. These policies are not active in application databases because transaction-local tenant context propagation is not yet implemented across all query paths.
 
+- Hotel PMS availability results now support local search, availability filtering and room/floor/status sorting across the pages loaded in the current search. These controls do not change server queries, reservation records or pagination semantics.
+
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 
 ## Evidence rule

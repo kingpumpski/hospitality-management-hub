@@ -79,7 +79,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
   const [summary, setSummary] = useState<Record<string, number>>({});
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [availabilityQuery, setAvailabilityQuery] = useState("");
-  const [availabilityFilter, setAvailabilityFilter] = useState<"ALL" | "AVAILABLE" | "BOOKED">("ALL");
+  const [availabilityFilter, setAvailabilityFilter] = useState<"ALL" | "CLEAR" | "CONFLICT">("ALL");
   const [availabilitySort, setAvailabilitySort] = useState<"room" | "floor" | "status">("room");
   const [housekeepingQuery, setHousekeepingQuery] = useState("");
   const [housekeepingStatus, setHousekeepingStatus] = useState("ALL");
@@ -237,7 +237,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
           {rooms.length > 0 ? (
             <div className="ghop-availability-controls" aria-label="Filter and sort loaded availability results">
               <label><span>Search rooms</span><input value={availabilityQuery} onChange={(event) => setAvailabilityQuery(event.target.value)} placeholder="Room, type, floor or status" /></label>
-              <label><span>Reservation window</span><select value={availabilityFilter} onChange={(event) => setAvailabilityFilter(event.target.value as "ALL" | "AVAILABLE" | "BOOKED")}><option value="ALL">All rooms</option><option value="AVAILABLE">No booking conflict</option><option value="BOOKED">Booked</option></select></label>
+              <label><span>Reservation window</span><select value={availabilityFilter} onChange={(event) => setAvailabilityFilter(event.target.value as "ALL" | "CLEAR" | "CONFLICT")}><option value="ALL">All rooms</option><option value="CLEAR">No reservation conflict</option><option value="CONFLICT">Has reservation conflict</option></select></label>
               <label><span>Sort by</span><select value={availabilitySort} onChange={(event) => setAvailabilitySort(event.target.value as "room" | "floor" | "status")}><option value="room">Room number</option><option value="floor">Floor</option><option value="status">Room status</option></select></label>
               <button type="button" onClick={() => { setAvailabilityQuery(""); setAvailabilityFilter("ALL"); setAvailabilitySort("room"); }}>Clear filters</button>
             </div>

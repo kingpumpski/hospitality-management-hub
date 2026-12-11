@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
+import { Prisma, type Prisma as PrismaTypes } from "@prisma/client";
 import { getOutboxPrisma, disconnectOutboxPrisma } from "./outbox-prisma";
 
 export { disconnectOutboxPrisma };
@@ -15,7 +15,7 @@ export interface ClaimedOutboxEvent {
   eventType: string;
   aggregateType: string;
   aggregateId: string;
-  payload: Prisma.JsonValue;
+  payload: PrismaTypes.JsonValue;
   attempts: number;
   dedupeKey: string;
 }
@@ -34,6 +34,7 @@ async function claimBatch(
   workerId: string,
   batchSize: number,
   leaseSeconds: number,
+  eventTypes: readonly string[],
 ): Promise<ClaimedOutboxEvent[]> {
   const workerPrisma = getOutboxPrisma();
   return workerPrisma.$transaction((transaction) =>
@@ -48,6 +49,7 @@ async function claimBatch(
             AND "lockedAt" <= NOW() - (${leaseSeconds} * INTERVAL '1 second'))
         )
         AND "attempts" < ${MAX_ATTEMPTS}
+        AND "eventType" IN (${Prisma.join(eventTypes)})
         ORDER BY "availableAt" ASC, "createdAt" ASC
         FOR UPDATE SKIP LOCKED
         LIMIT ${batchSize}
@@ -123,7 +125,11 @@ export async function processOutboxBatch(
 
   const batchSize = Math.max(1, Math.min(MAX_BATCH_SIZE, options.batchSize ?? 25));
   const leaseSeconds = Math.max(30, Math.min(600, options.leaseSeconds ?? DEFAULT_LEASE_SECONDS));
-  const events = await claimBatch(workerId, batchSize, leaseSeconds);
+  const eventTypes = Object.keys(handlers);
+  if (eventTypes.length === 0) {
+    return { claimed: 0, delivered: 0, retried: 0, deadLettered: 0 };
+  }
+  const events = await claimBatch(workerId, batchSize, leaseSeconds, eventTypes);
 
   const result: OutboxBatchResult = {
     claimed: events.length,

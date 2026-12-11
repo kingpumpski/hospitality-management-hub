@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const money = require("../../.commerce-build/modules/commerce/money.js");
 
 test("money stores integer minor units and validates currency codes", () => {

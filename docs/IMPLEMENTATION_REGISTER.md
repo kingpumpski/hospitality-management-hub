@@ -17,7 +17,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-011 | Catalog, menus and price books | Catalog | Planned | Domain and persistence tests |
 | GHOP-012 | Orders, POS and kitchen routing | Commerce | Planned | End-to-end restaurant workflow |
 | GHOP-013 | Payment lifecycle and provider adapters | Billing | Planned | Idempotency and reconciliation tests |
-| GHOP-014 | General ledger and cash control | Finance | Planned | Balanced journal/property tests |
+| GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
 | GHOP-015 | Inventory, recipes and procurement | Supply Chain | Planned | Stock valuation and variance tests |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | Planned | Business-type workflow suites |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | Planned | Double-booking concurrency tests |
@@ -102,3 +102,12 @@ The initial commerce domain layer is deliberately pure TypeScript and independen
 - Fractional sale and stock quantities use integer thousandths to support weighed and measured hospitality goods without floating-point stock arithmetic.
 - Inventory transfers are balanced quantity movements. A persistence adapter must post both sides atomically and enforce concurrency/locking at the database boundary.
 - These policies validate business decisions; they do not persist records, authorize actors, reserve stock, capture payments, or claim that an operation succeeded.
+
+
+### Finance domain contract
+
+- Journal drafts require an organization, source reference, explicit-timezone effective instant, at least two lines, active chart accounts, one-sided positive debit/credit lines and exact equality of debit and credit totals in one currency.
+- Posting is permitted only when the effective instant falls within a valid open accounting period. The policy validates the decision; database transactions must still lock/check period state during posting to prevent close-versus-post races.
+- Reversal drafts invert every original debit and credit without mutating the original. The persistence layer must enforce one authorized reversal per original journal, record the actor/reason and post the reversal into an open period.
+- Cash reconciliation computes opening float + receipts - refunds - paid-outs, compares the counted cash and flags variances above a configured approval threshold. It does not post journals or authorize cash adjustments.
+- These are pure domain policies, not a live ledger. Account hierarchy, normal-balance reporting, tenant isolation, posting idempotency, maker-checker approval, audit/outbox, period-close controls and database-backed concurrency are still required before operational use.

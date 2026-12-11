@@ -10,6 +10,12 @@ test("SKU normalization is stable and catalog validation requires core fields", 
   assert.deepEqual(policy.validateCatalogItem({ sku: "meal-1", name: "Meal", kind: "PRODUCT", unit: "portion", active: true }), []);
 });
 
+test("catalog collection rejects duplicate normalized SKUs", () => {
+  const item = { sku: " meal 01 ", name: "Meal", kind: "PRODUCT", unit: "portion", active: true };
+  assert.deepEqual(policy.validateCatalogCollection([item]), []);
+  assert.deepEqual(policy.validateCatalogCollection([item, { ...item, sku: "MEAL-01" }]), ["Duplicate catalog SKU: MEAL-01."]);
+});
+
 test("price periods reject invalid dates, negative prices and overlapping effective windows", () => {
   const base = { itemId: "meal-1", amount: money(1200, "GHS") };
   assert.equal(policy.validateCatalogPrices([
@@ -21,4 +27,5 @@ test("price periods reject invalid dates, negative prices and overlapping effect
     { ...base, validFrom: "2026-02-01T00:00:00Z" },
   ]).some((error) => /overlap/.test(error)));
   assert.ok(policy.validateCatalogPrices([{ ...base, amount: money(-1, "GHS"), validFrom: "invalid" }]).length >= 2);
+  assert.ok(policy.validateCatalogPrices([{ ...base, validFrom: "2026-01-01T00:00:00" }]).some((error) => /invalid effective period/.test(error)));
 });

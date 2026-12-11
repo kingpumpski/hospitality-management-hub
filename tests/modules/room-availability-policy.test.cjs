@@ -14,6 +14,9 @@ test("availability timestamps require an explicit timezone", () => {
   assert.ok(parseIsoInstant("2026-12-10T14:00:00+00:00") instanceof Date);
   assert.equal(parseIsoInstant("2026-12-10"), null);
   assert.equal(parseIsoInstant("not-a-date"), null);
+  assert.equal(parseIsoInstant("2026-02-30T14:00:00Z"), null);
+  assert.equal(parseIsoInstant("2026-12-10T25:00:00Z"), null);
+  assert.equal(parseIsoInstant("2026-12-10T14:60:00Z"), null);
 });
 
 test("availability windows must be positive and no longer than one year", () => {

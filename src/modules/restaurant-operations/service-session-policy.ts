@@ -1,4 +1,4 @@
-import { Money, addMoney, subtractMoney, money } from "../commerce/money";
+import { Money, addMoney, money } from "../commerce/money";
 
 export type ServiceSessionStatus = "OPEN" | "BILL_REQUESTED" | "SETTLED" | "CLOSED" | "CANCELLED";
 export type ServiceSessionDraft = Readonly<{

@@ -19,7 +19,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-013 | Payment lifecycle and provider adapters | Billing | In progress | Provider-independent authorization/capture/refund policy implemented; durable idempotency, webhook verification, persistence, provider adapters and reconciliation remain. |
 | GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
 | GHOP-015 | Inventory, recipes and procurement | Supply Chain | Planned | Stock valuation and variance tests |
-| GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | Planned | Business-type workflow suites |
+| GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | In progress | Table service session and kitchen ticket lifecycle policies implemented; table allocation persistence, POS workflow, kitchen dispatch adapters and operational UI remain. |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | Planned | Double-booking concurrency tests |
 | GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | Planned | Status transition tests |
 | GHOP-019 | Events, catering and venue scheduling | Events | Planned | Resource conflict tests |
@@ -117,3 +117,12 @@ The initial commerce domain layer is deliberately pure TypeScript and independen
 ### Payment lifecycle contract
 
 The payment domain is independent of order fulfillment and payment-provider SDKs. A payment snapshot tracks requested, authorized, captured and refunded amounts separately in one currency. Authorization cannot exceed the requested amount; captures cannot exceed the remaining authorization; refunds cannot exceed the captured balance. Partial captures and refunds are represented explicitly. State transitions are allow-listed and terminal states cannot be reopened by this policy. This is a deterministic domain policy only: it does not call a provider, persist a payment, claim settlement, process a webhook, or guarantee idempotency across concurrent requests. The application adapter must implement provider-specific idempotency keys, signed webhook verification, transactional locking, audit/outbox recording and reconciliation.
+
+
+### Restaurant service and kitchen contract
+
+- Service sessions are scoped to organization, property and outlet, support multiple table identifiers and validate unique table membership and covers.
+- Session payment balance is calculated from unique captured-payment references; settlement requires exact payment coverage and rejects both outstanding balances and overpayments. Payment capture itself remains in the separate payment bounded context.
+- Kitchen tickets validate their source order, property, outlet, station, timestamp and unique positive-quantity order lines. Their lifecycle is explicit from new through served, with terminal states.
+- Cancellation after kitchen acceptance is an exception workflow, not an ordinary transition. The domain policy identifies when an exception is required but does not authorize it.
+- Table occupancy locking, session persistence, POS order integration, kitchen routing, real-time updates, payment posting, audit/outbox and role-based approvals remain application/database responsibilities.

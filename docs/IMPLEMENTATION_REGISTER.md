@@ -84,3 +84,21 @@ These items are code foundations. They are not evidence that a database migratio
 Do not mark a row Verified from code inspection alone. Link test runs, migration checks, screenshots or operational evidence in the relevant module record.
 
 | GHOP-043 | Database-independent module scope planner | Platform configuration and onboarding | Implemented in code; CI verification pending | Business-type filtering and dependency-first preview use the typed module registry. The tool is explicitly non-persistent and does not activate modules or alter tenant configuration. |
+
+
+| GHOP-044 | Currency-safe money and decimal conversion primitives | Commerce platform | Implemented; CI verification pending | Integer minor-unit arithmetic, currency mismatch protection, basis-point rates and explicit rounding tests. Currency exponent is supplied by the caller; do not assume every currency has two decimals. |
+| GHOP-045 | Catalog item and effective price policy | Catalog | Implemented; CI verification pending | SKU normalization, required-field validation, non-negative prices and non-overlapping effective price periods. Persistence, tax jurisdiction and authorization remain separate work. |
+| GHOP-046 | Order lifecycle and deterministic totals policy | Commerce | Implemented; CI verification pending | Explicit order state transitions, line validation, discounts, tax basis points and thousandth-unit fractional quantities with integer rounding. Payment capture and fulfillment side effects are not performed by this policy. |
+| GHOP-047 | Inventory movement and transfer policy | Supply Chain | Implemented; CI verification pending | Validated receipts/issues/adjustments, thousandth-unit stock arithmetic, negative-stock guard and quantity-conserving transfer preview. Durable ledger posting and concurrency controls remain application/database responsibilities. |
+
+### Commerce and inventory domain contract
+
+The initial commerce domain layer is deliberately pure TypeScript and independent of Prisma, HTTP handlers and payment providers:
+
+- Money is stored in integer minor units with an explicit three-letter currency code. Currency exponent is caller-supplied during decimal conversion; two decimal places are not universal.
+- Percentages use integer basis points and an explicit rounding rule.
+- Catalog prices have effective periods. Overlapping active periods for one item are rejected.
+- Order state changes are constrained by an explicit transition graph. Payment state is a separate future bounded context and must not be conflated with order fulfillment.
+- Fractional sale and stock quantities use integer thousandths to support weighed and measured hospitality goods without floating-point stock arithmetic.
+- Inventory transfers are balanced quantity movements. A persistence adapter must post both sides atomically and enforce concurrency/locking at the database boundary.
+- These policies validate business decisions; they do not persist records, authorize actors, reserve stock, capture payments, or claim that an operation succeeded.

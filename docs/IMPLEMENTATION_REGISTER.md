@@ -18,7 +18,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-012 | Orders, POS and kitchen routing | Commerce | Planned | End-to-end restaurant workflow |
 | GHOP-013 | Payment lifecycle and provider adapters | Billing | In progress | Provider-independent authorization/capture/refund policy implemented; durable idempotency, webhook verification, persistence, provider adapters and reconciliation remain. |
 | GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
-| GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption and recipe batch costing policies implemented; procurement workflows, supplier invoice matching, persistence and valuation ledger posting remain. |
+| GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption, recipe batch costing, goods receipt and three-way supplier invoice matching policies implemented; purchase persistence, approvals, supplier integrations and valuation ledger posting remain. |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | In progress | Table service session and kitchen ticket lifecycle policies implemented; table allocation persistence, POS workflow, kitchen dispatch adapters and operational UI remain. |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | In progress | Reservation lifecycle, half-open stay validation and room-conflict policy implemented; tenant-owned guest persistence, transactional room locking and booking APIs remain. |
 | GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | In progress | Assignment, execution, blocking, completion, independent inspection and rework lifecycle policies implemented; task persistence, checklists, room readiness and laundry/room-service workflows remain. |
@@ -154,3 +154,13 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - Inspection is a separate actor role and cannot be performed by the staff member who completed the task. Failed inspection requires a reason and routes the task back through supervisor reassignment.
 - Blocking and rework reasons are explicit; terminal inspected/cancelled tasks cannot be reopened through ordinary transitions.
 - This policy does not persist tasks, assign real staff, change room status or assert room readiness. Those operations require tenant-scoped authorization, audit/outbox, concurrency-safe persistence, operational checklists and browser workflows.
+
+
+| GHOP-049 | Purchase receipt and supplier invoice three-way match | Procurement | Implemented; CI verification pending | Purchase order approval, controlled over-receipt tolerance, cumulative goods receipt, supplier identity/currency validation, received-quantity matching and unit-price tolerance. Persistence, approval authorization, invoice posting and supplier integrations remain. |
+
+### Procurement matching contract
+
+- Purchase orders require organization/property/supplier scope, a currency and positive integer-thousandth line quantities with integer-minor-unit prices.
+- Goods receipts can be recorded only against approved or partially received orders. Receipt quantities are cumulative and cannot exceed the ordered amount plus an explicitly configured per-line over-receipt tolerance.
+- Supplier invoices must match the purchase-order supplier and currency. Three-way matching prevents invoicing quantities that have not been received or have already been invoiced, and enforces a configured unit-price variance tolerance.
+- All calculations are deterministic domain previews. They do not persist receipts, approve invoices, create supplier liabilities, post inventory or ledger journals, or trigger payments. Transactional adapters must enforce idempotency, tenant isolation, audit/outbox, concurrency and maker-checker controls.

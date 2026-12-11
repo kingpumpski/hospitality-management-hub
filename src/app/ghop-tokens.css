@@ -73,3 +73,25 @@
 .ghop-planner-footnote p{margin:5px 0 0;color:#7c796b;font-size:9px;line-height:1.6}
 @media(max-width:900px){.ghop-planner-layout{grid-template-columns:1fr}.ghop-planner-heading{align-items:flex-start;flex-direction:column}.ghop-planner-business{width:100%}}
 @media(max-width:560px){.ghop-planner{padding:16px}.ghop-planner-choice-list{grid-template-columns:1fr}.ghop-planner-choice-type{display:none}}
+
+/* Searchable module catalogue */
+.ghop-directory{margin-top:34px}
+.ghop-directory-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}
+.ghop-directory-heading h2{margin:8px 0 5px;font:600 24px Georgia,serif}
+.ghop-directory-heading p{margin:0;color:#71817b;font-size:12px;line-height:1.65}
+.ghop-directory-count{flex:none;padding:7px 10px;border:1px solid var(--ghop-line);border-radius:999px;background:#fff;color:#5f716a;font-size:10px;font-weight:700}
+.ghop-directory-controls{display:flex;align-items:flex-end;gap:12px;margin:18px 0 25px;padding:16px;border:1px solid var(--ghop-line);border-radius:14px;background:#fff}
+.ghop-directory-search,.ghop-directory-type{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ghop-directory-search{flex:1}
+.ghop-directory-search span,.ghop-directory-type span{color:#5f716a;font-size:10px;font-weight:700}
+.ghop-directory-search input,.ghop-directory-type select{height:42px;min-width:0;padding:0 12px;border:1px solid #dce6e1;border-radius:9px;background:#fff;color:var(--ghop-ink);font:inherit;font-size:12px}
+.ghop-directory-search input:focus-visible,.ghop-directory-type select:focus-visible,.ghop-directory-reset:focus-visible{outline:3px solid #9bcbbb;outline-offset:2px}
+.ghop-directory-type{width:min(260px,32%)}
+.ghop-directory-reset{height:42px;padding:0 13px;border:1px solid #cbded5;border-radius:9px;background:#eff7f3;color:#176d60;font-size:11px;font-weight:700;cursor:pointer}
+.ghop-directory-empty{padding:28px;border:1px dashed #cbdad3;border-radius:14px;background:#fff;text-align:center}
+.ghop-directory-empty strong{font:600 16px Georgia,serif}
+.ghop-directory-empty p{color:#71817b;font-size:12px}
+.ghop-directory .ghop-module-group{margin:25px 0}
+.ghop-directory .ghop-section-heading h3{margin:0;font:600 18px Georgia,serif}
+@media(max-width:720px){.ghop-directory-heading{align-items:flex-start;flex-direction:column}.ghop-directory-controls{align-items:stretch;flex-direction:column}.ghop-directory-type{width:100%}.ghop-directory-reset{width:100%}}
+@media(prefers-reduced-motion:reduce){.ghop-module-card{transition:none}.ghop-module-card:hover{transform:none}}

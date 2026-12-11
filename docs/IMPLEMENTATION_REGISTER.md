@@ -25,7 +25,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-019 | Events, catering and venue scheduling | Events | Planned | Resource conflict tests |
 | GHOP-020 | HR, rostering and attendance | Workforce | In progress | Shift assignment, skill matching, approved-leave exclusion, rest-period and seven-day work-limit policies implemented; roster generation, attendance capture, payroll and workforce persistence remain. |
 | GHOP-021 | CRM, loyalty and guest experience | CRM | Planned | Consent and identity matching tests |
-| GHOP-022 | Workflow, approvals and maker-checker | Workflow | Planned | Bypass and self-approval tests |
+| GHOP-022 | Workflow, approvals and maker-checker | Workflow | In progress | Provider-independent maker-checker policy implemented; durable workflow persistence, authorization, audit/outbox, idempotency and notification delivery remain. |
 | GHOP-023 | Notifications, messaging and escalation | Communications | Planned | Delivery/idempotency tests |
 | GHOP-024 | Documents, retention and secure exports | Documents | Planned | Access and retention tests |
 | GHOP-025 | Reporting, analytics and AI decision support | Intelligence | Planned | Metric reconciliation and AI safety tests |
@@ -166,7 +166,16 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - All calculations are deterministic domain previews. They do not persist receipts, approve invoices, create supplier liabilities, post inventory or ledger journals, or trigger payments. Transactional adapters must enforce idempotency, tenant isolation, audit/outbox, concurrency and maker-checker controls.
 
 
+| GHOP-051 | Maker-checker approval lifecycle policy | Workflow | Implemented; CI verification pending | Draft submission, immutable approver routing snapshot, same-tenant active approver checks, self-approval prevention, quorum, rejection, cancellation and optimistic version checks. Persistence, audit/outbox and notification delivery remain. |
 | GHOP-050 | Workforce shift assignment and coverage policies | Workforce | Implemented; CI verification pending | Property-scoped skill validation, active-staff eligibility, approved leave blocking, pending-leave warning, overlap prevention, configurable rest/work-hour limits and shift coverage assessment. Persistence, roster optimization, attendance and jurisdiction-specific labor rules remain. |
+
+### Maker-checker approval contract
+
+- Approval requests snapshot organization/property scope, resource identity, requester, eligible approvers and required quorum.
+- The requester cannot approve their own request. Only active same-organization eligible approvers may decide, and each approver may decide once.
+- Rejection terminates immediately; approval occurs only when the configured quorum is met. Requester cancellation is limited to draft/pending requests.
+- Every transition increments an optimistic version. Production adapters must compare-and-swap and write immutable audit/outbox records transactionally.
+- Routing thresholds and legal sign-off rules are supplied by configuration; the policy does not invent jurisdictional requirements.
 
 ### Workforce scheduling contract
 

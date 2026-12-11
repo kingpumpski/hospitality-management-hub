@@ -1,36 +1,31 @@
 import "server-only";
+
 import { PrismaClient } from "@prisma/client";
 
 export class OutboxWorkerConfigurationError extends Error {
   constructor() {
-    super("OUTBOX_DATABASE_URL must point to a dedicated non-superuser outbox worker role.");
+    super("OUTBOX_DATABASE_URL must be configured for the isolated outbox worker.");
     this.name = "OutboxWorkerConfigurationError";
   }
 }
 
-const globalForOutbox = globalThis as unknown as { outboxPrisma?: PrismaClient };
+let client: PrismaClient | undefined;
 
 /**
- * Separate connection pool for the background worker. Never fall back to the
- * web application's DATABASE_URL: worker privileges must be independently
- * provisioned and auditable.
+ * The worker must use a dedicated, least-privilege database login.
+ * Deliberately never fall back to DATABASE_URL.
  */
 export function getOutboxPrisma(): PrismaClient {
+  if (client) return client;
   const url = process.env.OUTBOX_DATABASE_URL;
   if (!url) throw new OutboxWorkerConfigurationError();
-
-  if (!globalForOutbox.outboxPrisma) {
-    globalForOutbox.outboxPrisma = new PrismaClient({
-      datasources: { db: { url } },
-      log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-    });
-  }
-  return globalForOutbox.outboxPrisma;
+  client = new PrismaClient({ datasources: { db: { url } } });
+  return client;
 }
 
 export async function disconnectOutboxPrisma(): Promise<void> {
-  if (globalForOutbox.outboxPrisma) {
-    await globalForOutbox.outboxPrisma.$disconnect();
-    delete globalForOutbox.outboxPrisma;
-  }
+  if (!client) return;
+  const current = client;
+  client = undefined;
+  await current.$disconnect();
 }

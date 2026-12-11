@@ -42,7 +42,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-036 | PMS and housekeeping operational workspace UI | UX Platform + modules | In progress | Browser tests, authenticated API integration and accessibility review |
 | GHOP-037 | PostgreSQL role assignment integrity tests | Data and security | In progress | Production-baseline migration review, RLS tests and backup/restore evidence |
 | GHOP-038 | PostgreSQL tenant RLS isolation verification | Data security | In progress | Application tenant-context propagation, guest identity redesign and production role review |
-| GHOP-039 | Transaction-local tenant context propagation | Security and data access | In progress | Full Prisma query-path audit, worker role separation and live identity-provider integration |
+| GHOP-039 | Transaction-local tenant context propagation | Security and data access | In progress | Full Prisma query-path audit and live identity-provider integration |\n| GHOP-040 | Isolated outbox worker database principal | Reliability and data security | Verified in disposable PostgreSQL CI | PR #10 merged; dedicated `OUTBOX_DATABASE_URL`, least-privilege `ghop_worker` role, restricted table grants, handler-filtered claims and worker integration test. Production role provisioning and worker deployment remain pending. |
 
 ## Implemented engineering foundations
 

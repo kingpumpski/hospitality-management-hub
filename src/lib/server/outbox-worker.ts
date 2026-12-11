@@ -1,7 +1,9 @@
 import "server-only";
 
 import type { Prisma } from "@prisma/client";
-import { getOutboxPrisma } from "./outbox-prisma";
+import { getOutboxPrisma, disconnectOutboxPrisma } from "./outbox-prisma";
+
+export { disconnectOutboxPrisma };
 
 const MAX_ATTEMPTS = 8;
 const DEFAULT_LEASE_SECONDS = 90;
@@ -28,11 +30,6 @@ export interface OutboxBatchResult {
   deadLettered: number;
 }
 
-/**
- * Claims events using PostgreSQL row locks and SKIP LOCKED. Expired PROCESSING
- * leases can be reclaimed after a crashed worker. The worker must have a
- * unique instance ID and handlers must be idempotent.
- */
 async function claimBatch(
   workerId: string,
   batchSize: number,
@@ -40,7 +37,7 @@ async function claimBatch(
 ): Promise<ClaimedOutboxEvent[]> {
   const workerPrisma = getOutboxPrisma();
   return workerPrisma.$transaction((transaction) =>
-    transaction.$queryRaw<ClaimedOutboxEvent[]>`
+    transaction.$queryRaw<ClaimedOutboxEvent[]> `
       WITH candidates AS (
         SELECT "id"
         FROM "OutboxEvent"
@@ -57,7 +54,7 @@ async function claimBatch(
       )
       UPDATE "OutboxEvent" AS event
       SET
-        "status" = 'PROCESSING'::"OutboxStatus",
+        "status" = 'PROCESSING'::"OutboxStatus',
         "lockedAt" = NOW(),
         "lockedBy" = ${workerId},
         "attempts" = event."attempts" + 1,
@@ -100,7 +97,7 @@ async function markFailed(
   const backoffSeconds = Math.min(3600, 15 * 2 ** Math.max(0, event.attempts - 1));
   const safeCode = /^[A-Z0-9_]{1,64}$/.test(errorCode) ? errorCode : "DELIVERY_FAILED";
 
-  const result = await prisma.outboxEvent.updateMany({
+  const result = await getOutboxPrisma().outboxEvent.updateMany({
     where: { id: event.id, status: "PROCESSING", lockedBy: workerId },
     data: {
       status: terminal ? "FAILED" : "PENDING",
@@ -115,10 +112,6 @@ async function markFailed(
   return terminal ? "deadLettered" : "retried";
 }
 
-/**
- * Processes one bounded batch. This function does not start a scheduler or
- * expose a public endpoint; invoke it from a trusted background runtime.
- */
 export async function processOutboxBatch(
   workerId: string,
   handlers: OutboxHandlers,
@@ -143,10 +136,9 @@ export async function processOutboxBatch(
     try {
       const handler = handlers[event.eventType];
       if (!handler) {
-        await markFailed(event, workerId, "HANDLER_NOT_REGISTERED").then((outcome) => {
-          if (outcome === "retried") result.retried += 1;
-          if (outcome === "deadLettered") result.deadLettered += 1;
-        });
+        const outcome = await markFailed(event, workerId, "HANDLER_NOT_REGISTERED");
+        if (outcome === "retried") result.retried += 1;
+        if (outcome === "deadLettered") result.deadLettered += 1;
         continue;
       }
 

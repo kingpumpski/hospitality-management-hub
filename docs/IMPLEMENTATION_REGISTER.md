@@ -16,7 +16,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-010 | Per-module visual and interaction systems | UX Platform + modules | Planned | Module-specific acceptance review |
 | GHOP-011 | Catalog, menus and price books | Catalog | Planned | Domain and persistence tests |
 | GHOP-012 | Orders, POS and kitchen routing | Commerce | Planned | End-to-end restaurant workflow |
-| GHOP-013 | Payment lifecycle and provider adapters | Billing | Planned | Idempotency and reconciliation tests |
+| GHOP-013 | Payment lifecycle and provider adapters | Billing | In progress | Provider-independent authorization/capture/refund policy implemented; durable idempotency, webhook verification, persistence, provider adapters and reconciliation remain. |
 | GHOP-014 | General ledger and cash control | Finance | In progress | Balanced journal and cash reconciliation policies implemented; tenant-scoped persistence, account lifecycle, approval workflow, audit and PostgreSQL integration remain. |
 | GHOP-015 | Inventory, recipes and procurement | Supply Chain | Planned | Stock valuation and variance tests |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | Planned | Business-type workflow suites |
@@ -89,7 +89,8 @@ Do not mark a row Verified from code inspection alone. Link test runs, migration
 | GHOP-044 | Currency-safe money and decimal conversion primitives | Commerce platform | Implemented; CI verification pending | Integer minor-unit arithmetic, currency mismatch protection, basis-point rates and explicit rounding tests. Currency exponent is supplied by the caller; do not assume every currency has two decimals. |
 | GHOP-045 | Catalog item and effective price policy | Catalog | Implemented; CI verification pending | SKU normalization and collection-level uniqueness, required-field validation, non-negative prices, explicit-timezone effective timestamps and non-overlapping half-open price periods. Persistence, tax jurisdiction and authorization remain separate work. |
 | GHOP-046 | Order lifecycle and deterministic totals policy | Commerce | Implemented; CI verification pending | Explicit order state transitions, line validation, discounts, tax basis points and thousandth-unit fractional quantities with integer rounding. Payment capture and fulfillment side effects are not performed by this policy. |
-| GHOP-047 | Inventory movement and transfer policy | Supply Chain | Implemented; CI verification pending | Validated receipts/issues/adjustments, thousandth-unit stock arithmetic, negative-stock guard and quantity-conserving transfer preview. Durable ledger posting and concurrency controls remain application/database responsibilities. |
+| GHOP-047 | Inventory movement and transfer policy | Supply Chain | Verified in disposable CI | Validated receipts/issues/adjustments, thousandth-unit stock arithmetic, negative-stock guard and quantity-conserving transfer preview. Durable ledger posting and concurrency controls remain application/database responsibilities. |
+| GHOP-048 | Provider-independent payment lifecycle policy | Billing | Implemented; CI verification pending | Explicit authorization, partial/full capture, partial/full refund, cancellation and failure transitions; integer money invariants and bounded remaining balances. Provider calls, durable idempotency, webhook verification and ledger posting remain separate integration work. |
 
 ### Commerce and inventory domain contract
 
@@ -111,3 +112,8 @@ The initial commerce domain layer is deliberately pure TypeScript and independen
 - Reversal drafts invert every original debit and credit without mutating the original. The persistence layer must enforce one authorized reversal per original journal, record the actor/reason and post the reversal into an open period.
 - Cash reconciliation computes opening float + receipts - refunds - paid-outs, compares the counted cash and flags variances above a configured approval threshold. It does not post journals or authorize cash adjustments.
 - These are pure domain policies, not a live ledger. Account hierarchy, normal-balance reporting, tenant isolation, posting idempotency, maker-checker approval, audit/outbox, period-close controls and database-backed concurrency are still required before operational use.
+
+
+### Payment lifecycle contract
+
+The payment domain is independent of order fulfillment and payment-provider SDKs. A payment snapshot tracks requested, authorized, captured and refunded amounts separately in one currency. Authorization cannot exceed the requested amount; captures cannot exceed the remaining authorization; refunds cannot exceed the captured balance. Partial captures and refunds are represented explicitly. State transitions are allow-listed and terminal states cannot be reopened by this policy. This is a deterministic domain policy only: it does not call a provider, persist a payment, claim settlement, process a webhook, or guarantee idempotency across concurrent requests. The application adapter must implement provider-specific idempotency keys, signed webhook verification, transactional locking, audit/outbox recording and reconciliation.

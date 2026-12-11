@@ -28,12 +28,30 @@ export function validateCatalogItem(input: CatalogItemInput): string[] {
   return errors;
 }
 
+export function validateCatalogCollection(items: readonly CatalogItemInput[]): string[] {
+  const seen = new Set<string>();
+  const errors: string[] = [];
+  for (const item of items) {
+    const sku = normalizeSku(item.sku);
+    if (!sku) continue;
+    if (seen.has(sku)) errors.push(`Duplicate catalog SKU: ${sku}.`);
+    seen.add(sku);
+  }
+  return errors;
+}
+
+function parseEffectiveInstant(value: string): number {
+  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return Number.NaN;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? timestamp : Number.NaN;
+}
+
 export function validateCatalogPrices(prices: readonly CatalogPrice[]): string[] {
   const errors: string[] = [];
   const byItem = new Map<string, CatalogPrice[]>();
   for (const price of prices) {
-    const start = Date.parse(price.validFrom);
-    const end = price.validUntil ? Date.parse(price.validUntil) : Number.POSITIVE_INFINITY;
+    const start = parseEffectiveInstant(price.validFrom);
+    const end = price.validUntil ? parseEffectiveInstant(price.validUntil) : Number.POSITIVE_INFINITY;
     if (!price.itemId.trim()) errors.push("Every price must reference a catalog item.");
     if (!Number.isFinite(start) || (price.validUntil && !Number.isFinite(end)) || end <= start) {
       errors.push(`Price for ${price.itemId || "unknown item"} has an invalid effective period.`);
@@ -44,10 +62,10 @@ export function validateCatalogPrices(prices: readonly CatalogPrice[]): string[]
     byItem.set(price.itemId, list);
   }
   for (const [itemId, list] of byItem) {
-    const sorted = [...list].sort((a, b) => Date.parse(a.validFrom) - Date.parse(b.validFrom));
+    const sorted = [...list].sort((a, b) => parseEffectiveInstant(a.validFrom) - parseEffectiveInstant(b.validFrom));
     for (let index = 1; index < sorted.length; index += 1) {
-      const previousEnd = sorted[index - 1].validUntil ? Date.parse(sorted[index - 1].validUntil!) : Number.POSITIVE_INFINITY;
-      const currentStart = Date.parse(sorted[index].validFrom);
+      const previousEnd = sorted[index - 1].validUntil ? parseEffectiveInstant(sorted[index - 1].validUntil!) : Number.POSITIVE_INFINITY;
+      const currentStart = parseEffectiveInstant(sorted[index].validFrom);
       if (Number.isFinite(previousEnd) && currentStart < previousEnd) {
         errors.push(`Price periods overlap for catalog item ${itemId}.`);
       } else if (!Number.isFinite(previousEnd)) {

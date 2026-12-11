@@ -21,7 +21,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption and recipe batch costing policies implemented; procurement workflows, supplier invoice matching, persistence and valuation ledger posting remain. |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | In progress | Table service session and kitchen ticket lifecycle policies implemented; table allocation persistence, POS workflow, kitchen dispatch adapters and operational UI remain. |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | In progress | Reservation lifecycle, half-open stay validation and room-conflict policy implemented; tenant-owned guest persistence, transactional room locking and booking APIs remain. |
-| GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | Planned | Status transition tests |
+| GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | In progress | Assignment, execution, blocking, completion, independent inspection and rework lifecycle policies implemented; task persistence, checklists, room readiness and laundry/room-service workflows remain. |
 | GHOP-019 | Events, catering and venue scheduling | Events | Planned | Resource conflict tests |
 | GHOP-020 | HR, rostering and attendance | Workforce | Planned | Policy and schedule tests |
 | GHOP-021 | CRM, loyalty and guest experience | CRM | Planned | Consent and identity matching tests |
@@ -145,3 +145,12 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - Conflicts are checked across all requested rooms and within the same property. Corrupt blocking reservation dates fail closed instead of being silently ignored.
 - State transitions are explicit; no-show is allowed only for a confirmed reservation at or after its check-in instant.
 - This policy is not a booking transaction. Concurrent booking protection requires database exclusion/locking constraints, tenant-scoped authorization, idempotency, audit/outbox and a confirmed tenant-owned guest-profile migration. The existing global Guest model remains a blocker for enabling guest-linked writes.
+
+
+### Housekeeping task lifecycle contract
+
+- Tasks are scoped to organization, property and room and move through pending, assigned, in-progress, blocked, completed, inspected, rework-required or cancelled states.
+- Supervisors assign/reassign and cancel unstarted tasks; only the assigned staff member may progress, block or complete work.
+- Inspection is a separate actor role and cannot be performed by the staff member who completed the task. Failed inspection requires a reason and routes the task back through supervisor reassignment.
+- Blocking and rework reasons are explicit; terminal inspected/cancelled tasks cannot be reopened through ordinary transitions.
+- This policy does not persist tasks, assign real staff, change room status or assert room readiness. Those operations require tenant-scoped authorization, audit/outbox, concurrency-safe persistence, operational checklists and browser workflows.

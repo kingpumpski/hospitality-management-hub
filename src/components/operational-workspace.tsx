@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { validateAvailabilityInput } from "@/modules/hotel-pms/availability-policy";
+import { filterAndSortHousekeepingRooms } from "@/modules/housekeeping/room-board-policy";
 
 type PropertyOption = {
   id: string;
@@ -76,6 +77,9 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
   const [housekeepingRooms, setHousekeepingRooms] = useState<HousekeepingRoom[]>([]);
   const [summary, setSummary] = useState<Record<string, number>>({});
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [housekeepingQuery, setHousekeepingQuery] = useState("");
+  const [housekeepingStatus, setHousekeepingStatus] = useState("ALL");
+  const [housekeepingSort, setHousekeepingSort] = useState<"room" | "floor" | "status">("room");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,6 +149,11 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
   }, [checkIn, checkOut, kind, propertyId]);
 
   const selectedProperty = properties.find((property) => property.id === propertyId);
+  const visibleHousekeepingRooms = useMemo(() => filterAndSortHousekeepingRooms(housekeepingRooms, {
+    query: housekeepingQuery,
+    status: housekeepingStatus === "ALL" ? "" : housekeepingStatus,
+    sortBy: housekeepingSort,
+  }), [housekeepingQuery, housekeepingRooms, housekeepingSort, housekeepingStatus]);
 
   if (propertiesLoading) {
     return <div className="ghop-operational-state" role="status">Loading accessible properties…</div>;
@@ -167,6 +176,9 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
             setPropertyId(event.target.value);
             setRooms([]);
             setHousekeepingRooms([]);
+            setHousekeepingQuery("");
+            setHousekeepingStatus("ALL");
+            setHousekeepingSort("room");
             setSummary({});
             setNextCursor(null);
             setError("");
@@ -251,7 +263,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
             <div className="ghop-operational-table-wrap">
               <table className="ghop-operational-table">
                 <thead><tr><th>Room</th><th>Type</th><th>Floor</th><th>Current status</th><th>Board lane</th></tr></thead>
-                <tbody>{housekeepingRooms.map((room) => (
+                <tbody>{visibleHousekeepingRooms.map((room) => (
                   <tr key={room.id}>
                     <td><strong>{room.number}</strong></td>
                     <td>{room.type}</td>

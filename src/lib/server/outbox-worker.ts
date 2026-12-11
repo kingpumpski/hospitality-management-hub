@@ -54,7 +54,7 @@ async function claimBatch(
       )
       UPDATE "OutboxEvent" AS event
       SET
-        "status" = 'PROCESSING'::"OutboxStatus',
+        "status" = 'PROCESSING'::"OutboxStatus",
         "lockedAt" = NOW(),
         "lockedBy" = ${workerId},
         "attempts" = event."attempts" + 1,

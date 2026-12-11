@@ -81,3 +81,8 @@ No real project values belong in source control. Environment validation must fai
 - GHOP tenant membership and permission checks remain authoritative.
 - No service-role/secret key in client bundles, source control or logs.
 - CI, security review and deployment smoke tests pass in the owner-approved environment.
+
+
+## Current integration status
+
+The owner will connect the GHOP Supabase database at a later stage. Until the dedicated GHOP project and its approved environment configuration are available, Supabase Auth integration remains deferred. Do not reuse the separately connected harmony-health-hub project. Database-independent engineering can continue without weakening the deny-by-default identity boundary.

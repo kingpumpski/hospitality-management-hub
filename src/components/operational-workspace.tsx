@@ -189,6 +189,9 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
         <label>
           <span>Property</span>
           <select value={propertyId} onChange={(event) => {
+            activeRequestRef.current?.abort();
+            activeRequestRef.current = null;
+            setLoading(false);
             setPropertyId(event.target.value);
             setRooms([]);
             setHousekeepingRooms([]);

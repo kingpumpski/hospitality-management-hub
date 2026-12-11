@@ -1,11 +1,11 @@
 export type AvailabilityRoomRecord = { id: string; number: string; floor: number | null; type: string; operationalStatus: string; reservationWindowAvailable: boolean; reservationConflicts: unknown[] };
-export type AvailabilityRoomFilters = { query?: string; availability?: "AVAILABLE" | "BOOKED" | ""; sortBy?: "room" | "floor" | "status" };
+export type AvailabilityRoomFilters = { query?: string; availability?: "CLEAR" | "CONFLICT" | ""; sortBy?: "room" | "floor" | "status" };
 /** Filters and sorts only records already loaded by the current availability query. */
 export function filterAndSortAvailabilityRooms<T extends AvailabilityRoomRecord>(rooms: readonly T[], filters: AvailabilityRoomFilters = {}): T[] {
  const query = filters.query?.trim().toLocaleLowerCase() ?? "";
  const filtered = rooms.filter((room) => {
-  const matchesQuery = !query || [room.number, room.type, room.floor === null ? "" : String(room.floor), room.operationalStatus, room.reservationWindowAvailable ? "available no booking conflict" : "booked"].some((value) => value.toLocaleLowerCase().includes(query));
-  const matchesAvailability = !filters.availability || (filters.availability === "AVAILABLE" && room.reservationWindowAvailable) || (filters.availability === "BOOKED" && !room.reservationWindowAvailable);
+  const matchesQuery = !query || [room.number, room.type, room.floor === null ? "" : String(room.floor), room.operationalStatus, room.reservationWindowAvailable ? "no reservation conflict clear" : "has reservation conflict"].some((value) => value.toLocaleLowerCase().includes(query));
+  const matchesAvailability = !filters.availability || (filters.availability === "CLEAR" && room.reservationWindowAvailable) || (filters.availability === "CONFLICT" && !room.reservationWindowAvailable);
   return matchesQuery && matchesAvailability;
  });
  return [...filtered].sort((a,b) => {

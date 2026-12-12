@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   createHousekeepingTask,
+  HousekeepingTaskConflictError,
   InvalidHousekeepingTaskError,
   listHousekeepingTasks,
 } from "@/lib/server/housekeeping-task-service";
@@ -78,6 +79,9 @@ export async function POST(
     });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
+    if (error instanceof HousekeepingTaskConflictError) {
+      return NextResponse.json({ error: "housekeeping_task_conflict", message: error.message }, { status: 409 });
+    }
     if (error instanceof InvalidHousekeepingTaskError) {
       return NextResponse.json({ error: "invalid_housekeeping_task", message: error.message }, { status: 400 });
     }

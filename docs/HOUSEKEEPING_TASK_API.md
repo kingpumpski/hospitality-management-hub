@@ -12,7 +12,7 @@ Every route requires a verified Supabase identity and active GHOP organization/p
 
 Required permission: `housekeeping.tasks.view`.
 
-The response is property-scoped and paginated. It returns task status, priority, room label, timestamps, assigned identity reference and optimistic version. It does not return guest data or creator contact details.
+The response is property-scoped and paginated. It returns task status, priority, room label, timestamps, assigned identity reference and optimistic version. It does not return guest data or creator contact details. It also returns a `roomReadiness` projection for rooms represented on the current page. Readiness is derived from all persisted tasks for each such room, not only the current page or status filter. The projection preserves `OUT_OF_SERVICE`, treats any pending/assigned/blocked/rework task as `DIRTY`, then derives `IN_PROGRESS`, `INSPECTION` or `CLEAN` as appropriate. It is read-only and does not mutate `Room.status`.
 
 ## Create a room task
 
@@ -105,4 +105,4 @@ Terminal states are `INSPECTED` and `CANCELLED`.
 
 ## Remaining release work
 
-The API does not yet provide a housekeeping browser task console, checklist templates, staff display-name projection, push/SMS/email task notifications, linen/laundry flows or automatic room-readiness updates. The Prisma model and candidate RLS policy require the verified database baseline, reviewed migration and deployment before use against a real database.
+The browser task console supports task creation, refresh, assignment, execution, blocking, completion, independent inspection and rework. It displays the read-only room-readiness projection returned by the list API. Assignee labels remain non-identifying member references until an approved staff-directory projection is connected. Checklist templates, push/SMS/email task notifications, linen/laundry flows and automatic room-status synchronization remain outstanding. The Prisma model and candidate RLS policy require the verified database baseline, reviewed migration and deployment before use against a real database.

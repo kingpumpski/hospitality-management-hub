@@ -36,6 +36,11 @@ export class InvalidHousekeepingTaskError extends Error {
   }
 }
 
+function isUniqueConstraintError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error &&
+    (error as { code?: unknown }).code === "P2002";
+}
+
 const priorities = ["LOW", "NORMAL", "HIGH", "URGENT"] as const;
 type Priority = (typeof priorities)[number];
 
@@ -138,6 +143,9 @@ export async function createHousekeepingTask(
   if (!input.requestId.trim() || input.requestId.length > 200) {
     throw new InvalidHousekeepingTaskError("A valid Idempotency-Key is required.");
   }
+  if (input.roomId.length > 256) {
+    throw new InvalidHousekeepingTaskError("Invalid room identifier.");
+  }
   if (!taskType || taskType.length > 80) {
     throw new InvalidHousekeepingTaskError("Task type must contain 1 to 80 characters.");
   }
@@ -166,7 +174,8 @@ export async function createHousekeepingTask(
   const validationErrors = validateHousekeepingTask(policyTask);
   if (validationErrors.length) throw new InvalidHousekeepingTaskError(validationErrors.join(" "));
 
-  return withAuditedTransaction(context, {
+  try {
+    return await withAuditedTransaction(context, {
     permission: "housekeeping.tasks.create",
     propertyId,
     action: "housekeeping.task.created",
@@ -199,6 +208,12 @@ export async function createHousekeepingTask(
       },
     });
   });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      throw new HousekeepingTaskConflictError("Idempotency key has already been used.");
+    }
+    throw error;
+  }
 }
 
 function transitionPermission(nextStatus: HousekeepingTaskStatus): {
@@ -229,6 +244,12 @@ export async function transitionHousekeepingTaskRecord(
   if (!input.requestId.trim() || input.requestId.length > 200) {
     throw new InvalidHousekeepingTaskError("A valid Idempotency-Key is required.");
   }
+  if (input.assignedToIdentityId && input.assignedToIdentityId.length > 256) {
+    throw new InvalidHousekeepingTaskError("Invalid assignee identifier.");
+  }
+  if (input.reason && input.reason.trim().length > 500) {
+    throw new InvalidHousekeepingTaskError("Task reason must not exceed 500 characters.");
+  }
   if (!Number.isInteger(input.expectedVersion) || input.expectedVersion < 0) {
     throw new InvalidHousekeepingTaskError("A valid task version is required.");
   }
@@ -236,7 +257,8 @@ export async function transitionHousekeepingTaskRecord(
   const required = transitionPermission(input.nextStatus);
   assertTenantAccess(context, { permission: required.permission, propertyId });
 
-  return withAuditedTransaction(context, {
+  try {
+    return await withAuditedTransaction(context, {
     permission: required.permission,
     propertyId,
     action: "housekeeping.task.transitioned",
@@ -315,4 +337,10 @@ export async function transitionHousekeepingTaskRecord(
 
     return transaction.housekeepingTask.findUniqueOrThrow({ where: { id: taskId } });
   });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      throw new HousekeepingTaskConflictError("Idempotency key has already been used.");
+    }
+    throw error;
+  }
 }

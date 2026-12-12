@@ -108,8 +108,6 @@ export function HousekeepingTaskConsole({
   }, [propertyId]);
 
   useEffect(() => {
-    setSelectedAssignee("");
-    setManualAssignee("");
     void load();
     return () => activeLoadRef.current?.abort();
   }, [load]);

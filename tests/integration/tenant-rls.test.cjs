@@ -74,6 +74,26 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
       createdByIdentityId: identityB.id,
     },
   });
+
+  await assert.rejects(() => prisma.housekeepingTask.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyB.id,
+      roomId: roomB.id,
+      taskType: "WRONG_PROPERTY_TENANT",
+      createdByIdentityId: identityA.id,
+    },
+  }));
+
+  await assert.rejects(() => prisma.housekeepingTask.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      roomId: roomB.id,
+      taskType: "WRONG_ROOM_PROPERTY",
+      createdByIdentityId: identityA.id,
+    },
+  }));
   await prisma.guest.create({
     data: { firstName: "Legacy", lastName: "Guest", email: "legacy-rls@example.test" },
   });

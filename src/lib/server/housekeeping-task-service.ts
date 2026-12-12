@@ -397,3 +397,41 @@ export async function transitionHousekeepingTaskRecord(
     throw error;
   }
 }
+
+
+export async function listHousekeepingAssignees(
+  context: TrustedTenantContext,
+  propertyId: string,
+) {
+  assertTenantAccess(context, { permission: "housekeeping.tasks.assign", propertyId });
+  return withTenantDatabaseContext(context.tenantId, async (transaction) => {
+    const now = new Date();
+    const memberships = await transaction.propertyMembership.findMany({
+      where: {
+        propertyId,
+        status: "ACTIVE",
+        startedAt: { lte: now },
+        OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+        organizationMembership: {
+          organizationId: context.tenantId,
+          status: "ACTIVE",
+          startedAt: { lte: now },
+          OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+        },
+      },
+      select: {
+        organizationMembership: {
+          select: { identityId: true },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    const uniqueIdentities = [...new Set(memberships.map(({ organizationMembership }) => organizationMembership.identityId))];
+    return {
+      data: uniqueIdentities.map((identityId) => ({
+        identityId,
+        label: `Member ${identityId.slice(0, 8)}`,
+      })),
+    };
+  });
+}

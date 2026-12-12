@@ -144,6 +144,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .restaurant-build src/modules/commerce/money.ts src/modules/restaurant-operations/service-session-policy.ts src/modules/restaurant-operations/kitchen-ticket-policy.ts
       - name: Run restaurant service and kitchen policy tests
         run: node --test tests/modules/service-session-policy.test.cjs tests/modules/kitchen-ticket-policy.test.cjs
+      - name: Compile front desk check-in and checkout policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .frontdesk-build src/modules/hotel-pms/front-desk-policy.ts
+      - name: Run front desk check-in and checkout tests
+        run: node --test tests/modules/front-desk-policy.test.cjs
       - name: Compile restaurant dispatch orchestration policy for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .restaurant-build src/modules/restaurant-operations/dispatch-orchestration-policy.ts
       - name: Run restaurant dispatch orchestration tests

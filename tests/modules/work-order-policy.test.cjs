@@ -18,7 +18,7 @@ test("requires manager approval and assignment before technician execution", () 
  assert.equal(policy.transitionWorkOrder({...assigned,status:"IN_PROGRESS"},"COMPLETED",technician).status,"COMPLETED");
 });
 test("rejects cross-property actors and unauthorized completion", () => {
- assert.throws(()=>policy.transitionWorkOrder(order(),"APPROVED",{...manager,propertyId:"property-2"}),/same organization and property/);
+ assert.throws(()=>policy.transitionWorkOrder(order(),"APPROVED",{...manager,propertyId:"property-2"}),/work order organization and property/);
  assert.throws(()=>policy.transitionWorkOrder({...order(),status:"IN_PROGRESS",assignedStaffId:"tech-2"},"COMPLETED",technician),/assigned technician/);
 });
 test("enforces hold and terminal states", () => {

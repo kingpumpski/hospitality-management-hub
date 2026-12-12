@@ -1,4 +1,4 @@
-import type { ModuleKey } from "@/modules/registry";
+import type { ModuleKey } from "./registry";
 
 export type WorkflowReadiness = "policy_ready" | "foundation" | "integration_pending";
 

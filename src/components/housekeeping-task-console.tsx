@@ -106,8 +106,15 @@ export function HousekeepingTaskConsole({
   }, [propertyId]);
 
   useEffect(() => {
-    void load();
-    return () => activeLoadRef.current?.abort();
+    // Defer the initial request so the effect only schedules external work;
+    // state updates remain inside the asynchronous request callbacks.
+    const handle = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => {
+      window.clearTimeout(handle);
+      activeLoadRef.current?.abort();
+    };
   }, [load]);
 
   async function createTask(event: FormEvent<HTMLFormElement>) {

@@ -50,11 +50,29 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
   const propertyB = await prisma.property.create({
     data: { organizationId: orgB.id, name: "RLS Property B", type: "HOTEL" },
   });
-  await prisma.room.create({
+  const roomA = await prisma.room.create({
     data: { propertyId: propertyA.id, number: "A-101", type: "STANDARD", baseRate: "100.00" },
   });
-  await prisma.room.create({
+  const roomB = await prisma.room.create({
     data: { propertyId: propertyB.id, number: "B-201", type: "STANDARD", baseRate: "120.00" },
+  });
+  const taskA = await prisma.housekeepingTask.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      roomId: roomA.id,
+      taskType: "ROOM_TURNOVER",
+      createdByIdentityId: identityA.id,
+    },
+  });
+  await prisma.housekeepingTask.create({
+    data: {
+      organizationId: orgB.id,
+      propertyId: propertyB.id,
+      roomId: roomB.id,
+      taskType: "ROOM_TURNOVER",
+      createdByIdentityId: identityB.id,
+    },
   });
   await prisma.guest.create({
     data: { firstName: "Legacy", lastName: "Guest", email: "legacy-rls@example.test" },
@@ -74,11 +92,16 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
     );
     const properties = await tx.property.findMany({ select: { id: true, name: true } });
     const rooms = await tx.room.findMany({ select: { number: true } });
+    const housekeepingTasks = await tx.housekeepingTask.findMany({
+      select: { id: true, organizationId: true },
+    });
     const guests = await tx.guest.findMany({ select: { id: true } });
-    return { properties, rooms, guests };
+    return { properties, rooms, housekeepingTasks, guests };
   });
   assert.deepEqual(tenantAData.properties.map((row) => row.id), [propertyA.id]);
   assert.deepEqual(tenantAData.rooms.map((row) => row.number), ["A-101"]);
+  assert.deepEqual(tenantAData.housekeepingTasks.map((row) => row.id), [taskA.id]);
+  assert.deepEqual(tenantAData.housekeepingTasks.map((row) => row.organizationId), [orgA.id]);
   assert.deepEqual(tenantAData.guests, []);
 
   await prisma.$transaction(async (tx) => {
@@ -154,6 +177,23 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
     );
     return tx.property.create({
       data: { organizationId: orgB.id, name: "Cross-tenant write attempt", type: "HOTEL" },
+    });
+  }));
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.housekeepingTask.create({
+      data: {
+        organizationId: orgB.id,
+        propertyId: propertyB.id,
+        roomId: roomB.id,
+        taskType: "CROSS_TENANT_ATTEMPT",
+        createdByIdentityId: identityA.id,
+      },
     });
   }));
 

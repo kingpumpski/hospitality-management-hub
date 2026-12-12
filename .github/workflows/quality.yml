@@ -120,6 +120,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .workforce-build src/modules/workforce/shift-policy.ts
       - name: Run workforce shift policy tests
         run: node --test tests/modules/shift-policy.test.cjs
+      - name: Compile maker-checker approval policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .approval-build src/modules/workflow/approval-policy.ts
+      - name: Run maker-checker approval policy tests
+        run: node --test tests/modules/approval-policy.test.cjs
       - name: Compile procurement receipt and invoice-match policies for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .procurement-build src/modules/commerce/money.ts src/modules/procurement/procurement-policy.ts
       - name: Run procurement receipt and invoice-match tests

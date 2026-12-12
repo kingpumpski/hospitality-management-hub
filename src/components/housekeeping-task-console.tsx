@@ -23,6 +23,7 @@ type Task = {
   room: { number: string; floor: number | null };
 };
 type Assignee = { identityId: string; label: string };
+type RoomReadiness = { roomId: string; status: "CLEAN" | "DIRTY" | "IN_PROGRESS" | "INSPECTION" | "OUT_OF_SERVICE" };
 
 function messageFor(code: string): string {
   const messages: Record<string, string> = {
@@ -53,6 +54,7 @@ export function HousekeepingTaskConsole({
   rooms: RoomOption[];
 }) {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [roomReadiness, setRoomReadiness] = useState<RoomReadiness[]>([]);
   const [assignees, setAssignees] = useState<Assignee[]>([]);
   const [selectedAssignee, setSelectedAssignee] = useState("");
   const [manualAssignee, setManualAssignee] = useState("");
@@ -78,9 +80,11 @@ export function HousekeepingTaskConsole({
       );
       const payload = await parseResponse(response);
       setTasks(Array.isArray(payload.data) ? payload.data as Task[] : []);
+      setRoomReadiness(Array.isArray(payload.roomReadiness) ? payload.roomReadiness as RoomReadiness[] : []);
     } catch (cause) {
       if (!controller.signal.aborted) {
         setTasks([]);
+        setRoomReadiness([]);
         setError(cause instanceof Error ? cause.message : "Unable to load tasks.");
       }
     }
@@ -116,6 +120,8 @@ export function HousekeepingTaskConsole({
       activeLoadRef.current?.abort();
     };
   }, [load]);
+
+  const readinessByRoom = new Map(roomReadiness.map((entry) => [entry.roomId, entry.status]));
 
   async function createTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -272,12 +278,13 @@ export function HousekeepingTaskConsole({
         <table className="ghop-operational-table">
           <caption className="ghop-visually-hidden">Housekeeping tasks for the selected property</caption>
           <thead>
-            <tr><th scope="col">Room</th><th scope="col">Task</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Assignee</th><th scope="col">Version</th><th scope="col">Actions</th></tr>
+            <tr><th scope="col">Room</th><th scope="col">Room readiness</th><th scope="col">Task</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Assignee</th><th scope="col">Version</th><th scope="col">Actions</th></tr>
           </thead>
           <tbody>
             {tasks.map((task) => (
               <tr key={task.id}>
                 <td><strong>{task.room.number}</strong></td>
+                <td>{readinessByRoom.get(task.roomId)?.replaceAll("_", " ") ?? "—"}</td>
                 <td>{task.taskType.replaceAll("_", " ")}</td>
                 <td>{task.priority}</td>
                 <td>{task.status.replaceAll("_", " ")}</td>

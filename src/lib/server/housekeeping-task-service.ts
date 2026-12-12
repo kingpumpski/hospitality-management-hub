@@ -1,7 +1,6 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@prisma/client";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import {

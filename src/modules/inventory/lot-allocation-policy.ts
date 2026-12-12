@@ -11,7 +11,7 @@ export type InventoryLot = Readonly<{
 export type LotAllocation = Readonly<{ lotId: string; quantityMilli: number }>;
 export type LotAllocationStrategy = "FEFO" | "FIFO";
 
-const instantPattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const instantPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 function validInstant(value: string): boolean {
   return instantPattern.test(value) && Number.isFinite(Date.parse(value));
 }

@@ -111,10 +111,10 @@ export function deriveDispatchProgress(
 ): DispatchProgress {
   if (tickets.length === 0) return "NOT_DISPATCHED";
   if (tickets.every((ticket) => ticket.status === "CANCELLED")) return "CANCELLED";
-  if (tickets.every((ticket) => ticket.status === "SERVED" || ticket.status === "CANCELLED")) {
-    return tickets.some((ticket) => ticket.status === "SERVED") ? "PARTIALLY_FULFILLED" : "CANCELLED";
-  }
   if (tickets.every((ticket) => ticket.status === "SERVED")) return "FULFILLED";
+  if (tickets.every((ticket) => ticket.status === "SERVED" || ticket.status === "CANCELLED")) {
+    return "PARTIALLY_FULFILLED";
+  }
   if (tickets.some((ticket) => ticket.status === "SERVED" || ticket.status === "READY")) return "PARTIALLY_FULFILLED";
   return "IN_PREPARATION";
 }

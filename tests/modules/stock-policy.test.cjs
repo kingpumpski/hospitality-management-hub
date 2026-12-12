@@ -32,3 +32,16 @@ test("stock transfers preserve total quantity and reject insufficient source sto
   assert.equal(result.source + result.destination, 12000);
   assert.throws(() => policy.transferStock(2000, 5000, 3000), /Insufficient source stock/);
 });
+
+test("transfer rejects corrupted source or destination balances and unsafe arithmetic", () => {
+  assert.throws(() => policy.transferStock(-1, 0, 1), /Source stock must be a non-negative safe integer/);
+  assert.throws(() => policy.transferStock(1, -1, 1), /Destination stock must be a non-negative safe integer/);
+  assert.throws(() => policy.transferStock(Number.MAX_SAFE_INTEGER, 0, 1), /safe integer range/);
+  assert.throws(() => policy.transferStock(1, 0, 0), /positive integer/);
+});
+
+test("movement validation safely rejects malformed runtime payloads", () => {
+  assert.ok(policy.validateStockMovement({
+    itemId: null, locationId: 7, kind: "UNKNOWN", quantityMilli: 1.5, reference: undefined,
+  }).length >= 5);
+});

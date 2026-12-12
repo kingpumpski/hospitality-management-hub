@@ -63,8 +63,12 @@ export async function POST(
   { params }: { params: Promise<{ propertyId: string }> },
 ) {
   try {
-    const [{ propertyId }, body] = await Promise.all([params, request.json()]);
-    const context = await requireTrustedTenantContext();
+    const [{ propertyId }, body] = await Promise.all([params, request.json().catch(() => null)]);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "invalid_json_body" }, { status: 400 });
+    }
+    const url = new URL(request.url);
+    const context = await requireTrustedTenantContext(url.searchParams.get("tenantId") ?? undefined);
     const created = await createHousekeepingTask(context, propertyId, {
       roomId: typeof body.roomId === "string" ? body.roomId : "",
       taskType: typeof body.taskType === "string" ? body.taskType : "",

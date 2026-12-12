@@ -24,6 +24,7 @@ export async function getVerifiedIdentity(): Promise<VerifiedIdentity | null> {
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) return null;
 
-  const expectedIssuer = `${supabaseUrl.replace(/\\/+$/, "")}/auth/v1`;
+  const normalizedSupabaseUrl = supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl;
+  const expectedIssuer = `${normalizedSupabaseUrl}/auth/v1`;
   return toSupabaseProviderIdentity(data.claims, expectedIssuer);
 }

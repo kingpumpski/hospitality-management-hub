@@ -111,8 +111,27 @@ export async function listHousekeepingTasks(
       },
       ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
       take: limit + 1,
-      orderBy: [{ dueAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-      include: { room: { select: { number: true, floor: true } } },
+      orderBy: [{ dueAt: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        propertyId: true,
+        roomId: true,
+        taskType: true,
+        status: true,
+        priority: true,
+        assignedToIdentityId: true,
+        dueAt: true,
+        createdAt: true,
+        updatedAt: true,
+        completedAt: true,
+        completedByIdentityId: true,
+        inspectedAt: true,
+        inspectedByIdentityId: true,
+        blockReason: true,
+        reworkReason: true,
+        version: true,
+        room: { select: { number: true, floor: true } },
+      },
     });
 
     const hasMore = rows.length > limit;
@@ -205,6 +224,19 @@ export async function createHousekeepingTask(
         priority,
         ...(dueAt ? { dueAt } : {}),
         createdByIdentityId: context.subjectId,
+      },
+      select: {
+        id: true,
+        propertyId: true,
+        roomId: true,
+        taskType: true,
+        status: true,
+        priority: true,
+        assignedToIdentityId: true,
+        dueAt: true,
+        createdAt: true,
+        updatedAt: true,
+        version: true,
       },
     });
   });
@@ -335,7 +367,28 @@ export async function transitionHousekeepingTaskRecord(
     });
     if (updated.count !== 1) throw new HousekeepingTaskConflictError();
 
-    return transaction.housekeepingTask.findUniqueOrThrow({ where: { id: taskId } });
+    return transaction.housekeepingTask.findUniqueOrThrow({
+      where: { id: taskId },
+      select: {
+        id: true,
+        propertyId: true,
+        roomId: true,
+        taskType: true,
+        status: true,
+        priority: true,
+        assignedToIdentityId: true,
+        dueAt: true,
+        createdAt: true,
+        updatedAt: true,
+        completedAt: true,
+        completedByIdentityId: true,
+        inspectedAt: true,
+        inspectedByIdentityId: true,
+        blockReason: true,
+        reworkReason: true,
+        version: true,
+      },
+    });
   });
   } catch (error) {
     if (isUniqueConstraintError(error)) {

@@ -235,7 +235,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
         </form>
       ) : (
         <div className="ghop-operational-query">
-          <p>Current room status only. Task assignment and room-status updates are not enabled yet.</p>
+          <p>The room board remains read-only. Authorized task operations are available through the housekeeping task API; browser controls are a separate remaining implementation step.</p>
           <button type="button" onClick={() => void loadWorkspaceData()} disabled={loading}>
             {loading ? "Loading…" : "Refresh room board"}
           </button>

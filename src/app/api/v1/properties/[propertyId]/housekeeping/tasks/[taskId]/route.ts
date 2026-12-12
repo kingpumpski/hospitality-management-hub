@@ -32,12 +32,16 @@ export async function PATCH(
   { params }: { params: Promise<{ propertyId: string; taskId: string }> },
 ) {
   try {
-    const [{ propertyId, taskId }, body] = await Promise.all([params, request.json()]);
+    const [{ propertyId, taskId }, body] = await Promise.all([params, request.json().catch(() => null)]);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "invalid_json_body" }, { status: 400 });
+    }
     if (typeof body.nextStatus !== "string" || !statuses.includes(body.nextStatus as HousekeepingTaskStatus)) {
       return NextResponse.json({ error: "invalid_task_status" }, { status: 400 });
     }
 
-    const context = await requireTrustedTenantContext();
+    const url = new URL(request.url);
+    const context = await requireTrustedTenantContext(url.searchParams.get("tenantId") ?? undefined);
     const updated = await transitionHousekeepingTaskRecord(context, propertyId, taskId, {
       nextStatus: body.nextStatus as HousekeepingTaskStatus,
       expectedVersion: Number(body.expectedVersion),

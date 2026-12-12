@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { deriveRoomReadiness, type ReadinessTaskStatus, type RoomReadinessStatus } from "@/modules/housekeeping/room-readiness-policy";
 import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import { withTenantDatabaseContext } from "@/lib/server/tenant-database";
 import {
@@ -130,14 +131,36 @@ export async function listHousekeepingTasks(
         blockReason: true,
         reworkReason: true,
         version: true,
-        room: { select: { number: true, floor: true } },
+        room: { select: { number: true, floor: true, status: true } },
       },
     });
+
+    const pageRows = rows.slice(0, limit);
+    const roomIds = [...new Set(pageRows.map((row) => row.roomId))];
+    const readinessTasks = roomIds.length
+      ? await transaction.housekeepingTask.findMany({
+          where: { organizationId: context.tenantId, propertyId, roomId: { in: roomIds } },
+          select: { roomId: true, status: true },
+        })
+      : [];
+    const taskStatusesByRoom = new Map<string, ReadinessTaskStatus[]>();
+    for (const task of readinessTasks) {
+      const statusesForRoom = taskStatusesByRoom.get(task.roomId) ?? [];
+      statusesForRoom.push(task.status as ReadinessTaskStatus);
+      taskStatusesByRoom.set(task.roomId, statusesForRoom);
+    }
+    const baseStatusByRoom = new Map<string, RoomReadinessStatus>();
+    for (const row of pageRows) baseStatusByRoom.set(row.roomId, row.room.status as RoomReadinessStatus);
+    const roomReadiness = [...baseStatusByRoom].map(([roomId, currentStatus]) => ({
+      roomId,
+      status: deriveRoomReadiness(currentStatus, taskStatusesByRoom.get(roomId) ?? []),
+    }));
 
     const hasMore = rows.length > limit;
     return {
       property,
-      data: rows.slice(0, limit),
+      data: pageRows,
+      roomReadiness,
       page: {
         limit,
         hasMore,

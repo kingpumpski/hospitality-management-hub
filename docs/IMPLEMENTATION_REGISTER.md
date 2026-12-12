@@ -185,3 +185,39 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - Existing overlapping assignments fail closed. Minimum rest and seven-day work-minute limits are explicit configuration inputs rather than universal legal assumptions.
 - Coverage assessment checks active assigned headcount and skill coverage. It does not auto-generate a roster or claim staffing is adequate beyond the supplied minimums and skills.
 - Production roster assignment must add database-backed concurrency, tenant authorization, approval/audit, local labor-rule configuration and attendance integration.
+
+
+| GHOP-052 | Event venue resource booking and lifecycle policy | Events | Implemented; CI verification pending | Explicit-timezone intervals, tenant/property resource scope, overlap detection for confirmed/in-progress bookings, half-open boundary handling and event lifecycle transitions. Persistence, quotation/pricing, capacity rules, staffing and transactional booking remain. |
+| GHOP-053 | Facilities maintenance work-order lifecycle | Facilities | Implemented; CI verification pending | Tenant/property/asset validation, manager approval and assignment, assigned-technician execution, hold/completion controls and terminal-state enforcement. Asset registry, parts reservation, persistence, audit and preventive scheduling remain. |
+| GHOP-054 | Food-safety temperature assessment and corrective action | Food safety | Implemented; CI verification pending | Configurable temperature limits, explicit-timezone observation validation, deviation classification and independent corrective-action verification. Jurisdictional thresholds, sensor integrations, evidence storage and audited persistence remain. |
+
+### Events and venue scheduling contract
+
+- Event bookings are scoped to organization, property and one or more unique venue resources.
+- Explicit-timezone intervals use half-open overlap semantics; confirmed and in-progress events block the same resource, while cancelled and non-confirmed enquiries do not.
+- Event lifecycle transitions are explicit and confirmation fails when an existing blocking booking conflicts.
+- Capacity, setup/teardown buffers, quote acceptance, staffing, deposits and persistence are intentionally not inferred by this policy.
+
+### Facilities work-order contract
+
+- Work orders require tenant/property/asset identity and unique optional parts references.
+- Managers approve and assign; only the assigned technician can start or complete work. Cross-property actors and unauthorized state transitions are rejected.
+- The policy does not reserve parts, update asset availability, calculate maintenance cost or persist work. Those require authenticated transactional adapters and audit/outbox records.
+
+### Food-safety observation and corrective-action contract
+
+- Temperature observations are assessed against caller-supplied limits; no universal or jurisdiction-specific temperature threshold is hard-coded.
+- Measurements, configured limits and explicit-timezone recording instants are validated before compliance is assessed.
+- Corrective actions require an owner and linked observation. Verification must be performed by an authorized reviewer distinct from the action owner.
+- Device ingestion, calibrated-instrument records, evidence attachments, legal retention and production alerting remain integration/persistence work.
+
+
+| GHOP-055 | Hotel guest folio posting and settlement policy | Hotel PMS / Front desk | Implemented; CI verification pending | Tenant/property/guest-scoped charge, payment and credit entries; source idempotency; currency-safe balance calculation; overpayment prevention and zero-balance close. Database-backed folio posting, tax/service-charge rules, payment gateway settlement and ledger integration remain. |
+
+### Guest folio operational contract
+
+- Folios and entries are scoped to the same organization, property and tenant-owned guest profile.
+- Entries use integer minor-unit amounts in the folio currency and require explicit-timezone timestamps and source identifiers.
+- Charge, payment and credit entries are append-only domain records. Duplicate entry IDs or duplicate source/type pairs are rejected to support idempotent persistence adapters.
+- Payments and credits cannot exceed the outstanding balance; folios can close only at a zero balance.
+- This policy is a deterministic domain layer, not a database transaction. Production posting must atomically persist entries, payment/ledger references, audit and outbox events with concurrency protection.

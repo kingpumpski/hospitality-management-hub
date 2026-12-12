@@ -30,6 +30,7 @@ const eslintConfig = defineConfig([
     ".housekeeping-task-build/**",
     ".procurement-build/**",
     ".workforce-build/**",
+    ".folio-build/**",
   ]),
 ]);
 

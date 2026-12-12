@@ -77,3 +77,14 @@ Shared shell, typography scale, spacing scale, focus ring, elevation, borders, i
 - Operators can select intended workspaces and inspect the transitive dependency set in dependency-first order.
 - The planner is a non-persistent design aid: it does not activate entitlements, assign permissions, save tenant configuration or create operational records.
 - Final activation remains an authenticated tenant-administration workflow and is intentionally not simulated while the database and identity provider are disconnected.
+
+
+## Additional operational policy foundations
+
+The events, facilities and food-safety bounded contexts now have independently testable domain policies:
+
+- Events: venue-resource conflict checks and controlled enquiry-to-completion lifecycle.
+- Facilities: manager-controlled approval/assignment and assigned-technician work-order execution.
+- Food safety: configurable temperature-limit assessment and independent corrective-action verification.
+
+These are domain foundations, not yet complete operational screens or persisted transactions. They must be connected to tenant-scoped APIs, database entities, audit/outbox transactions and role-aware interfaces before operators can use them against live property records.

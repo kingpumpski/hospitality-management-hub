@@ -13,6 +13,19 @@ Open `http://localhost:3000`.
 
 The dashboard runs without a production database for local development. Add a PostgreSQL `DATABASE_URL` in `.env` to enable Prisma migrations.
 
+## Module workspaces
+
+Every registered hospitality module now provides a consistent operational workspace with:
+
+- Search, status and priority filters
+- Sorting and record counts
+- Create, edit, advance, detail and delete interactions
+- Browser-local persistence for development testing
+- Links to declared dependency workspaces
+- Global workspace search and notification shortcuts
+
+Browser-local records are development fixtures and must be replaced by authenticated, tenant-scoped APIs before production use.
+
 ## PostgreSQL setup
 
 Copy `.env.example` to `.env` and set `DATABASE_URL` when the production database is available.

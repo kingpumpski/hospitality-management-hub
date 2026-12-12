@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { OperationalWorkspace } from "@/components/operational-workspace";
+import { ModuleWorkspace } from "@/components/module-workspace";
 import { getModule, getModuleByRoute, moduleRegistry } from "@/modules/registry";
 
 export function generateStaticParams() {
@@ -45,12 +46,7 @@ export default async function ModuleRoute({
           <span>{moduleManifest.activation === "platform" ? "Core platform capability" : "Optional business module"}</span>
           <span>{moduleManifest.businessTypes.length} supported business types</span>
         </div>
-        <section className="ghop-workspace-panel">
-          <span className="ghop-panel-label">WORKSPACE READINESS</span>
-          <h2>Module entry point is available</h2>
-          <p>This route is connected to the central module registry. The operational screens and transactions for this module are not yet enabled. They will be released only after the required data model, permissions, server-side validation, audit events and tests are in place.</p>
-          <span className="ghop-readiness-pill">Operational workflows pending</span>
-        </section>
+        <ModuleWorkspace manifest={moduleManifest} />
         <section className="ghop-workspace-panel">
           <span className="ghop-panel-label">DEPENDENCY WORKSPACES</span>
           <h2>Required platform capabilities</h2>

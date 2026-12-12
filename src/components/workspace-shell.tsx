@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { WorkspaceNavigation } from "@/components/workspace-navigation";
 import { moduleRegistry, type ModuleKey } from "@/modules/registry";
+import { PlatformToolbar } from "@/components/platform-toolbar";
 
 export function WorkspaceShell({
   children,
@@ -34,7 +35,7 @@ export function WorkspaceShell({
       <main className="ghop-main" id="ghop-main" tabIndex={-1}>
         <header className="ghop-topbar">
           <div><span className="ghop-topbar-kicker">GLOBAL HOSPITALITY OPERATIONS PLATFORM</span><strong>{active?.name ?? "Platform overview"}</strong></div>
-          <Link className="ghop-home-link" href="/">Overview</Link>
+          <PlatformToolbar />
         </header>
         <div className="ghop-content">{children}</div>
       </main>

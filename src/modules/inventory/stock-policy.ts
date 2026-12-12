@@ -12,9 +12,9 @@ export type StockBalance = Readonly<{ itemId: string; locationId: string; quanti
 
 export function validateStockMovement(input: StockMovementInput): string[] {
   const errors: string[] = [];
-  if (!input.itemId.trim()) errors.push("Stock movement requires an item.");
-  if (!input.locationId.trim()) errors.push("Stock movement requires a stock location.");
-  if (!input.reference.trim()) errors.push("Stock movement requires a source reference.");
+  if (typeof input.itemId !== "string" || !input.itemId.trim()) errors.push("Stock movement requires an item.");
+  if (typeof input.locationId !== "string" || !input.locationId.trim()) errors.push("Stock movement requires a stock location.");
+  if (typeof input.reference !== "string" || !input.reference.trim()) errors.push("Stock movement requires a source reference.");
   if (!Number.isSafeInteger(input.quantityMilli) || input.quantityMilli <= 0) errors.push("Stock movement quantity must be a positive integer in thousandths.");
   if (input.unitCostMinor !== undefined && (!Number.isSafeInteger(input.unitCostMinor) || input.unitCostMinor < 0)) {
     errors.push("Unit cost must be a non-negative integer in minor currency units.");
@@ -44,6 +44,8 @@ export function transferStock(
   quantityMilli: number,
 ): Readonly<{ source: number; destination: number }> {
   if (!Number.isSafeInteger(quantityMilli) || quantityMilli <= 0) throw new Error("Transfer quantity must be a positive integer in thousandths.");
+  if (!Number.isSafeInteger(sourceQuantityMilli) || sourceQuantityMilli < 0) throw new Error("Source stock must be a non-negative safe integer.");
+  if (!Number.isSafeInteger(destinationQuantityMilli) || destinationQuantityMilli < 0) throw new Error("Destination stock must be a non-negative safe integer.");
   if (sourceQuantityMilli < quantityMilli) throw new Error("Insufficient source stock for transfer.");
   return {
     source: applyStockDelta(sourceQuantityMilli, -quantityMilli),

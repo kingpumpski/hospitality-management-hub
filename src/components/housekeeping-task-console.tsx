@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 type RoomOption = { id: string; number: string };
 type TaskStatus =
@@ -64,39 +64,54 @@ export function HousekeepingTaskConsole({
   const [busyTask, setBusyTask] = useState("");
   const [error, setError] = useState("");
   const [assigneeError, setAssigneeError] = useState("");
+  const activeLoadRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
     if (!propertyId) return;
+    activeLoadRef.current?.abort();
+    const controller = new AbortController();
+    activeLoadRef.current = controller;
     setLoading(true);
     setError("");
     try {
       const response = await fetch(
         `/api/v1/properties/${encodeURIComponent(propertyId)}/housekeeping/tasks?limit=100`,
-        { cache: "no-store" },
+        { cache: "no-store", signal: controller.signal },
       );
       const payload = await parseResponse(response);
       setTasks(Array.isArray(payload.data) ? payload.data as Task[] : []);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to load tasks.");
+      if (!controller.signal.aborted) {
+        setTasks([]);
+        setError(cause instanceof Error ? cause.message : "Unable to load tasks.");
+      }
     }
     try {
       const response = await fetch(
         `/api/v1/properties/${encodeURIComponent(propertyId)}/housekeeping/assignees`,
-        { cache: "no-store" },
+        { cache: "no-store", signal: controller.signal },
       );
       const payload = await parseResponse(response);
       setAssignees(Array.isArray(payload.data) ? payload.data as Assignee[] : []);
       setAssigneeError("");
     } catch (cause) {
-      setAssignees([]);
-      setAssigneeError(cause instanceof Error ? cause.message : "Assignee list unavailable.");
+      if (!controller.signal.aborted) {
+        setAssignees([]);
+        setAssigneeError(cause instanceof Error ? cause.message : "Assignee list unavailable.");
+      }
     } finally {
-      setLoading(false);
+      if (activeLoadRef.current === controller) {
+        activeLoadRef.current = null;
+        setLoading(false);
+      }
     }
   }, [propertyId]);
 
   useEffect(() => {
+    setSelectedAssignee("");
+    setManualAssignee("");
     void load();
+    return () => activeLoadRef.current?.abort();
   }, [load]);
 
   async function createTask(event: FormEvent<HTMLFormElement>) {

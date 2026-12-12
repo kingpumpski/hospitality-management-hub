@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { validateAvailabilityInput } from "@/modules/hotel-pms/availability-policy";
 import { filterAndSortHousekeepingRooms } from "@/modules/housekeeping/room-board-policy";
 import { filterAndSortAvailabilityRooms } from "@/modules/hotel-pms/availability-results-policy";
+import { HousekeepingTaskConsole } from "@/components/housekeeping-task-console";
 
 type PropertyOption = {
   id: string;
@@ -312,6 +313,10 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
           )}
         </div>
       )}
+
+      {kind === "housekeeping" && propertyId ? (
+        <HousekeepingTaskConsole propertyId={propertyId} rooms={housekeepingRooms.map(({ id, number }) => ({ id, number }))} />
+      ) : null}
 
       {nextCursor ? (
         <button className="ghop-operational-more" type="button" onClick={() => void loadWorkspaceData(nextCursor)} disabled={loading}>

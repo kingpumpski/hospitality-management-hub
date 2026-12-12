@@ -210,3 +210,14 @@ The payment domain is independent of order fulfillment and payment-provider SDKs
 - Measurements, configured limits and explicit-timezone recording instants are validated before compliance is assessed.
 - Corrective actions require an owner and linked observation. Verification must be performed by an authorized reviewer distinct from the action owner.
 - Device ingestion, calibrated-instrument records, evidence attachments, legal retention and production alerting remain integration/persistence work.
+
+
+| GHOP-055 | Hotel guest folio posting and settlement policy | Hotel PMS / Front desk | Implemented; CI verification pending | Tenant/property/guest-scoped charge, payment and credit entries; source idempotency; currency-safe balance calculation; overpayment prevention and zero-balance close. Database-backed folio posting, tax/service-charge rules, payment gateway settlement and ledger integration remain. |
+
+### Guest folio operational contract
+
+- Folios and entries are scoped to the same organization, property and tenant-owned guest profile.
+- Entries use integer minor-unit amounts in the folio currency and require explicit-timezone timestamps and source identifiers.
+- Charge, payment and credit entries are append-only domain records. Duplicate entry IDs or duplicate source/type pairs are rejected to support idempotent persistence adapters.
+- Payments and credits cannot exceed the outstanding balance; folios can close only at a zero balance.
+- This policy is a deterministic domain layer, not a database transaction. Production posting must atomically persist entries, payment/ledger references, audit and outbox events with concurrency protection.

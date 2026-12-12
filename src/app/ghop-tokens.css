@@ -306,3 +306,27 @@ body { color: var(--ghop-ink); }
   .ghop-mobile-navigation .ghop-nav-link{min-height:42px}
   .ghop-mobile-navigation .ghop-nav-heading{margin-top:4px}
 }
+
+
+/* Module-specific operational workflow register */
+.ghop-module-operational { display: grid; gap: 18px; margin: 24px 0; }
+.ghop-workflow-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.ghop-workflow-summary > div { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--ghop-line); border-radius: 12px; background: var(--ghop-surface); }
+.ghop-workflow-summary strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.ghop-workflow-summary span { color: var(--ghop-muted); font-size: 11px; }
+.ghop-workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ghop-workflow-card { min-width: 0; padding: 18px; border: 1px solid var(--ghop-line); border-radius: 14px; background: var(--ghop-surface); box-shadow: var(--ghop-shadow-card); }
+.ghop-workflow-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ghop-workflow-index { color: #87958f; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.ghop-workflow-status { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; }
+.ghop-workflow-status--policy_ready { background: #e4f2ed; color: #176d60; }
+.ghop-workflow-status--foundation { background: #f3f0e5; color: #78622b; }
+.ghop-workflow-status--integration_pending { background: #edf0f2; color: #59656c; }
+.ghop-workflow-card h2 { margin: 18px 0 8px; font: 600 17px Georgia, serif; }
+.ghop-workflow-card > p { min-height: 52px; color: var(--ghop-muted); font-size: 12px; line-height: 1.65; }
+.ghop-workflow-prerequisite { display: grid; gap: 5px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ghop-line); }
+.ghop-workflow-prerequisite strong { color: var(--ghop-ink); font-size: 10px; }
+.ghop-workflow-prerequisite span { color: var(--ghop-muted); font-size: 11px; line-height: 1.5; }
+.ghop-operational-disclaimer { padding: 14px 16px; border-left: 3px solid var(--ghop-primary); background: var(--ghop-primary-soft); color: #52665f; font-size: 11px; line-height: 1.7; }
+@media (max-width: 900px) { .ghop-workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ghop-workflow-grid, .ghop-workflow-summary { grid-template-columns: minmax(0, 1fr); } .ghop-workflow-card > p { min-height: 0; } }

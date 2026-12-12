@@ -15,6 +15,6 @@ test("rejects malformed timestamps and non-finite measurements", () => {
 });
 test("requires an independent authorized verifier for corrective action", () => {
  const action={id:"ca-1",organizationId:"org-1",propertyId:"property-1",observationId:"obs-1",description:"Recheck storage unit",ownerId:"owner-1",status:"IN_PROGRESS"};
- assert.throws(()=>policy.transitionCorrectiveAction(action,"VERIFIED",{organizationId:"org-1",propertyId:"property-1",userId:"owner-1",canVerify:true}),/independent reviewer/);
+ assert.throws(()=>policy.transitionCorrectiveAction(action,"VERIFIED",{organizationId:"org-1",propertyId:"property-1",userId:"owner-1",canVerify:true}),/reviewer independent/);
  assert.equal(policy.transitionCorrectiveAction(action,"VERIFIED",{organizationId:"org-1",propertyId:"property-1",userId:"reviewer-1",canVerify:true}).status,"VERIFIED");
 });

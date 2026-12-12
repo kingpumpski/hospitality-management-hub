@@ -10,7 +10,7 @@ test("validates event windows and unique venue resources", () => {
 });
 test("detects overlapping bookings for the same venue in the same tenant/property", () => {
   assert.equal(policy.findEventResourceConflicts(event({id:"new"}), [event({id:"old"})]).length, 1);
-  assert.equal(policy.findEventResourceConflicts(event({id:"new",startAt:"2026-12-20T14:00:00Z"}), [event({id:"old"})]).length, 0);
+  assert.equal(policy.findEventResourceConflicts(event({id:"new",startAt:"2026-12-20T14:00:00Z",endAt:"2026-12-20T18:00:00Z"}), [event({id:"old"})]).length, 0);
   assert.equal(policy.findEventResourceConflicts(event({id:"new"}), [event({id:"other",propertyId:"property-2"})]).length, 0);
   assert.equal(policy.findEventResourceConflicts(event({id:"new"}), [event({id:"cancelled",status:"CANCELLED"})]).length, 0);
 });

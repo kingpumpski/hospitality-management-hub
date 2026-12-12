@@ -71,8 +71,6 @@ export function HousekeepingTaskConsole({
     activeLoadRef.current?.abort();
     const controller = new AbortController();
     activeLoadRef.current = controller;
-    setLoading(true);
-    setError("");
     try {
       const response = await fetch(
         `/api/v1/properties/${encodeURIComponent(propertyId)}/housekeeping/tasks?limit=100`,

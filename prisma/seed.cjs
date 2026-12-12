@@ -20,6 +20,26 @@ const permissions = [
     description: "View room status lanes and housekeeping readiness for assigned properties.",
   },
   {
+    code: "housekeeping.tasks.view",
+    description: "View housekeeping task queues for assigned properties.",
+  },
+  {
+    code: "housekeeping.tasks.create",
+    description: "Create housekeeping tasks for rooms in assigned properties.",
+  },
+  {
+    code: "housekeeping.tasks.assign",
+    description: "Assign or cancel housekeeping tasks within assigned properties.",
+  },
+  {
+    code: "housekeeping.tasks.execute",
+    description: "Progress tasks assigned to the authenticated member.",
+  },
+  {
+    code: "housekeeping.tasks.inspect",
+    description: "Independently inspect completed housekeeping tasks and request rework.",
+  },
+  {
     code: "organization.membership.view",
     description: "View organization membership records and assigned property roles.",
   },

@@ -152,6 +152,18 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .finance-build src/modules/commerce/money.ts src/modules/finance/journal-policy.ts src/modules/finance/cash-reconciliation-policy.ts
       - name: Run finance journal and cash reconciliation tests
         run: node --test tests/modules/journal-policy.test.cjs tests/modules/cash-reconciliation-policy.test.cjs
+      - name: Compile event booking policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .events-build src/modules/events/event-policy.ts
+      - name: Run event booking policy tests
+        run: node --test tests/modules/event-policy.test.cjs
+      - name: Compile facilities work order policy for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .facilities-build src/modules/facilities/work-order-policy.ts
+      - name: Run facilities work order policy tests
+        run: node --test tests/modules/work-order-policy.test.cjs
+      - name: Compile food safety temperature and corrective action policies for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .food-safety-build src/modules/food-safety/temperature-policy.ts
+      - name: Run food safety policy tests
+        run: node --test tests/modules/temperature-policy.test.cjs
       - name: TypeScript project check
         run: npm run typecheck
       - name: Lint

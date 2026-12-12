@@ -36,7 +36,7 @@ test("stock transfers preserve total quantity and reject insufficient source sto
 test("transfer rejects corrupted source or destination balances and unsafe arithmetic", () => {
   assert.throws(() => policy.transferStock(-1, 0, 1), /Source stock must be a non-negative safe integer/);
   assert.throws(() => policy.transferStock(1, -1, 1), /Destination stock must be a non-negative safe integer/);
-  assert.throws(() => policy.transferStock(Number.MAX_SAFE_INTEGER, 0, 1), /safe integer range/);
+  assert.throws(() => policy.transferStock(1, Number.MAX_SAFE_INTEGER, 1), /safe integer range/);
   assert.throws(() => policy.transferStock(1, 0, 0), /positive integer/);
 });
 

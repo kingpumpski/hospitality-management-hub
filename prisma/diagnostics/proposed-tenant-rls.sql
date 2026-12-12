@@ -21,6 +21,7 @@ $worker_role$;
 GRANT USAGE ON SCHEMA public TO ghop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
 GRANT INSERT, UPDATE ON "Property" TO ghop_app;
+GRANT INSERT, UPDATE ON "HousekeepingTask" TO ghop_app;
 GRANT INSERT ON "Role", "RolePermission", "AuditEvent", "OutboxEvent" TO ghop_app;
 GRANT USAGE ON SCHEMA public TO ghop_worker;
 GRANT SELECT, UPDATE ON "OutboxEvent" TO ghop_worker;
@@ -217,6 +218,27 @@ CREATE POLICY "Room_tenant_isolation" ON "Room"
     EXISTS (
       SELECT 1 FROM "Property" p
       WHERE p.id = "Room"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "HousekeepingTask" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "HousekeepingTask" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "HousekeepingTask_tenant_isolation" ON "HousekeepingTask"
+  FOR ALL TO ghop_app
+  USING (
+    "organizationId" = ghop_current_organization_id()
+    AND EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "HousekeepingTask"."propertyId"
+        AND p."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    "organizationId" = ghop_current_organization_id()
+    AND EXISTS (
+      SELECT 1 FROM "Property" p
+      WHERE p.id = "HousekeepingTask"."propertyId"
         AND p."organizationId" = ghop_current_organization_id()
     )
   );

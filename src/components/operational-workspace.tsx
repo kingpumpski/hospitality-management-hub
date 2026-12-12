@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { validateAvailabilityInput } from "@/modules/hotel-pms/availability-policy";
 import { filterAndSortHousekeepingRooms } from "@/modules/housekeeping/room-board-policy";
 import { filterAndSortAvailabilityRooms } from "@/modules/hotel-pms/availability-results-policy";
+import { HousekeepingTaskConsole } from "@/components/housekeeping-task-console";
 
 type PropertyOption = {
   id: string;
@@ -235,7 +236,7 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
         </form>
       ) : (
         <div className="ghop-operational-query">
-          <p>Current room status only. Task assignment and room-status updates are not enabled yet.</p>
+          <p>The room board remains a read-only projection of room status. The task console below manages assignments and task lifecycle separately; task completion does not yet change room readiness automatically.</p>
           <button type="button" onClick={() => void loadWorkspaceData()} disabled={loading}>
             {loading ? "Loading…" : "Refresh room board"}
           </button>
@@ -312,6 +313,10 @@ export function OperationalWorkspace({ kind }: { kind: WorkspaceKind }) {
           )}
         </div>
       )}
+
+      {kind === "housekeeping" && propertyId ? (
+        <HousekeepingTaskConsole propertyId={propertyId} rooms={housekeepingRooms.map(({ id, number }) => ({ id, number }))} />
+      ) : null}
 
       {nextCursor ? (
         <button className="ghop-operational-more" type="button" onClick={() => void loadWorkspaceData(nextCursor)} disabled={loading}>

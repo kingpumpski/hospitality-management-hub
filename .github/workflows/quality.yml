@@ -84,10 +84,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --outDir .test-build src/modules/registry.ts
       - name: Run registry tests
         run: node --test tests/modules/registry.test.cjs
-      - name: Compile access policy for isolated tests
-        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .security-build src/security/access-control.ts
-      - name: Run access policy tests
-        run: node --test tests/security/access-control.test.cjs
+      - name: Compile access policy and Supabase identity mapping for isolated tests
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .security-build src/security/access-control.ts src/security/supabase-identity.ts
+      - name: Run access policy and Supabase identity mapping tests
+        run: node --test tests/security/access-control.test.cjs tests/security/supabase-identity.test.cjs
       - name: Compile role delegation policy for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .rbac-build src/security/role-policy.ts
       - name: Run role delegation policy tests

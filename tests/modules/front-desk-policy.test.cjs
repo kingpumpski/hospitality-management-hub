@@ -33,7 +33,7 @@ test("blocks unready rooms, unverified guests, cross-property rooms and unresolv
   assert.equal(result.accepted, false);
   assert.ok(result.errors.some((e) => e.includes("inspected")));
   assert.ok(result.errors.some((e) => e.includes("identity")));
-  assert.ok(result.errors.some((e) => e.includes("same organization")));
+  assert.ok(result.errors.some((e) => e.includes("reservation organization and property")));
   assert.ok(result.errors.some((e) => e.includes("another active stay")));
 });
 

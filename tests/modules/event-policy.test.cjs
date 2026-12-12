@@ -18,5 +18,5 @@ test("enforces event lifecycle and prevents confirmation conflicts", () => {
   const enquiry = event({status:"ENQUIRY"});
   assert.equal(policy.transitionEvent(enquiry,"QUOTED").status,"QUOTED");
   assert.throws(() => policy.transitionEvent(enquiry,"COMPLETED"), /cannot transition/);
-  assert.throws(() => policy.transitionEvent(event({id:"new"}),"CONFIRMED",[event({id:"old"})]), /resource conflict/);
+  assert.throws(() => policy.transitionEvent(event({id:"new",status:"QUOTED"}),"CONFIRMED",[event({id:"old"})]), /resource conflict/);
 });

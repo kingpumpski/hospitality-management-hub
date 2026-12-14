@@ -16,12 +16,17 @@ export interface VerifiedDatabaseIdentity {
 export async function setDatabaseTenantContext(
   transaction: TenantDatabaseTransaction,
   tenantId: string,
+  identityId?: string,
 ): Promise<void> {
   if (!tenantId || tenantId.length > 256) throw new Error("Invalid tenant database context");
+  if (identityId !== undefined && (!identityId || identityId.length > 256)) {
+    throw new Error("Invalid tenant actor database context");
+  }
   await transaction.$queryRaw`SELECT
     set_config('app.current_organization_id', ${tenantId}, true),
     set_config('app.current_identity_issuer', '', true),
-    set_config('app.current_identity_subject', '', true)`;
+    set_config('app.current_identity_subject', '', true),
+    set_config('app.current_identity_id', ${identityId ?? ""}, true)`;
 }
 
 /**
@@ -40,7 +45,8 @@ export async function setDatabaseIdentityContext(
   await transaction.$queryRaw`SELECT
     set_config('app.current_organization_id', '', true),
     set_config('app.current_identity_issuer', ${identity.issuer}, true),
-    set_config('app.current_identity_subject', ${identity.subject}, true)`;
+    set_config('app.current_identity_subject', ${identity.subject}, true),
+    set_config('app.current_identity_id', '', true)`;
 }
 
 export async function withTenantDatabaseContext<T>(

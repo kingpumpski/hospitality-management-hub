@@ -18,7 +18,7 @@ The catalogue covers every registered GHOP module. It is the shared contract lay
 
 The catalogue provides 30 starter templates: organization owner, general manager, property manager, front-desk manager/agent, housekeeping manager/attendant, restaurant manager/server-cashier, kitchen manager/chef, inventory manager/storekeeper, procurement manager, finance manager/accountant, HR manager, maintenance manager/technician, food-safety officer, events manager, guest-experience manager, auditor, analyst, communications operator, document controller, integration administrator, security administrator, privacy officer and platform administrator.
 
-These are templates, not automatically provisioned database roles. The authenticated read-only endpoint GET /api/v1/roles/templates exposes non-platform templates and permission definitions to members holding organization.roles.view. Organization-specific role creation and member assignment must remain an explicit, audited, tenant-authorized workflow. Platform administration does not automatically confer tenant financial or guest-data access.
+These are templates, not automatically provisioned database roles. The authenticated GET /api/v1/roles/templates endpoint exposes non-platform templates and permission definitions to members holding organization.roles.view. Its POST method instantiates organization-scoped templates only when the actor already holds every permission in the template; property-scoped role instantiation and member assignment remain separate, audited work. Organization-specific role creation and member assignment must remain an explicit, audited, tenant-authorized workflow. Platform administration does not automatically confer tenant financial or guest-data access.
 
 ## Operational workflows
 

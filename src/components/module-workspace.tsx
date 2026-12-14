@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { getModule, type ModuleKey, type ModuleManifest } from "@/modules/registry";
+import { DocumentPreview } from "@/components/document-preview";
 
 export type WorkspaceRecord = {
   id: string;
@@ -142,7 +143,7 @@ export function ModuleWorkspace({ manifest }: { manifest: ModuleManifest }) {
     const summary = String(form.get("summary") ?? "").trim();
     if (!title) return;
     const next: WorkspaceRecord = {
-      id: editing?.id ?? `${manifest.key}-${crypto.randomUUID().slice(0, 8)}`,
+      id: editing?.id ?? `${manifest.key}-${typeof crypto.randomUUID === "function" ? crypto.randomUUID().slice(0, 8) : `${Date.now()}`}`,
       title,
       summary,
       owner: String(form.get("owner") ?? "").trim() || "Unassigned",
@@ -189,6 +190,7 @@ export function ModuleWorkspace({ manifest }: { manifest: ModuleManifest }) {
         <label><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="ALL">All statuses</option><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="WAITING">Waiting</option><option value="COMPLETED">Completed</option></select></label>
         <label><span>Priority</span><select value={priority} onChange={(event) => setPriority(event.target.value)}><option value="ALL">All priorities</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></label>
         <label><span>Sort</span><select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="updated">Recently updated</option><option value="due">Due date</option><option value="title">Title</option></select></label>
+        <DocumentPreview title={`${manifest.name} report`} moduleName={manifest.name} records={visible} />
         <button type="button" className="ghop-primary-action" onClick={() => { setEditing(null); setDialogOpen(true); }}>+ Add {entity}</button>
       </section>
 

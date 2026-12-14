@@ -22,7 +22,7 @@ export default async function ModuleRoute({
   if (moduleManifest.key === "hotel-pms" || moduleManifest.key === "housekeeping") {
     return (
       <WorkspaceShell activeModule={moduleManifest.key}>
-        <section className={`ghop-workspace workspace--${moduleManifest.design}`}>
+        <section className={`ghop-workspace workspace--${moduleManifest.design} workspace-key--${moduleManifest.key}`}>
           <span className="ghop-eyebrow">{moduleManifest.design.replaceAll("-", " ").toUpperCase()} WORKSPACE</span>
           <h1>{moduleManifest.name}</h1>
           <p className="ghop-workspace-description">{moduleManifest.description}</p>
@@ -38,7 +38,7 @@ export default async function ModuleRoute({
   }
   return (
     <WorkspaceShell activeModule={moduleManifest.key}>
-      <section className={`ghop-workspace workspace--${moduleManifest.design}`}>
+      <section className={`ghop-workspace workspace--${moduleManifest.design} workspace-key--${moduleManifest.key}`}>
         <span className="ghop-eyebrow">{moduleManifest.design.replaceAll("-", " ").toUpperCase()} WORKSPACE</span>
         <h1>{moduleManifest.name}</h1>
         <p className="ghop-workspace-description">{moduleManifest.description}</p>

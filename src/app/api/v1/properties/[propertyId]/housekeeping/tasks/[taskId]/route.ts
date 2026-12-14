@@ -39,12 +39,18 @@ export async function PATCH(
     if (typeof body.nextStatus !== "string" || !statuses.includes(body.nextStatus as HousekeepingTaskStatus)) {
       return NextResponse.json({ error: "invalid_task_status" }, { status: 400 });
     }
+    // Do not coerce absent/null/string versions: Number(null) would silently
+    // become zero and allow a caller to omit the optimistic concurrency token.
+    if (typeof body.expectedVersion !== "number" ||
+        !Number.isSafeInteger(body.expectedVersion) || body.expectedVersion < 0) {
+      return NextResponse.json({ error: "invalid_expected_version" }, { status: 400 });
+    }
 
     const url = new URL(request.url);
     const context = await requireTrustedTenantContext(url.searchParams.get("tenantId") ?? undefined);
     const updated = await transitionHousekeepingTaskRecord(context, propertyId, taskId, {
       nextStatus: body.nextStatus as HousekeepingTaskStatus,
-      expectedVersion: Number(body.expectedVersion),
+      expectedVersion: body.expectedVersion,
       ...(typeof body.assignedToIdentityId === "string" ? { assignedToIdentityId: body.assignedToIdentityId } : {}),
       ...(typeof body.reason === "string" ? { reason: body.reason } : {}),
       requestId: request.headers.get("Idempotency-Key") ?? "",

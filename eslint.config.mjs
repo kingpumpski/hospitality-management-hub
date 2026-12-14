@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".test-build/**",
+    ".platform-contract-build/**",
     ".security-build/**",
     ".outbox-build/**",
     ".rbac-build/**",

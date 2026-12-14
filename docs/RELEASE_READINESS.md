@@ -3,7 +3,7 @@
 Current status: **Not production ready.** The consolidated UI/platform workstreams are merged to `main`, and the CI pipeline passes, but the product still has material persistence, operational-domain, deployment and assurance gaps.
 
 Last evidence refresh: 2026-12-14  
-Main integration commit: `15e3c70ad8b8901ed25779b9621049af8b71e0bf`
+Main integration commit: `2c5122427eed12543847c782ada78bde7ff981d5`
 
 | Gate | Current status | Evidence / remaining work |
 |---|---|---|
@@ -12,10 +12,11 @@ Main integration commit: `15e3c70ad8b8901ed25779b9621049af8b71e0bf`
 | PostgreSQL migration baseline | **Blocked** | No verified deployable migration sequence or authoritative database baseline is established. Diagnostic SQL is test-only. |
 | Tenant isolation and RLS | **CI candidate verified; production blocked** | Disposable PostgreSQL tests exercise proposed RLS policies and tenant boundaries. Production role provisioning, full query-path coverage, baseline migration and live database verification remain outstanding. |
 | Authentication and sessions | **Code foundation present; live verification blocked** | Supabase SSR cookie/session and verified-claims adapter are implemented. Hosted redirect, recovery, SMTP, MFA, revocation and deployment configuration have not been verified. |
-| Authorization | **Partial** | Access-control, identity mapping, role-assignment policies and selected tenant-scoped services are tested. Complete permission matrix and every route/job/export/realtime path still need coverage. |
+| Authorization | **Catalogue foundation complete; enforcement partial** | 207 permission definitions and 30 scoped role templates are catalogued and tested. Role templates are not assigned automatically; property-role assignment and complete route/job/export/realtime enforcement remain outstanding. |
 | Audit and outbox | **Foundation present; operational rollout incomplete** | Transactional audit/outbox patterns and isolated worker tests exist. Production worker credentials, delivery, retries, monitoring and retention require deployment validation. |
 | Financial integrity | Not implemented end-to-end | No complete double-entry ledger, close/reopen controls, settlement reconciliation or financial invariants across live workflows. |
-| Reservation concurrency | Not verified | Need database-enforced overlap protection and concurrent booking tests against PostgreSQL. |
+| Reservation concurrency | **Disposable CI candidate verified; production blocked** | PR #53 added a PostgreSQL exclusion-constraint candidate and tests for overlap, same-day turnover, cancellation/reactivation and concurrent attempts. The SQL is not a production migration; authoritative schema reconciliation and deployed verification remain required. |
+| Module workflows and communication | **Contracts catalogued; execution incomplete** | Every registered module has workflow lifecycle contracts, permission requirements and cross-module event contracts. The event router creates permission-checked idempotent dispatch plans; persisted workflow instances, consumer inboxes and event-specific handlers remain outstanding. |
 | Module-specific UI | In progress | Dedicated route-backed workspaces exist. Many records and actions are browser-local development fixtures, not authoritative business transactions. |
 | Housekeeping persistence | API/service foundation present; release blocked | Tenant-scoped task API and lifecycle controls exist. A reviewed/versioned production migration, deployed DB verification and live end-to-end tests are still required. |
 | Accessibility | Not assessed | Complete keyboard, screen-reader, contrast, reduced-motion and WCAG 2.2 AA audit. |

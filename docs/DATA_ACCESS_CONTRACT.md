@@ -18,7 +18,7 @@
 |---|---|---|---|
 | GET | `/api/v1/system/health` | Application/database readiness | Implemented; no secrets returned |
 | GET | `/api/v1/workspaces` | Registered workspace catalogue | Implemented; registry-backed metadata |
-| GET | `/api/v1/workspaces/:module` | Workspace manifest and dependencies | Implemented; registry-backed metadata |
+| GET | `/api/v1/workspaces/:module` | Workspace manifest, operational workflows and event dependencies | Implemented; registry-backed metadata with workflow lifecycle, permission and event subscription contracts |
 | GET | `/api/v1/identity/context` | Verified tenant and permission context | Implemented; denies until identity adapter is configured |
 | GET | `/api/v1/properties` | Accessible property list | Implemented; tenant selector is revalidated against membership |
 | POST | `/api/v1/properties` | Create organization-owned property | Implemented; requires `property.create`, idempotency key and atomic audit/outbox writes |
@@ -29,6 +29,8 @@
 | GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
 | GET | `/api/v1/roles` | Organization role catalogue | Implemented; requires `organization.roles.view` |
 | POST | `/api/v1/roles` | Create organization-scoped custom role | Implemented; requires `organization.roles.manage`, idempotency key and permission-delegation checks |
+| GET | `/api/v1/roles/templates` | List scoped role templates and permission definitions | Implemented; requires `organization.roles.view`; platform templates are withheld |
+| POST | `/api/v1/roles/templates` | Instantiate an organization-scoped role template | Implemented; requires `organization.roles.manage`, actor possession of every template permission, idempotency key and atomic audit/outbox writes; property-scoped template assignment remains separate |
 
 ## Server-side services
 

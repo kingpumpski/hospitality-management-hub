@@ -14,6 +14,7 @@ test("role templates are explicit, scoped and contain only registered permission
   assert.equal(catalog.roleTemplates.length >= 25, true);
   for (const role of catalog.roleTemplates) {
     assert.ok(role.permissionCodes.length > 0, role.key);
+    assert.ok(role.permissionCodes.length <= 250, role.key);
     assert.equal(new Set(role.permissionCodes).size, role.permissionCodes.length, role.key);
     for (const code of role.permissionCodes) {
       assert.ok(catalog.getPermission(code), `${role.key} -> ${code}`);

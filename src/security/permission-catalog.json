@@ -1,0 +1,2541 @@
+{
+  "version": 1,
+  "permissions": [
+    {
+      "code": "executive.view",
+      "description": "view access for executive command centre.",
+      "module": "executive",
+      "scope": "property"
+    },
+    {
+      "code": "executive.exceptions.view",
+      "description": "exceptions view access for executive command centre.",
+      "module": "executive",
+      "scope": "property"
+    },
+    {
+      "code": "executive.decisions.create",
+      "description": "decisions create access for executive command centre.",
+      "module": "executive",
+      "scope": "property"
+    },
+    {
+      "code": "executive.decisions.approve",
+      "description": "decisions approve access for executive command centre.",
+      "module": "executive",
+      "scope": "property"
+    },
+    {
+      "code": "executive.export",
+      "description": "export access for executive command centre.",
+      "module": "executive",
+      "scope": "property"
+    },
+    {
+      "code": "property.view",
+      "description": "view access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.create",
+      "description": "create access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.update",
+      "description": "update access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.archive",
+      "description": "archive access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.departments.manage",
+      "description": "departments manage access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.outlets.manage",
+      "description": "outlets manage access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.terminals.manage",
+      "description": "terminals manage access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "property.settings.manage",
+      "description": "settings manage access for property administration.",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "restaurant.view",
+      "description": "view access for restaurant.",
+      "module": "restaurant",
+      "scope": "property"
+    },
+    {
+      "code": "restaurant.floor.manage",
+      "description": "floor manage access for restaurant.",
+      "module": "restaurant",
+      "scope": "property"
+    },
+    {
+      "code": "restaurant.reservation.manage",
+      "description": "reservation manage access for restaurant.",
+      "module": "restaurant",
+      "scope": "property"
+    },
+    {
+      "code": "restaurant.service.manage",
+      "description": "service manage access for restaurant.",
+      "module": "restaurant",
+      "scope": "property"
+    },
+    {
+      "code": "restaurant.table.assign",
+      "description": "table assign access for restaurant.",
+      "module": "restaurant",
+      "scope": "property"
+    },
+    {
+      "code": "restaurant.discount.approve",
+      "description": "discount approve access for restaurant.",
+      "module": "restaurant",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.view",
+      "description": "order view access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.create",
+      "description": "order create access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.update",
+      "description": "order update access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.discount.apply",
+      "description": "order discount apply access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.void",
+      "description": "order void access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.refund",
+      "description": "order refund access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.order.close",
+      "description": "order close access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.cash.open",
+      "description": "cash open access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "pos.cash.close",
+      "description": "cash close access for pos and orders.",
+      "module": "pos",
+      "scope": "property"
+    },
+    {
+      "code": "bar.view",
+      "description": "view access for bar.",
+      "module": "bar",
+      "scope": "property"
+    },
+    {
+      "code": "bar.tabs.manage",
+      "description": "tabs manage access for bar.",
+      "module": "bar",
+      "scope": "property"
+    },
+    {
+      "code": "bar.stock.view",
+      "description": "stock view access for bar.",
+      "module": "bar",
+      "scope": "property"
+    },
+    {
+      "code": "bar.stock.adjust",
+      "description": "stock adjust access for bar.",
+      "module": "bar",
+      "scope": "property"
+    },
+    {
+      "code": "bar.service.manage",
+      "description": "service manage access for bar.",
+      "module": "bar",
+      "scope": "property"
+    },
+    {
+      "code": "pub.view",
+      "description": "view access for pub.",
+      "module": "pub",
+      "scope": "property"
+    },
+    {
+      "code": "pub.service.manage",
+      "description": "service manage access for pub.",
+      "module": "pub",
+      "scope": "property"
+    },
+    {
+      "code": "pub.tabs.manage",
+      "description": "tabs manage access for pub.",
+      "module": "pub",
+      "scope": "property"
+    },
+    {
+      "code": "club.view",
+      "description": "view access for club.",
+      "module": "club",
+      "scope": "property"
+    },
+    {
+      "code": "club.entry.manage",
+      "description": "entry manage access for club.",
+      "module": "club",
+      "scope": "property"
+    },
+    {
+      "code": "club.membership.manage",
+      "description": "membership manage access for club.",
+      "module": "club",
+      "scope": "property"
+    },
+    {
+      "code": "club.vip.manage",
+      "description": "vip manage access for club.",
+      "module": "club",
+      "scope": "property"
+    },
+    {
+      "code": "cafeteria.view",
+      "description": "view access for cafeteria.",
+      "module": "cafeteria",
+      "scope": "property"
+    },
+    {
+      "code": "cafeteria.queue.manage",
+      "description": "queue manage access for cafeteria.",
+      "module": "cafeteria",
+      "scope": "property"
+    },
+    {
+      "code": "cafeteria.mealplan.manage",
+      "description": "mealplan manage access for cafeteria.",
+      "module": "cafeteria",
+      "scope": "property"
+    },
+    {
+      "code": "cafeteria.production.manage",
+      "description": "production manage access for cafeteria.",
+      "module": "cafeteria",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.pms.rooms.view",
+      "description": "pms rooms view access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.reservation.view",
+      "description": "reservation view access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.reservation.create",
+      "description": "reservation create access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.reservation.update",
+      "description": "reservation update access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.reservation.cancel",
+      "description": "reservation cancel access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.reservation.assign",
+      "description": "reservation assign access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.rate.view",
+      "description": "rate view access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.rate.manage",
+      "description": "rate manage access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.folio.view",
+      "description": "folio view access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.folio.post",
+      "description": "folio post access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.folio.adjust",
+      "description": "folio adjust access for hotel pms.",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "frontdesk.view",
+      "description": "view access for front desk.",
+      "module": "front-desk",
+      "scope": "property"
+    },
+    {
+      "code": "frontdesk.checkin.execute",
+      "description": "checkin execute access for front desk.",
+      "module": "front-desk",
+      "scope": "property"
+    },
+    {
+      "code": "frontdesk.checkout.execute",
+      "description": "checkout execute access for front desk.",
+      "module": "front-desk",
+      "scope": "property"
+    },
+    {
+      "code": "frontdesk.room.assign",
+      "description": "room assign access for front desk.",
+      "module": "front-desk",
+      "scope": "property"
+    },
+    {
+      "code": "frontdesk.guest.request.manage",
+      "description": "guest request manage access for front desk.",
+      "module": "front-desk",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.rooms.view",
+      "description": "rooms view access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.tasks.view",
+      "description": "tasks view access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.tasks.create",
+      "description": "tasks create access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.tasks.assign",
+      "description": "tasks assign access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.tasks.execute",
+      "description": "tasks execute access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.tasks.inspect",
+      "description": "tasks inspect access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "housekeeping.linen.manage",
+      "description": "linen manage access for housekeeping.",
+      "module": "housekeeping",
+      "scope": "property"
+    },
+    {
+      "code": "laundry.view",
+      "description": "view access for laundry.",
+      "module": "laundry",
+      "scope": "property"
+    },
+    {
+      "code": "laundry.manage",
+      "description": "manage access for laundry.",
+      "module": "laundry",
+      "scope": "property"
+    },
+    {
+      "code": "laundry.batch.create",
+      "description": "batch create access for laundry.",
+      "module": "laundry",
+      "scope": "property"
+    },
+    {
+      "code": "laundry.batch.update",
+      "description": "batch update access for laundry.",
+      "module": "laundry",
+      "scope": "property"
+    },
+    {
+      "code": "laundry.dispatch.manage",
+      "description": "dispatch manage access for laundry.",
+      "module": "laundry",
+      "scope": "property"
+    },
+    {
+      "code": "roomservice.view",
+      "description": "view access for room service.",
+      "module": "room-service",
+      "scope": "property"
+    },
+    {
+      "code": "roomservice.dispatch",
+      "description": "dispatch access for room service.",
+      "module": "room-service",
+      "scope": "property"
+    },
+    {
+      "code": "roomservice.deliver",
+      "description": "deliver access for room service.",
+      "module": "room-service",
+      "scope": "property"
+    },
+    {
+      "code": "roomservice.folio.post",
+      "description": "folio post access for room service.",
+      "module": "room-service",
+      "scope": "property"
+    },
+    {
+      "code": "kitchen.view",
+      "description": "view access for kitchen and production.",
+      "module": "kitchen",
+      "scope": "property"
+    },
+    {
+      "code": "kitchen.production.manage",
+      "description": "production manage access for kitchen and production.",
+      "module": "kitchen",
+      "scope": "property"
+    },
+    {
+      "code": "kitchen.ticket.accept",
+      "description": "ticket accept access for kitchen and production.",
+      "module": "kitchen",
+      "scope": "property"
+    },
+    {
+      "code": "kitchen.ticket.complete",
+      "description": "ticket complete access for kitchen and production.",
+      "module": "kitchen",
+      "scope": "property"
+    },
+    {
+      "code": "kitchen.recipe.manage",
+      "description": "recipe manage access for kitchen and production.",
+      "module": "kitchen",
+      "scope": "property"
+    },
+    {
+      "code": "kitchen.quality.check",
+      "description": "quality check access for kitchen and production.",
+      "module": "kitchen",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.view",
+      "description": "stock view access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.create",
+      "description": "stock create access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.update",
+      "description": "stock update access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.adjust",
+      "description": "stock adjust access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.transfer",
+      "description": "stock transfer access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.count",
+      "description": "stock count access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.stock.approve",
+      "description": "stock approve access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "inventory.cost.view",
+      "description": "cost view access for inventory.",
+      "module": "inventory",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.view",
+      "description": "view access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.supplier.manage",
+      "description": "supplier manage access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.requisition.create",
+      "description": "requisition create access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.requisition.approve",
+      "description": "requisition approve access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.purchaseorder.create",
+      "description": "purchaseorder create access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.purchaseorder.approve",
+      "description": "purchaseorder approve access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.receipt.create",
+      "description": "receipt create access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.invoice.match",
+      "description": "invoice match access for procurement.",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "finance.ledger.view",
+      "description": "ledger view access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.journal.create",
+      "description": "journal create access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.journal.approve",
+      "description": "journal approve access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.payment.receive",
+      "description": "payment receive access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.payment.refund",
+      "description": "payment refund access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.cash.reconcile",
+      "description": "cash reconcile access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.period.close",
+      "description": "period close access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.report.export",
+      "description": "report export access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "finance.budget.manage",
+      "description": "budget manage access for finance.",
+      "module": "finance",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.employee.view",
+      "description": "employee view access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.employee.manage",
+      "description": "employee manage access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.shift.view",
+      "description": "shift view access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.shift.manage",
+      "description": "shift manage access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.attendance.manage",
+      "description": "attendance manage access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.leave.approve",
+      "description": "leave approve access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.payroll.view",
+      "description": "payroll view access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "workforce.payroll.manage",
+      "description": "payroll manage access for workforce.",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "crm.guest.view",
+      "description": "guest view access for crm and guest experience.",
+      "module": "crm",
+      "scope": "property"
+    },
+    {
+      "code": "crm.guest.manage",
+      "description": "guest manage access for crm and guest experience.",
+      "module": "crm",
+      "scope": "property"
+    },
+    {
+      "code": "crm.consent.manage",
+      "description": "consent manage access for crm and guest experience.",
+      "module": "crm",
+      "scope": "property"
+    },
+    {
+      "code": "crm.loyalty.manage",
+      "description": "loyalty manage access for crm and guest experience.",
+      "module": "crm",
+      "scope": "property"
+    },
+    {
+      "code": "crm.complaint.manage",
+      "description": "complaint manage access for crm and guest experience.",
+      "module": "crm",
+      "scope": "property"
+    },
+    {
+      "code": "crm.campaign.manage",
+      "description": "campaign manage access for crm and guest experience.",
+      "module": "crm",
+      "scope": "property"
+    },
+    {
+      "code": "events.view",
+      "description": "view access for events and catering.",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "events.enquiry.manage",
+      "description": "enquiry manage access for events and catering.",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "events.quotation.create",
+      "description": "quotation create access for events and catering.",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "events.booking.manage",
+      "description": "booking manage access for events and catering.",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "events.runofshow.manage",
+      "description": "runofshow manage access for events and catering.",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "events.profitability.view",
+      "description": "profitability view access for events and catering.",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.view",
+      "description": "view access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.asset.manage",
+      "description": "asset manage access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.workorder.create",
+      "description": "workorder create access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.workorder.assign",
+      "description": "workorder assign access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.workorder.execute",
+      "description": "workorder execute access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.workorder.approve",
+      "description": "workorder approve access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.preventive.manage",
+      "description": "preventive manage access for facilities and maintenance.",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.records.view",
+      "description": "records view access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.records.manage",
+      "description": "records manage access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.temperature.record",
+      "description": "temperature record access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.corrective.create",
+      "description": "corrective create access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.corrective.verify",
+      "description": "corrective verify access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.recall.manage",
+      "description": "recall manage access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "compliance.audit.export",
+      "description": "audit export access for food safety and compliance.",
+      "module": "food-safety",
+      "scope": "property"
+    },
+    {
+      "code": "workflow.definition.view",
+      "description": "definition view access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.definition.manage",
+      "description": "definition manage access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.approval.view",
+      "description": "approval view access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.approval.submit",
+      "description": "approval submit access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.approval.approve",
+      "description": "approval approve access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.approval.reject",
+      "description": "approval reject access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.delegation.manage",
+      "description": "delegation manage access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "workflow.escalation.manage",
+      "description": "escalation manage access for workflow and approvals.",
+      "module": "workflow",
+      "scope": "organization"
+    },
+    {
+      "code": "communications.view",
+      "description": "view access for communications.",
+      "module": "communications",
+      "scope": "organization"
+    },
+    {
+      "code": "communications.send",
+      "description": "send access for communications.",
+      "module": "communications",
+      "scope": "organization"
+    },
+    {
+      "code": "communications.message.manage",
+      "description": "message manage access for communications.",
+      "module": "communications",
+      "scope": "organization"
+    },
+    {
+      "code": "communications.channel.manage",
+      "description": "channel manage access for communications.",
+      "module": "communications",
+      "scope": "organization"
+    },
+    {
+      "code": "communications.delivery.view",
+      "description": "delivery view access for communications.",
+      "module": "communications",
+      "scope": "organization"
+    },
+    {
+      "code": "documents.view",
+      "description": "view access for documents.",
+      "module": "documents",
+      "scope": "organization"
+    },
+    {
+      "code": "documents.upload",
+      "description": "upload access for documents.",
+      "module": "documents",
+      "scope": "organization"
+    },
+    {
+      "code": "documents.update",
+      "description": "update access for documents.",
+      "module": "documents",
+      "scope": "organization"
+    },
+    {
+      "code": "documents.approve",
+      "description": "approve access for documents.",
+      "module": "documents",
+      "scope": "organization"
+    },
+    {
+      "code": "documents.export",
+      "description": "export access for documents.",
+      "module": "documents",
+      "scope": "organization"
+    },
+    {
+      "code": "documents.retention.manage",
+      "description": "retention manage access for documents.",
+      "module": "documents",
+      "scope": "organization"
+    },
+    {
+      "code": "analytics.report.view",
+      "description": "report view access for analytics and reporting.",
+      "module": "analytics",
+      "scope": "property"
+    },
+    {
+      "code": "analytics.report.create",
+      "description": "report create access for analytics and reporting.",
+      "module": "analytics",
+      "scope": "property"
+    },
+    {
+      "code": "analytics.report.export",
+      "description": "report export access for analytics and reporting.",
+      "module": "analytics",
+      "scope": "property"
+    },
+    {
+      "code": "analytics.report.schedule",
+      "description": "report schedule access for analytics and reporting.",
+      "module": "analytics",
+      "scope": "property"
+    },
+    {
+      "code": "analytics.metric.manage",
+      "description": "metric manage access for analytics and reporting.",
+      "module": "analytics",
+      "scope": "property"
+    },
+    {
+      "code": "ai.insights.view",
+      "description": "insights view access for ai decision support.",
+      "module": "ai-assistant",
+      "scope": "property"
+    },
+    {
+      "code": "ai.forecast.view",
+      "description": "forecast view access for ai decision support.",
+      "module": "ai-assistant",
+      "scope": "property"
+    },
+    {
+      "code": "ai.recommendation.review",
+      "description": "recommendation review access for ai decision support.",
+      "module": "ai-assistant",
+      "scope": "property"
+    },
+    {
+      "code": "ai.action.approve",
+      "description": "action approve access for ai decision support.",
+      "module": "ai-assistant",
+      "scope": "property"
+    },
+    {
+      "code": "integrations.view",
+      "description": "view access for integrations and devices.",
+      "module": "integrations",
+      "scope": "organization"
+    },
+    {
+      "code": "integrations.manage",
+      "description": "manage access for integrations and devices.",
+      "module": "integrations",
+      "scope": "organization"
+    },
+    {
+      "code": "integrations.webhook.manage",
+      "description": "webhook manage access for integrations and devices.",
+      "module": "integrations",
+      "scope": "organization"
+    },
+    {
+      "code": "integrations.device.manage",
+      "description": "device manage access for integrations and devices.",
+      "module": "integrations",
+      "scope": "organization"
+    },
+    {
+      "code": "integrations.credential.rotate",
+      "description": "credential rotate access for integrations and devices.",
+      "module": "integrations",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.tenant.view",
+      "description": "tenant view access for saas and franchise administration.",
+      "module": "saas-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.tenant.manage",
+      "description": "tenant manage access for saas and franchise administration.",
+      "module": "saas-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.plan.manage",
+      "description": "plan manage access for saas and franchise administration.",
+      "module": "saas-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.entitlement.manage",
+      "description": "entitlement manage access for saas and franchise administration.",
+      "module": "saas-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.usage.view",
+      "description": "usage view access for saas and franchise administration.",
+      "module": "saas-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.support.session.approve",
+      "description": "support session approve access for saas and franchise administration.",
+      "module": "saas-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "sustainability.report.view",
+      "description": "report view access for sustainability.",
+      "module": "sustainability",
+      "scope": "property"
+    },
+    {
+      "code": "sustainability.waste.record",
+      "description": "waste record access for sustainability.",
+      "module": "sustainability",
+      "scope": "property"
+    },
+    {
+      "code": "sustainability.utility.record",
+      "description": "utility record access for sustainability.",
+      "module": "sustainability",
+      "scope": "property"
+    },
+    {
+      "code": "sustainability.target.manage",
+      "description": "target manage access for sustainability.",
+      "module": "sustainability",
+      "scope": "property"
+    },
+    {
+      "code": "sustainability.report.export",
+      "description": "report export access for sustainability.",
+      "module": "sustainability",
+      "scope": "property"
+    },
+    {
+      "code": "executive.dashboard.view",
+      "description": "View executive dashboards",
+      "module": "executive",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.pms.manage",
+      "description": "Manage hotel PMS operations",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "hotel.frontdesk.manage",
+      "description": "Manage front-desk operations",
+      "module": "front-desk",
+      "scope": "property"
+    },
+    {
+      "code": "pms.rooms.view",
+      "description": "View room inventory and availability",
+      "module": "hotel-pms",
+      "scope": "property"
+    },
+    {
+      "code": "procurement.manage",
+      "description": "Manage procurement",
+      "module": "procurement",
+      "scope": "property"
+    },
+    {
+      "code": "hr.employee.view",
+      "description": "View workforce employee records",
+      "module": "workforce",
+      "scope": "property"
+    },
+    {
+      "code": "events.manage",
+      "description": "Manage events",
+      "module": "events",
+      "scope": "property"
+    },
+    {
+      "code": "facilities.workorder.manage",
+      "description": "Manage facilities work orders",
+      "module": "facilities",
+      "scope": "property"
+    },
+    {
+      "code": "organization.membership.view",
+      "description": "View organization memberships",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "organization.roles.view",
+      "description": "View organization roles",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "organization.roles.manage",
+      "description": "Create organization roles and delegate held permissions",
+      "module": "property-admin",
+      "scope": "organization"
+    },
+    {
+      "code": "audit.events.view",
+      "description": "View audit history",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "audit.events.export",
+      "description": "Export authorized audit history",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "security.memberships.manage",
+      "description": "Invite, suspend and revoke organization memberships",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "security.roles.assign",
+      "description": "Assign roles within the actor's delegated authority",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "security.permissions.delegate",
+      "description": "Delegate permissions already held by the actor",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "security.sessions.revoke",
+      "description": "Revoke active sessions for authorized identities",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "privacy.requests.manage",
+      "description": "Process data-subject privacy requests",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "data.exports.approve",
+      "description": "Approve sensitive data exports",
+      "module": "cross-cutting",
+      "scope": "organization"
+    },
+    {
+      "code": "platform.audit.view",
+      "description": "View platform-wide security and administration audit events",
+      "module": "cross-cutting",
+      "scope": "platform"
+    },
+    {
+      "code": "platform.support.access",
+      "description": "Request time-limited, audited platform support access",
+      "module": "cross-cutting",
+      "scope": "platform"
+    }
+  ],
+  "roles": [
+    {
+      "key": "organization-owner",
+      "name": "Organization owner",
+      "scope": "ORGANIZATION",
+      "description": "Full organization administration and operational authority; never grants platform scope.",
+      "permissionCodes": [
+        "executive.view",
+        "executive.exceptions.view",
+        "executive.decisions.create",
+        "executive.decisions.approve",
+        "executive.export",
+        "property.view",
+        "property.create",
+        "property.update",
+        "property.archive",
+        "property.departments.manage",
+        "property.outlets.manage",
+        "property.terminals.manage",
+        "property.settings.manage",
+        "restaurant.view",
+        "restaurant.floor.manage",
+        "restaurant.reservation.manage",
+        "restaurant.service.manage",
+        "restaurant.table.assign",
+        "restaurant.discount.approve",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.order.discount.apply",
+        "pos.order.void",
+        "pos.order.refund",
+        "pos.order.close",
+        "pos.cash.open",
+        "pos.cash.close",
+        "bar.view",
+        "bar.tabs.manage",
+        "bar.stock.view",
+        "bar.stock.adjust",
+        "bar.service.manage",
+        "pub.view",
+        "pub.service.manage",
+        "pub.tabs.manage",
+        "club.view",
+        "club.entry.manage",
+        "club.membership.manage",
+        "club.vip.manage",
+        "cafeteria.view",
+        "cafeteria.queue.manage",
+        "cafeteria.mealplan.manage",
+        "cafeteria.production.manage",
+        "hotel.pms.rooms.view",
+        "hotel.reservation.view",
+        "hotel.reservation.create",
+        "hotel.reservation.update",
+        "hotel.reservation.cancel",
+        "hotel.reservation.assign",
+        "hotel.rate.view",
+        "hotel.rate.manage",
+        "hotel.folio.view",
+        "hotel.folio.post",
+        "hotel.folio.adjust",
+        "frontdesk.view",
+        "frontdesk.checkin.execute",
+        "frontdesk.checkout.execute",
+        "frontdesk.room.assign",
+        "frontdesk.guest.request.manage",
+        "housekeeping.rooms.view",
+        "housekeeping.tasks.view",
+        "housekeeping.tasks.create",
+        "housekeeping.tasks.assign",
+        "housekeeping.tasks.execute",
+        "housekeeping.tasks.inspect",
+        "housekeeping.linen.manage",
+        "laundry.view",
+        "laundry.manage",
+        "laundry.batch.create",
+        "laundry.batch.update",
+        "laundry.dispatch.manage",
+        "roomservice.view",
+        "roomservice.dispatch",
+        "roomservice.deliver",
+        "roomservice.folio.post",
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "finance.ledger.view",
+        "finance.journal.create",
+        "finance.journal.approve",
+        "finance.payment.receive",
+        "finance.payment.refund",
+        "finance.cash.reconcile",
+        "finance.period.close",
+        "finance.report.export",
+        "finance.budget.manage",
+        "workforce.employee.view",
+        "workforce.employee.manage",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "workforce.attendance.manage",
+        "workforce.leave.approve",
+        "workforce.payroll.view",
+        "workforce.payroll.manage",
+        "crm.guest.view",
+        "crm.guest.manage",
+        "crm.consent.manage",
+        "crm.loyalty.manage",
+        "crm.complaint.manage",
+        "crm.campaign.manage",
+        "events.view",
+        "events.enquiry.manage",
+        "events.quotation.create",
+        "events.booking.manage",
+        "events.runofshow.manage",
+        "events.profitability.view",
+        "facilities.view",
+        "facilities.asset.manage",
+        "facilities.workorder.create",
+        "facilities.workorder.assign",
+        "facilities.workorder.execute",
+        "facilities.workorder.approve",
+        "facilities.preventive.manage",
+        "compliance.records.view",
+        "compliance.records.manage",
+        "compliance.temperature.record",
+        "compliance.corrective.create",
+        "compliance.corrective.verify",
+        "compliance.recall.manage",
+        "compliance.audit.export",
+        "workflow.definition.view",
+        "workflow.definition.manage",
+        "workflow.approval.view",
+        "workflow.approval.submit",
+        "workflow.approval.approve",
+        "workflow.approval.reject",
+        "workflow.delegation.manage",
+        "workflow.escalation.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage",
+        "ai.insights.view",
+        "ai.forecast.view",
+        "ai.recommendation.review",
+        "ai.action.approve",
+        "integrations.view",
+        "integrations.manage",
+        "integrations.webhook.manage",
+        "integrations.device.manage",
+        "integrations.credential.rotate",
+        "sustainability.report.view",
+        "sustainability.waste.record",
+        "sustainability.utility.record",
+        "sustainability.target.manage",
+        "sustainability.report.export",
+        "executive.dashboard.view",
+        "hotel.pms.manage",
+        "hotel.frontdesk.manage",
+        "pms.rooms.view",
+        "procurement.manage",
+        "hr.employee.view",
+        "events.manage",
+        "facilities.workorder.manage",
+        "organization.membership.view",
+        "organization.roles.view",
+        "organization.roles.manage",
+        "audit.events.view",
+        "audit.events.export",
+        "security.memberships.manage",
+        "security.roles.assign",
+        "security.permissions.delegate",
+        "security.sessions.revoke",
+        "privacy.requests.manage",
+        "data.exports.approve"
+      ]
+    },
+    {
+      "key": "general-manager",
+      "name": "General manager",
+      "scope": "ORGANIZATION",
+      "description": "Cross-property operational oversight, approvals and reporting.",
+      "permissionCodes": [
+        "executive.view",
+        "executive.exceptions.view",
+        "executive.decisions.create",
+        "executive.decisions.approve",
+        "executive.export",
+        "executive.dashboard.view",
+        "property.view",
+        "property.create",
+        "property.update",
+        "property.archive",
+        "property.departments.manage",
+        "property.outlets.manage",
+        "property.terminals.manage",
+        "property.settings.manage",
+        "organization.membership.view",
+        "organization.roles.view",
+        "organization.roles.manage",
+        "restaurant.view",
+        "restaurant.floor.manage",
+        "restaurant.reservation.manage",
+        "restaurant.service.manage",
+        "restaurant.table.assign",
+        "restaurant.discount.approve",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.order.discount.apply",
+        "pos.order.void",
+        "pos.order.refund",
+        "pos.order.close",
+        "pos.cash.open",
+        "pos.cash.close",
+        "bar.view",
+        "bar.tabs.manage",
+        "bar.stock.view",
+        "bar.stock.adjust",
+        "bar.service.manage",
+        "pub.view",
+        "pub.service.manage",
+        "pub.tabs.manage",
+        "club.view",
+        "club.entry.manage",
+        "club.membership.manage",
+        "club.vip.manage",
+        "cafeteria.view",
+        "cafeteria.queue.manage",
+        "cafeteria.production.manage",
+        "hotel.pms.rooms.view",
+        "hotel.reservation.view",
+        "hotel.reservation.create",
+        "hotel.reservation.update",
+        "hotel.reservation.cancel",
+        "hotel.reservation.assign",
+        "hotel.rate.view",
+        "hotel.rate.manage",
+        "hotel.folio.view",
+        "hotel.folio.post",
+        "hotel.folio.adjust",
+        "hotel.pms.manage",
+        "pms.rooms.view",
+        "frontdesk.view",
+        "frontdesk.checkin.execute",
+        "frontdesk.checkout.execute",
+        "frontdesk.room.assign",
+        "frontdesk.guest.request.manage",
+        "hotel.frontdesk.manage",
+        "housekeeping.rooms.view",
+        "housekeeping.tasks.view",
+        "housekeeping.tasks.create",
+        "housekeeping.tasks.assign",
+        "housekeeping.tasks.execute",
+        "housekeeping.tasks.inspect",
+        "housekeeping.linen.manage",
+        "laundry.view",
+        "laundry.manage",
+        "laundry.batch.create",
+        "laundry.batch.update",
+        "laundry.dispatch.manage",
+        "roomservice.view",
+        "roomservice.dispatch",
+        "roomservice.deliver",
+        "roomservice.folio.post",
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "procurement.manage",
+        "finance.ledger.view",
+        "finance.journal.create",
+        "finance.journal.approve",
+        "finance.payment.receive",
+        "finance.payment.refund",
+        "finance.cash.reconcile",
+        "finance.period.close",
+        "finance.report.export",
+        "finance.budget.manage",
+        "workforce.employee.view",
+        "workforce.employee.manage",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "workforce.attendance.manage",
+        "workforce.leave.approve",
+        "workforce.payroll.view",
+        "workforce.payroll.manage",
+        "hr.employee.view",
+        "crm.guest.view",
+        "crm.guest.manage",
+        "crm.consent.manage",
+        "crm.loyalty.manage",
+        "crm.complaint.manage",
+        "crm.campaign.manage",
+        "events.view",
+        "events.enquiry.manage",
+        "events.quotation.create",
+        "events.booking.manage",
+        "events.runofshow.manage",
+        "events.profitability.view",
+        "events.manage",
+        "facilities.view",
+        "facilities.asset.manage",
+        "facilities.workorder.create",
+        "facilities.workorder.assign",
+        "facilities.workorder.execute",
+        "facilities.workorder.approve",
+        "facilities.preventive.manage",
+        "facilities.workorder.manage",
+        "compliance.records.view",
+        "compliance.records.manage",
+        "compliance.temperature.record",
+        "compliance.corrective.create",
+        "compliance.corrective.verify",
+        "compliance.recall.manage",
+        "compliance.audit.export",
+        "workflow.definition.view",
+        "workflow.definition.manage",
+        "workflow.approval.view",
+        "workflow.approval.submit",
+        "workflow.approval.approve",
+        "workflow.approval.reject",
+        "workflow.delegation.manage",
+        "workflow.escalation.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage",
+        "ai.insights.view",
+        "ai.forecast.view",
+        "ai.recommendation.review",
+        "ai.action.approve",
+        "integrations.view",
+        "integrations.manage",
+        "integrations.webhook.manage",
+        "integrations.device.manage",
+        "sustainability.report.view",
+        "sustainability.waste.record",
+        "sustainability.utility.record",
+        "sustainability.target.manage",
+        "sustainability.report.export",
+        "audit.events.view",
+        "security.memberships.manage",
+        "security.roles.assign"
+      ]
+    },
+    {
+      "key": "property-manager",
+      "name": "Property manager",
+      "scope": "PROPERTY",
+      "description": "Property-level operations, staffing coordination and delegated approvals.",
+      "permissionCodes": [
+        "property.view",
+        "property.create",
+        "property.update",
+        "property.archive",
+        "property.departments.manage",
+        "property.outlets.manage",
+        "property.terminals.manage",
+        "property.settings.manage",
+        "organization.membership.view",
+        "organization.roles.view",
+        "organization.roles.manage",
+        "hotel.pms.rooms.view",
+        "hotel.reservation.view",
+        "hotel.reservation.create",
+        "hotel.reservation.update",
+        "hotel.reservation.cancel",
+        "hotel.reservation.assign",
+        "hotel.rate.view",
+        "hotel.rate.manage",
+        "hotel.folio.view",
+        "hotel.folio.post",
+        "hotel.folio.adjust",
+        "hotel.pms.manage",
+        "pms.rooms.view",
+        "frontdesk.view",
+        "frontdesk.checkin.execute",
+        "frontdesk.checkout.execute",
+        "frontdesk.room.assign",
+        "frontdesk.guest.request.manage",
+        "hotel.frontdesk.manage",
+        "housekeeping.rooms.view",
+        "housekeeping.tasks.view",
+        "housekeeping.tasks.create",
+        "housekeeping.tasks.assign",
+        "housekeeping.tasks.execute",
+        "housekeeping.tasks.inspect",
+        "housekeeping.linen.manage",
+        "restaurant.view",
+        "restaurant.floor.manage",
+        "restaurant.reservation.manage",
+        "restaurant.service.manage",
+        "restaurant.table.assign",
+        "restaurant.discount.approve",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.order.discount.apply",
+        "pos.order.void",
+        "pos.order.refund",
+        "pos.order.close",
+        "pos.cash.open",
+        "pos.cash.close",
+        "bar.view",
+        "bar.tabs.manage",
+        "bar.stock.view",
+        "bar.stock.adjust",
+        "bar.service.manage",
+        "pub.view",
+        "pub.service.manage",
+        "pub.tabs.manage",
+        "club.view",
+        "club.entry.manage",
+        "club.membership.manage",
+        "club.vip.manage",
+        "cafeteria.view",
+        "cafeteria.queue.manage",
+        "cafeteria.production.manage",
+        "roomservice.view",
+        "roomservice.dispatch",
+        "roomservice.deliver",
+        "roomservice.folio.post",
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "procurement.manage",
+        "workforce.employee.view",
+        "workforce.employee.manage",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "workforce.attendance.manage",
+        "workforce.leave.approve",
+        "workforce.payroll.view",
+        "workforce.payroll.manage",
+        "hr.employee.view",
+        "crm.guest.view",
+        "crm.guest.manage",
+        "crm.consent.manage",
+        "crm.loyalty.manage",
+        "crm.complaint.manage",
+        "crm.campaign.manage",
+        "events.view",
+        "events.enquiry.manage",
+        "events.quotation.create",
+        "events.booking.manage",
+        "events.runofshow.manage",
+        "events.profitability.view",
+        "events.manage",
+        "facilities.view",
+        "facilities.asset.manage",
+        "facilities.workorder.create",
+        "facilities.workorder.assign",
+        "facilities.workorder.execute",
+        "facilities.workorder.approve",
+        "facilities.preventive.manage",
+        "facilities.workorder.manage",
+        "compliance.records.view",
+        "compliance.records.manage",
+        "compliance.temperature.record",
+        "compliance.corrective.create",
+        "compliance.corrective.verify",
+        "compliance.recall.manage",
+        "compliance.audit.export",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage"
+      ]
+    },
+    {
+      "key": "front-desk-manager",
+      "name": "Front desk manager",
+      "scope": "PROPERTY",
+      "description": "Reservation, arrival, departure, room assignment and guest service oversight.",
+      "permissionCodes": [
+        "hotel.pms.rooms.view",
+        "hotel.reservation.view",
+        "hotel.reservation.create",
+        "hotel.reservation.update",
+        "hotel.reservation.cancel",
+        "hotel.reservation.assign",
+        "hotel.rate.view",
+        "hotel.rate.manage",
+        "hotel.folio.view",
+        "hotel.folio.post",
+        "hotel.folio.adjust",
+        "hotel.pms.manage",
+        "pms.rooms.view",
+        "frontdesk.view",
+        "frontdesk.checkin.execute",
+        "frontdesk.checkout.execute",
+        "frontdesk.room.assign",
+        "frontdesk.guest.request.manage",
+        "hotel.frontdesk.manage",
+        "crm.guest.view",
+        "crm.guest.manage",
+        "crm.consent.manage",
+        "crm.loyalty.manage",
+        "crm.complaint.manage",
+        "crm.campaign.manage",
+        "roomservice.view",
+        "roomservice.dispatch",
+        "roomservice.deliver",
+        "roomservice.folio.post",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage"
+      ]
+    },
+    {
+      "key": "front-desk-agent",
+      "name": "Front desk agent",
+      "scope": "PROPERTY",
+      "description": "Routine arrivals, departures and guest service; no rate override or folio adjustment.",
+      "permissionCodes": [
+        "pms.rooms.view",
+        "hotel.reservation.view",
+        "hotel.reservation.create",
+        "hotel.reservation.update",
+        "frontdesk.view",
+        "frontdesk.checkin.execute",
+        "frontdesk.checkout.execute",
+        "frontdesk.room.assign",
+        "frontdesk.guest.request.manage",
+        "crm.guest.view",
+        "roomservice.view",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "housekeeping-manager",
+      "name": "Housekeeping manager",
+      "scope": "PROPERTY",
+      "description": "Assign and inspect housekeeping work and coordinate room readiness.",
+      "permissionCodes": [
+        "housekeeping.rooms.view",
+        "housekeeping.tasks.view",
+        "housekeeping.tasks.create",
+        "housekeeping.tasks.assign",
+        "housekeeping.tasks.inspect",
+        "housekeeping.linen.manage",
+        "workforce.employee.view",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "facilities.workorder.create",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "room-attendant",
+      "name": "Room attendant",
+      "scope": "PROPERTY",
+      "description": "Execute only assigned housekeeping tasks.",
+      "permissionCodes": [
+        "housekeeping.rooms.view",
+        "housekeeping.tasks.view",
+        "housekeeping.tasks.execute",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "restaurant-manager",
+      "name": "Restaurant manager",
+      "scope": "PROPERTY",
+      "description": "Manage service sessions, tables, restaurant reservations and controlled discounts.",
+      "permissionCodes": [
+        "restaurant.view",
+        "restaurant.floor.manage",
+        "restaurant.reservation.manage",
+        "restaurant.service.manage",
+        "restaurant.table.assign",
+        "restaurant.discount.approve",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.order.discount.apply",
+        "pos.order.void",
+        "pos.order.refund",
+        "pos.order.close",
+        "pos.cash.open",
+        "pos.cash.close",
+        "bar.view",
+        "bar.tabs.manage",
+        "bar.stock.view",
+        "bar.stock.adjust",
+        "bar.service.manage",
+        "pub.view",
+        "pub.service.manage",
+        "pub.tabs.manage",
+        "cafeteria.view",
+        "cafeteria.queue.manage",
+        "cafeteria.production.manage",
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "crm.guest.view",
+        "crm.guest.manage",
+        "crm.consent.manage",
+        "crm.loyalty.manage",
+        "crm.complaint.manage",
+        "crm.campaign.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view"
+      ]
+    },
+    {
+      "key": "server-cashier",
+      "name": "Server and cashier",
+      "scope": "PROPERTY",
+      "description": "Create and settle routine orders within configured limits; no void/refund approval.",
+      "permissionCodes": [
+        "restaurant.floor.manage",
+        "restaurant.reservation.manage",
+        "restaurant.service.manage",
+        "restaurant.table.assign",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.cash.open",
+        "pos.cash.close",
+        "bar.tabs.manage",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "kitchen-manager",
+      "name": "Kitchen manager",
+      "scope": "PROPERTY",
+      "description": "Manage production, recipes, tickets and kitchen quality controls.",
+      "permissionCodes": [
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "compliance.records.view",
+        "compliance.records.manage",
+        "compliance.temperature.record",
+        "compliance.corrective.create",
+        "compliance.corrective.verify",
+        "compliance.recall.manage",
+        "compliance.audit.export",
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "procurement.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view"
+      ]
+    },
+    {
+      "key": "chef",
+      "name": "Chef and kitchen operator",
+      "scope": "PROPERTY",
+      "description": "Accept and complete assigned kitchen tickets and record production checks.",
+      "permissionCodes": [
+        "kitchen.view",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.quality.check",
+        "inventory.stock.view",
+        "compliance.temperature.record",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "inventory-manager",
+      "name": "Inventory manager",
+      "scope": "PROPERTY",
+      "description": "Manage stock movements, counts, valuation and inventory approvals.",
+      "permissionCodes": [
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "procurement.manage",
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "laundry.view",
+        "laundry.manage",
+        "laundry.batch.create",
+        "laundry.batch.update",
+        "laundry.dispatch.manage"
+      ]
+    },
+    {
+      "key": "storekeeper",
+      "name": "Storekeeper",
+      "scope": "PROPERTY",
+      "description": "Record receipts, counts and transfers without approving own adjustments.",
+      "permissionCodes": [
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "procurement.receipt.create",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "procurement-manager",
+      "name": "Procurement manager",
+      "scope": "PROPERTY",
+      "description": "Manage suppliers, requisitions, purchase orders and matching controls.",
+      "permissionCodes": [
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "procurement.manage",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "finance.ledger.view",
+        "finance.journal.create",
+        "finance.journal.approve",
+        "finance.payment.receive",
+        "finance.payment.refund",
+        "finance.cash.reconcile",
+        "finance.period.close",
+        "finance.report.export",
+        "finance.budget.manage",
+        "workflow.definition.view",
+        "workflow.definition.manage",
+        "workflow.approval.view",
+        "workflow.approval.submit",
+        "workflow.approval.approve",
+        "workflow.approval.reject",
+        "workflow.delegation.manage",
+        "workflow.escalation.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view"
+      ]
+    },
+    {
+      "key": "finance-manager",
+      "name": "Finance manager",
+      "scope": "ORGANIZATION",
+      "description": "Govern journals, payments, reconciliation and period close with maker-checker controls.",
+      "permissionCodes": [
+        "finance.ledger.view",
+        "finance.journal.create",
+        "finance.journal.approve",
+        "finance.payment.receive",
+        "finance.payment.refund",
+        "finance.cash.reconcile",
+        "finance.period.close",
+        "finance.report.export",
+        "finance.budget.manage",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.order.discount.apply",
+        "pos.order.void",
+        "pos.order.refund",
+        "pos.order.close",
+        "pos.cash.open",
+        "pos.cash.close",
+        "procurement.view",
+        "procurement.supplier.manage",
+        "procurement.requisition.create",
+        "procurement.requisition.approve",
+        "procurement.purchaseorder.create",
+        "procurement.purchaseorder.approve",
+        "procurement.receipt.create",
+        "procurement.invoice.match",
+        "procurement.manage",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "audit.events.view",
+        "data.exports.approve"
+      ]
+    },
+    {
+      "key": "accountant",
+      "name": "Accountant",
+      "scope": "PROPERTY",
+      "description": "Prepare journals and reconcile transactions; approvals remain separately delegated.",
+      "permissionCodes": [
+        "finance.ledger.view",
+        "finance.journal.create",
+        "finance.payment.receive",
+        "finance.cash.reconcile",
+        "finance.report.export",
+        "pos.order.view",
+        "procurement.invoice.match",
+        "analytics.report.view",
+        "documents.view"
+      ]
+    },
+    {
+      "key": "hr-manager",
+      "name": "HR manager",
+      "scope": "ORGANIZATION",
+      "description": "Manage employee records, rosters, attendance, leave and payroll permissions.",
+      "permissionCodes": [
+        "workforce.employee.view",
+        "workforce.employee.manage",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "workforce.attendance.manage",
+        "workforce.leave.approve",
+        "workforce.payroll.view",
+        "workforce.payroll.manage",
+        "hr.employee.view",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage"
+      ]
+    },
+    {
+      "key": "maintenance-manager",
+      "name": "Maintenance manager",
+      "scope": "PROPERTY",
+      "description": "Manage assets, work orders, assignments and preventive maintenance.",
+      "permissionCodes": [
+        "facilities.view",
+        "facilities.asset.manage",
+        "facilities.workorder.create",
+        "facilities.workorder.assign",
+        "facilities.workorder.execute",
+        "facilities.workorder.approve",
+        "facilities.preventive.manage",
+        "facilities.workorder.manage",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "workforce.employee.view",
+        "workforce.employee.manage",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "workforce.attendance.manage",
+        "workforce.leave.approve",
+        "workforce.payroll.view",
+        "workforce.payroll.manage",
+        "hr.employee.view",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage"
+      ]
+    },
+    {
+      "key": "maintenance-technician",
+      "name": "Maintenance technician",
+      "scope": "PROPERTY",
+      "description": "Execute assigned maintenance work and record parts used.",
+      "permissionCodes": [
+        "facilities.view",
+        "facilities.asset.manage",
+        "facilities.workorder.execute",
+        "inventory.stock.view",
+        "communications.view"
+      ]
+    },
+    {
+      "key": "food-safety-officer",
+      "name": "Food safety officer",
+      "scope": "PROPERTY",
+      "description": "Maintain food-safety records and independently verify corrective actions.",
+      "permissionCodes": [
+        "compliance.records.view",
+        "compliance.records.manage",
+        "compliance.temperature.record",
+        "compliance.corrective.create",
+        "compliance.corrective.verify",
+        "compliance.recall.manage",
+        "compliance.audit.export",
+        "kitchen.view",
+        "kitchen.production.manage",
+        "kitchen.ticket.accept",
+        "kitchen.ticket.complete",
+        "kitchen.recipe.manage",
+        "kitchen.quality.check",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view"
+      ]
+    },
+    {
+      "key": "event-manager",
+      "name": "Events manager",
+      "scope": "PROPERTY",
+      "description": "Manage event enquiries, quotations, bookings, run sheets and resources.",
+      "permissionCodes": [
+        "events.view",
+        "events.enquiry.manage",
+        "events.quotation.create",
+        "events.booking.manage",
+        "events.runofshow.manage",
+        "events.profitability.view",
+        "events.manage",
+        "pos.order.view",
+        "pos.order.create",
+        "pos.order.update",
+        "pos.order.discount.apply",
+        "pos.order.void",
+        "pos.order.refund",
+        "pos.order.close",
+        "pos.cash.open",
+        "pos.cash.close",
+        "inventory.stock.view",
+        "inventory.stock.create",
+        "inventory.stock.update",
+        "inventory.stock.adjust",
+        "inventory.stock.transfer",
+        "inventory.stock.count",
+        "inventory.stock.approve",
+        "inventory.cost.view",
+        "workforce.employee.view",
+        "workforce.employee.manage",
+        "workforce.shift.view",
+        "workforce.shift.manage",
+        "workforce.attendance.manage",
+        "workforce.leave.approve",
+        "workforce.payroll.view",
+        "workforce.payroll.manage",
+        "hr.employee.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage"
+      ]
+    },
+    {
+      "key": "crm-manager",
+      "name": "Guest experience manager",
+      "scope": "ORGANIZATION",
+      "description": "Manage consent-aware guest experience, loyalty and complaints.",
+      "permissionCodes": [
+        "crm.guest.view",
+        "crm.guest.manage",
+        "crm.consent.manage",
+        "crm.loyalty.manage",
+        "crm.complaint.manage",
+        "crm.campaign.manage",
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.channel.manage",
+        "communications.delivery.view",
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "analytics.report.view",
+        "analytics.report.create",
+        "analytics.report.export",
+        "analytics.report.schedule",
+        "analytics.metric.manage"
+      ]
+    },
+    {
+      "key": "auditor",
+      "name": "Auditor",
+      "scope": "ORGANIZATION",
+      "description": "Read-only access to authorized operational and audit records.",
+      "permissionCodes": [
+        "executive.view",
+        "executive.exceptions.view",
+        "property.view",
+        "restaurant.view",
+        "pos.order.view",
+        "bar.view",
+        "bar.stock.view",
+        "pub.view",
+        "club.view",
+        "cafeteria.view",
+        "hotel.pms.rooms.view",
+        "hotel.reservation.view",
+        "hotel.rate.view",
+        "hotel.folio.view",
+        "frontdesk.view",
+        "housekeeping.rooms.view",
+        "housekeeping.tasks.view",
+        "laundry.view",
+        "roomservice.view",
+        "kitchen.view",
+        "inventory.stock.view",
+        "inventory.cost.view",
+        "procurement.view",
+        "finance.ledger.view",
+        "workforce.employee.view",
+        "workforce.shift.view",
+        "workforce.payroll.view",
+        "crm.guest.view",
+        "events.view",
+        "events.profitability.view",
+        "facilities.view",
+        "compliance.records.view",
+        "workflow.definition.view",
+        "workflow.approval.view",
+        "communications.view",
+        "communications.delivery.view",
+        "documents.view",
+        "analytics.report.view",
+        "analytics.report.export",
+        "ai.insights.view",
+        "ai.forecast.view",
+        "integrations.view",
+        "platform.tenant.view",
+        "platform.usage.view",
+        "sustainability.report.view",
+        "executive.dashboard.view",
+        "pms.rooms.view",
+        "hr.employee.view",
+        "organization.membership.view",
+        "organization.roles.view",
+        "audit.events.view",
+        "platform.audit.view"
+      ]
+    },
+    {
+      "key": "analyst",
+      "name": "Operations analyst",
+      "scope": "ORGANIZATION",
+      "description": "View governed operational metrics and export approved reports.",
+      "permissionCodes": [
+        "executive.view",
+        "executive.exceptions.view",
+        "executive.dashboard.view",
+        "analytics.report.view",
+        "sustainability.report.view",
+        "ai.insights.view",
+        "ai.forecast.view",
+        "analytics.report.export"
+      ]
+    },
+    {
+      "key": "communications-operator",
+      "name": "Communications operator",
+      "scope": "ORGANIZATION",
+      "description": "Manage internal messages and approved notification delivery.",
+      "permissionCodes": [
+        "communications.view",
+        "communications.send",
+        "communications.message.manage",
+        "communications.delivery.view",
+        "documents.view"
+      ]
+    },
+    {
+      "key": "document-controller",
+      "name": "Document controller",
+      "scope": "ORGANIZATION",
+      "description": "Upload, version, review and retain controlled documents.",
+      "permissionCodes": [
+        "documents.view",
+        "documents.upload",
+        "documents.update",
+        "documents.approve",
+        "documents.export",
+        "documents.retention.manage",
+        "workflow.approval.view",
+        "workflow.approval.submit"
+      ]
+    },
+    {
+      "key": "integration-administrator",
+      "name": "Integration administrator",
+      "scope": "ORGANIZATION",
+      "description": "Operate provider connections, webhooks and devices; credentials require explicit rotation control.",
+      "permissionCodes": [
+        "integrations.view",
+        "integrations.manage",
+        "integrations.webhook.manage",
+        "integrations.device.manage"
+      ]
+    },
+    {
+      "key": "platform-administrator",
+      "name": "Platform administrator",
+      "scope": "PLATFORM",
+      "description": "Platform tenant and entitlement administration; no automatic tenant business-data access.",
+      "permissionCodes": [
+        "platform.tenant.view",
+        "platform.tenant.manage",
+        "platform.plan.manage",
+        "platform.entitlement.manage",
+        "platform.usage.view",
+        "platform.audit.view"
+      ]
+    }
+  ]
+}

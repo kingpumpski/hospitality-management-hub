@@ -75,7 +75,7 @@ export function canInstantiateRoleTemplate(
   templateKey: string,
 ): boolean {
   const template = getRoleTemplate(templateKey);
-  return Boolean(template && canDelegatePermissions(actorPermissions, template.permissionCodes));
+  return Boolean(template && template.scope !== "PLATFORM" && canDelegatePermissions(actorPermissions, template.permissionCodes));
 }
 
 export function getPermissionCatalogSummary() {

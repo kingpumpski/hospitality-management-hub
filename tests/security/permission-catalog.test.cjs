@@ -31,6 +31,9 @@ test("role templates cannot be instantiated by an actor who lacks any delegated 
   assert.equal(catalog.canInstantiateRoleTemplate(owner.permissionCodes, owner.key), true);
   assert.equal(catalog.canInstantiateRoleTemplate(["property.view"], owner.key), false);
   assert.equal(catalog.canInstantiateRoleTemplate([], "platform-administrator"), false);
+  const platform = catalog.getRoleTemplate("platform-administrator");
+  assert.ok(platform);
+  assert.equal(catalog.canInstantiateRoleTemplate(platform.permissionCodes, "platform-administrator"), false);
 });
 
 test("platform administration does not silently grant tenant business-data access", () => {

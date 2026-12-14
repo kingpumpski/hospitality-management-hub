@@ -26,6 +26,10 @@ Every registered hospitality module now provides a consistent operational worksp
 
 Browser-local records are development fixtures and must be replaced by authenticated, tenant-scoped APIs before production use.
 
+Module create forms now collect page-specific operational details (such as guest/room data, event and safety controls, stock, staffing and supplier details). Service modules can calculate a development total and produce a printable receipt. This local receipt is not a payment processor confirmation or tax invoice; production settlement requires a configured payment provider and server-side posting/audit workflow.
+
+Initial module seed records are deterministic to keep server and browser markup identical during hydration. Existing records and activity feed are saved in browser `localStorage` for local testing.
+
 ## PostgreSQL setup
 
 Copy `.env.example` to `.env` and set `DATABASE_URL` when the production database is available.

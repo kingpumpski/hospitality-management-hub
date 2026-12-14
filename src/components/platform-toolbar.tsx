@@ -4,10 +4,52 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { moduleRegistry } from "@/modules/registry";
 
+type WorkspaceActivity = {
+  id: string;
+  module: string;
+  moduleName: string;
+  route: string;
+  message: string;
+  occurredAt: string;
+};
+
+function readActivity(): WorkspaceActivity[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem("ghop.workspace.activity") ?? "[]");
+    if (!Array.isArray(value)) return [];
+    return value.filter((item): item is WorkspaceActivity =>
+      !!item &&
+      typeof item === "object" &&
+      typeof item.id === "string" &&
+      typeof item.moduleName === "string" &&
+      typeof item.route === "string" &&
+      typeof item.message === "string" &&
+      typeof item.occurredAt === "string",
+    ).slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
 export function PlatformToolbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activity, setActivity] = useState<WorkspaceActivity[]>([]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setActivity(readActivity()));
+    function updateActivity() {
+      setActivity(readActivity());
+    }
+    window.addEventListener("ghop:workspace-change", updateActivity);
+    window.addEventListener("storage", updateActivity);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("ghop:workspace-change", updateActivity);
+      window.removeEventListener("storage", updateActivity);
+    };
+  }, []);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -42,14 +84,16 @@ export function PlatformToolbar() {
       </button>
       <div className="ghop-notification-wrap">
         <button type="button" className="ghop-notification-button" onClick={() => setNotificationsOpen((open) => !open)} aria-expanded={notificationsOpen} aria-label="Open notifications">
-          <span aria-hidden="true">●</span><span className="ghop-notification-count">3</span>
+          <span aria-hidden="true">●</span>{activity.length ? <span className="ghop-notification-count">{activity.length}</span> : null}
         </button>
         {notificationsOpen ? (
           <section className="ghop-notification-popover" aria-label="Notifications">
-            <header><strong>Notifications</strong><button type="button" onClick={() => setNotificationsOpen(false)}>×</button></header>
-            <Link href="/housekeeping" onClick={() => setNotificationsOpen(false)}><strong>Room board update</strong><span>18 rooms need attention</span></Link>
-            <Link href="/procurement" onClick={() => setNotificationsOpen(false)}><strong>Approval awaiting review</strong><span>Purchase request PR-1042</span></Link>
-            <Link href="/front-desk" onClick={() => setNotificationsOpen(false)}><strong>Arrival window</strong><span>12 guests expected this afternoon</span></Link>
+            <header><strong>Workspace activity</strong><button type="button" onClick={() => setNotificationsOpen(false)}>×</button></header>
+            {activity.length ? activity.map((item) => (
+              <Link href={item.route} key={item.id} onClick={() => setNotificationsOpen(false)}>
+                <strong>{item.moduleName}</strong><span>{item.message}</span>
+              </Link>
+            )) : <p className="ghop-activity-empty">Activity from your local development workspaces will appear here.</p>}
           </section>
         ) : null}
       </div>

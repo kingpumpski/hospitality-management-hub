@@ -27,8 +27,11 @@ export function DocumentPreview({
   }
 
   function downloadCsv() {
-    const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
-    const header = ["Title", "Summary", "Owner", "Priority", "Due date", "Status"];
+    const escape = (value: string) => {
+      const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+      return `"${safe.replaceAll('"', '""')}"`;
+    };
+    const header = ["Title", "Summary", "Owner", "Priority", "Due date", "Status", "Module details", "Receipt reference", "Receipt total"];
     const rows = records.map((record) => [
       record.title,
       record.summary,
@@ -36,6 +39,9 @@ export function DocumentPreview({
       record.priority,
       record.dueDate,
       record.status.replaceAll("_", " "),
+      Object.entries(record.details ?? {}).map(([key, value]) => `${key}: ${value}`).join("; "),
+      record.receipt?.reference ?? "",
+      record.receipt ? `${record.receipt.currency} ${(record.receipt.totalMinor / 100).toFixed(2)}` : "",
     ]);
     const csv = [header, ...rows].map((row) => row.map(escape).join(",")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -77,7 +83,7 @@ export function DocumentPreview({
               <h1>{title}</h1>
               <p className="ghop-document-meta">Generated {new Date().toLocaleString()} · {records.length} records</p>
               <table>
-                <thead><tr><th>Record</th><th>Owner</th><th>Priority</th><th>Due date</th><th>Status</th></tr></thead>
+                <thead><tr><th>Record</th><th>Owner</th><th>Priority</th><th>Due date</th><th>Status</th><th>Module details</th><th>Receipt</th></tr></thead>
                 <tbody>
                   {records.map((record) => (
                     <tr key={record.id}>
@@ -86,6 +92,8 @@ export function DocumentPreview({
                       <td>{record.priority}</td>
                       <td>{record.dueDate || "No date"}</td>
                       <td>{record.status.replaceAll("_", " ")}</td>
+                      <td>{Object.entries(record.details ?? {}).filter(([, value]) => value).map(([key, value]) => <small key={key}>{key}: {value}<br /></small>)}</td>
+                      <td>{record.receipt ? `${record.receipt.reference} · ${new Intl.NumberFormat(undefined, { style: "currency", currency: record.receipt.currency }).format(record.receipt.totalMinor / 100)}` : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

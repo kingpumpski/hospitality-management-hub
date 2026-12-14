@@ -31,6 +31,12 @@ export default async function ModuleRoute({
             <span>{moduleManifest.businessTypes.length} supported business types</span>
           </div>
           <OperationalWorkspace kind={moduleManifest.key} />
+          <section className="ghop-local-drafts">
+            <span className="ghop-panel-label">LOCAL DEVELOPMENT DRAFTS</span>
+            <h2>{moduleManifest.key === "hotel-pms" ? "Reservation drafts" : "Housekeeping task drafts"}</h2>
+            <p>These browser-local drafts help exercise module forms while write APIs are being implemented. They do not update the authenticated room board.</p>
+            <ModuleWorkspace manifest={moduleManifest} />
+          </section>
           <Link className="ghop-back-link" href="/">← Return to platform overview</Link>
         </section>
       </WorkspaceShell>

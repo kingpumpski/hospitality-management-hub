@@ -493,6 +493,14 @@ CREATE POLICY "Notification_worker_read" ON "Notification"
         AND om."identityId" = "Notification"."recipientIdentityId"
         AND om."status" = 'ACTIVE'::"MembershipStatus"
     )
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "Notification"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
   );
 
 CREATE POLICY "Notification_worker_enqueue" ON "Notification"

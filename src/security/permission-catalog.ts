@@ -82,7 +82,7 @@ export function getPermissionCatalogSummary() {
   return {
     permissions: permissionCatalog.length,
     roles: roleTemplates.length,
-    modulesCovered: new Set(permissionCatalog.map((permission) => permission.module)).size,
+    modulesCovered: moduleRegistry.length,
     platformPermissions: permissionCatalog.filter((permission) => permission.scope === "platform").length,
   };
 }

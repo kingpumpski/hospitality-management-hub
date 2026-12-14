@@ -146,6 +146,20 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
       makerCheckerRequired: true,
     },
   });
+
+  await assert.rejects(() => prisma.workflowTask.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      workflowInstanceId: workflowInstanceA.id,
+      taskKey: "invalid-permission-task",
+      title: "Invalid permission task",
+      taskType: "ACTION",
+      status: "OPEN",
+      requiredPermission: "permission.does.not.exist",
+      createdByIdentityId: identityA.id,
+    },
+  }));
   await prisma.workflowTask.create({
     data: {
       organizationId: orgB.id,

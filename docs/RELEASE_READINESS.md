@@ -1,25 +1,38 @@
 # Release Readiness
 
-Current status: **Not production ready — baseline assessment only.**
+Current status: **Not production ready.** The consolidated UI/platform workstreams are merged to `main`, and the CI pipeline passes, but the product still has material persistence, operational-domain, deployment and assurance gaps.
 
-| Gate | Status | Evidence required |
+Last evidence refresh: 2026-12-14  
+Main integration commit: `15e3c70ad8b8901ed25779b9621049af8b71e0bf`
+
+| Gate | Current status | Evidence / remaining work |
 |---|---|---|
-| Architecture and bounded contexts | Planned | ADRs, dependency map, module contracts |
-| Build/type/lint | Not assessed | Clean install and recorded CI output |
-| PostgreSQL migrations | Blocked | Clean database migration and representative-data upgrade |
-| Tenant isolation/RLS | Not implemented | Cross-tenant negative test suite |
-| Authentication/MFA/session | Not assessed | Auth security tests |
-| Authorization | Not implemented | Permission matrix and server-side tests |
-| Financial integrity | Not implemented | Balanced journal and reconciliation tests |
-| Reservation concurrency | Not implemented | Concurrent booking tests |
-| Module-specific UI | In progress | Route-by-route functional and responsive checks |
-| Accessibility | Not assessed | WCAG 2.2 AA audit and automated checks |
-| Offline POS | Not implemented | Disconnect/restart/replay test evidence |
-| Integrations | Not implemented | Provider contract and webhook tests |
-| Observability | Not implemented | Logs, metrics, traces and alert validation |
-| Backup/restore | Not implemented | Successful isolated restoration drill |
-| Security review | Not assessed | Threat model, dependency scan and penetration test |
-| Performance/load | Not assessed | Defined workload and measured p95/load results |
-| Documentation | In progress | Verified runbooks, API and deployment docs |
+| Architecture and bounded contexts | Foundation in progress | Module registry, workspace contracts and ADRs exist; many operational contexts remain policy/readiness foundations rather than complete use cases. |
+| Build, typecheck and lint | **Verified in CI** | Quality workflow passed on the exact merged PR head; includes TypeScript, lint and production build. Re-run on subsequent changes. |
+| PostgreSQL migration baseline | **Blocked** | No verified deployable migration sequence or authoritative database baseline is established. Diagnostic SQL is test-only. |
+| Tenant isolation and RLS | **CI candidate verified; production blocked** | Disposable PostgreSQL tests exercise proposed RLS policies and tenant boundaries. Production role provisioning, full query-path coverage, baseline migration and live database verification remain outstanding. |
+| Authentication and sessions | **Code foundation present; live verification blocked** | Supabase SSR cookie/session and verified-claims adapter are implemented. Hosted redirect, recovery, SMTP, MFA, revocation and deployment configuration have not been verified. |
+| Authorization | **Partial** | Access-control, identity mapping, role-assignment policies and selected tenant-scoped services are tested. Complete permission matrix and every route/job/export/realtime path still need coverage. |
+| Audit and outbox | **Foundation present; operational rollout incomplete** | Transactional audit/outbox patterns and isolated worker tests exist. Production worker credentials, delivery, retries, monitoring and retention require deployment validation. |
+| Financial integrity | Not implemented end-to-end | No complete double-entry ledger, close/reopen controls, settlement reconciliation or financial invariants across live workflows. |
+| Reservation concurrency | Not verified | Need database-enforced overlap protection and concurrent booking tests against PostgreSQL. |
+| Module-specific UI | In progress | Dedicated route-backed workspaces exist. Many records and actions are browser-local development fixtures, not authoritative business transactions. |
+| Housekeeping persistence | API/service foundation present; release blocked | Tenant-scoped task API and lifecycle controls exist. A reviewed/versioned production migration, deployed DB verification and live end-to-end tests are still required. |
+| Accessibility | Not assessed | Complete keyboard, screen-reader, contrast, reduced-motion and WCAG 2.2 AA audit. |
+| Offline POS | Not implemented | Static-asset/offline shell foundation only. No durable, conflict-safe business-write queue or replay protocol. |
+| Integrations and payments | Not implemented | Provider adapters, signed webhooks, idempotency, settlement and failure/reconciliation tests remain. |
+| Observability | Not verified | Production logs, metrics, traces, alert routing and incident runbooks need evidence. |
+| Backup and restore | Not verified | Prove encrypted backup, retention and isolated restore of the authoritative deployment database and object storage. |
+| Security assurance | Partial | Targeted code review and CI security tests exist. Threat-model completion, dependency/security scanning, independent review and penetration testing remain. |
+| Performance and scale | Not assessed | Define representative workloads; measure query plans, p95 latency, throughput and resource limits. |
+| Documentation and operations | In progress | Update runbooks and environment-specific deployment, migration, recovery and support procedures as features become operational. |
 
-A gate may move to Verified only when evidence is attached. No production-readiness claim is permitted while critical security, data-integrity, migration or recovery gates remain open.
+## Release rules
+
+1. A green CI run proves only the checks executed by that workflow; it does not prove production configuration, data migration, live authentication or operational readiness.
+2. Never apply `prisma/diagnostics/*.sql` directly to a production database. These files are candidates for disposable CI verification, not release migrations.
+3. Do not generate or apply a baseline migration until the authoritative database, existing schema, migration history, ownership and backup/restore state are verified.
+4. Never enable tenant RLS without verifying the actual application database role, transaction-local identity/tenant context, all query paths and cross-tenant negative tests.
+5. Never present browser-local fixture records, previews or calculated development totals as live business records, payments, tax invoices or confirmed transactions.
+6. Mark a gate Verified only when repeatable evidence is attached for the exact release candidate.
+7. No production-readiness claim is permitted while critical security, data-integrity, migration, recovery or financial controls remain open.

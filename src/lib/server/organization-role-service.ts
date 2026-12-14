@@ -6,6 +6,8 @@ import { withAuditedTransaction } from "@/lib/server/audited-transaction";
 import { canDelegatePermissions, isValidOrganizationRoleKey } from "@/security/role-policy";
 import { assertTenantAccess, type TrustedTenantContext } from "@/lib/server/tenant-context";
 
+const MAX_ROLE_PERMISSION_GRANTS = 250;
+
 export class RoleInputError extends Error {
   constructor(readonly field: string) {
     super("Invalid role input");
@@ -58,7 +60,7 @@ export async function createOrganizationRole(
   if (!isValidOrganizationRoleKey(key)) throw new RoleInputError("key");
   if (!name || name.length > 80) throw new RoleInputError("name");
   if (!Array.isArray(input.permissionCodes) || input.permissionCodes.length < 1 ||
-      input.permissionCodes.length > 50) {
+      input.permissionCodes.length > MAX_ROLE_PERMISSION_GRANTS) {
     throw new RoleInputError("permissionCodes");
   }
   const permissionCodes = [...new Set(input.permissionCodes)];

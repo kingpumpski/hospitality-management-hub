@@ -162,6 +162,12 @@ model ExternalIdentity {
   housekeepingTasksCreated HousekeepingTask[] @relation("HousekeepingTaskCreator")
   housekeepingTasksCompleted HousekeepingTask[] @relation("HousekeepingTaskCompleter")
   housekeepingTasksInspected HousekeepingTask[] @relation("HousekeepingTaskInspector")
+  workflowDefinitionsCreated WorkflowDefinition[] @relation("WorkflowDefinitionCreator")
+  workflowInstancesCreated WorkflowInstance[] @relation("WorkflowInstanceCreator")
+  workflowTasksAssigned WorkflowTask[] @relation("WorkflowTaskAssignee")
+  workflowTasksCreated WorkflowTask[] @relation("WorkflowTaskCreator")
+  workflowTasksCompleted WorkflowTask[] @relation("WorkflowTaskCompleter")
+  notificationsReceived Notification[] @relation("NotificationRecipient")
 
   @@unique([issuer, subject])
   @@index([email])

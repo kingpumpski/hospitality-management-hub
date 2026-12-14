@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -112,10 +113,10 @@ export function SignInExperience() {
         </div>
         <div className="ghop-signin-visual-shade" />
         <div className="ghop-signin-visual-top">
-          <a className="ghop-signin-brand" href="/" aria-label="GHOP home">
+          <Link className="ghop-signin-brand" href="/" aria-label="GHOP home">
             <BrandMark />
             <span><strong>GHOP</strong><small>GLOBAL HOSPITALITY OPERATIONS</small></span>
-          </a>
+          </Link>
           <span className="ghop-signin-edition">THE HOSPITALITY OPERATING SYSTEM</span>
         </div>
 

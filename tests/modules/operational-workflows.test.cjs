@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const workflows = require("../../.platform-contract-build/modules/operational-workflows.js");
 const registry = require("../../.platform-contract-build/modules/registry.js");
+const events = require("../../.platform-contract-build/modules/integration-contracts.js");
 
 test("every registered module has operational workflows for every workspace blueprint", () => {
   assert.deepEqual(workflows.validateOperationalWorkflowCatalog(), []);
@@ -20,6 +21,7 @@ test("workflow contracts expose dependencies, permissions, lifecycle and event h
     assert.ok(item.executePermission);
     assert.ok(item.stages.includes("COMPLETED") || item.stages.includes("DELIVERED"));
     assert.ok(item.emittedEvents.length >= 2);
+    for (const eventType of item.emittedEvents) assert.ok(events.getDomainEventContract(eventType), `${item.id} -> ${eventType}`);
     for (const dependency of item.requiredModules) {
       assert.ok(registry.getModule(dependency), `${item.id} -> ${dependency}`);
     }

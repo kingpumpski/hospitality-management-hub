@@ -55,6 +55,8 @@ export const domainEventContracts: readonly DomainEventContract[] = [
   { type: "facilities.workorder.created", version: 1, owner: "facilities", consumers: ["inventory", "workforce", "communications", "executive"], requiredPermission: "facilities.workorder.create", classification: "internal", payloadFields: ["workOrderId", "assetId", "priority"], description: "A maintenance work order was created." },
   { type: "compliance.corrective_action.opened", version: 1, owner: "food-safety", consumers: ["kitchen", "facilities", "workflow", "communications"], requiredPermission: "compliance.corrective.create", classification: "internal", payloadFields: ["actionId", "controlId", "severity"], description: "A food-safety corrective action requires accountable follow-up." },
   { type: "workflow.approval.requested", version: 1, owner: "workflow", consumers: ["communications", "documents", "analytics"], requiredPermission: "workflow.approval.submit", classification: "internal", payloadFields: ["approvalId", "entityType", "entityId"], description: "A maker-checker approval is awaiting an eligible independent approver." },
+  { type: "workflow.execution.started", version: 1, owner: "workflow", consumers: moduleRegistry.filter((manifest) => manifest.key !== "workflow").map((manifest) => manifest.key), requiredPermission: "workflow.definition.manage", classification: "internal", payloadFields: ["workflowInstanceId", "workflowDefinitionId", "moduleKey"], description: "A governed workflow instance started in a module." },
+  { type: "workflow.execution.completed", version: 1, owner: "workflow", consumers: moduleRegistry.filter((manifest) => manifest.key !== "workflow").map((manifest) => manifest.key), requiredPermission: "workflow.definition.manage", classification: "internal", payloadFields: ["workflowInstanceId", "workflowDefinitionId", "moduleKey", "status"], description: "A governed workflow instance reached a successful terminal state." },
   { type: "communications.delivery.failed", version: 1, owner: "communications", consumers: ["integrations", "executive", "analytics"], requiredPermission: "communications.delivery.view", classification: "internal", payloadFields: ["deliveryId", "channel", "failureCode"], description: "A message delivery failed and may require retry or provider intervention." },
   { type: "documents.document.approved", version: 1, owner: "documents", consumers: ["workflow", "communications", "analytics"], requiredPermission: "documents.approve", classification: "internal", payloadFields: ["documentId", "versionId", "approvalId"], description: "A controlled document version was approved." },
   { type: "analytics.report.ready", version: 1, owner: "analytics", consumers: ["executive", "communications", "documents"], requiredPermission: "analytics.report.create", classification: "internal", payloadFields: ["reportId", "reportVersion", "generatedAt"], description: "A governed report is ready for authorized recipients." },
@@ -105,18 +107,36 @@ export function validateDomainEventContracts(): string[] {
   return errors;
 }
 
-/** Validate the common outbox envelope before persistence or dispatch. */
-export function validateDomainEventEnvelope(envelope: DomainEventEnvelope): string[] {
+/** Validate untrusted input before it is persisted to the transactional outbox. */
+export function validateDomainEventEnvelope(input: unknown): string[] {
   const errors: string[] = [];
-  const contract = getDomainEventContract(envelope.type);
-  if (!contract) errors.push("unknown_event_type");
-  if (envelope.schemaVersion !== 1 || contract?.version !== envelope.schemaVersion) errors.push("unsupported_schema_version");
-  if (!envelope.eventId.trim() || !envelope.organizationId.trim() || !envelope.correlationId.trim() || !envelope.idempotencyKey.trim()) {
-    errors.push("missing_required_envelope_identifier");
+  if (!input || typeof input !== "object" || Array.isArray(input)) return ["invalid_envelope"];
+  const envelope = input as Partial<DomainEventEnvelope>;
+  const requiredStrings = ["eventId", "type", "organizationId", "correlationId", "idempotencyKey"] as const;
+  for (const field of requiredStrings) {
+    const value = envelope[field];
+    if (typeof value !== "string" || value.trim().length === 0) errors.push(`missing_or_invalid_${field}`);
   }
-  if (!Number.isFinite(Date.parse(envelope.occurredAt))) errors.push("invalid_occurred_at");
-  if (!envelope.payload || typeof envelope.payload !== "object" || Array.isArray(envelope.payload)) errors.push("invalid_payload");
-  if (contract && envelope.payload && typeof envelope.payload === "object") {
+  const contract = typeof envelope.type === "string" ? getDomainEventContract(envelope.type) : undefined;
+  if (typeof envelope.type === "string" && !contract) errors.push("unknown_event_type");
+  if (envelope.schemaVersion !== 1 || contract?.version !== envelope.schemaVersion) errors.push("unsupported_schema_version");
+  if (typeof envelope.occurredAt !== "string" ||
+      !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(envelope.occurredAt) ||
+      !Number.isFinite(Date.parse(envelope.occurredAt))) {
+    errors.push("invalid_occurred_at");
+  }
+  if (envelope.propertyId !== undefined && (typeof envelope.propertyId !== "string" || !envelope.propertyId.trim())) {
+    errors.push("invalid_property_id");
+  }
+  if (envelope.actorIdentityId !== undefined && (typeof envelope.actorIdentityId !== "string" || !envelope.actorIdentityId.trim())) {
+    errors.push("invalid_actor_identity_id");
+  }
+  if (envelope.causationId !== undefined && (typeof envelope.causationId !== "string" || !envelope.causationId.trim())) {
+    errors.push("invalid_causation_id");
+  }
+  if (!envelope.payload || typeof envelope.payload !== "object" || Array.isArray(envelope.payload)) {
+    errors.push("invalid_payload");
+  } else if (contract) {
     const allowed = new Set(contract.payloadFields);
     for (const key of Object.keys(envelope.payload)) {
       if (!allowed.has(key)) errors.push(`unexpected_payload_field:${key}`);

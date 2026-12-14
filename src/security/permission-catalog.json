@@ -1242,6 +1242,12 @@
       "description": "Manage organization property configuration and lifecycle.",
       "module": "property-admin",
       "scope": "organization"
+    },
+    {
+      "code": "workflow.execution.emit",
+      "description": "Internal workflow engine permission to publish lifecycle execution events.",
+      "module": "workflow",
+      "scope": "organization"
     }
   ],
   "roles": [

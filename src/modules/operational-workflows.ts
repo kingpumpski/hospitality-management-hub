@@ -82,8 +82,8 @@ const definitions: OperationalWorkflowDefinition[] = moduleRegistry.flatMap((man
       ...(requiresMakerChecker ? { approvalPermission: "workflow.approval.approve" } : {}),
       requiresMakerChecker,
       emittedEvents: [
-        `workflow.${manifest.key}.${workflow.key}.started`,
-        `workflow.${manifest.key}.${workflow.key}.completed`,
+        "workflow.execution.started",
+        "workflow.execution.completed",
       ],
       ...(workflow.prerequisite ? { prerequisite: workflow.prerequisite } : {}),
     };

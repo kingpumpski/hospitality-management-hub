@@ -18,16 +18,29 @@ BEGIN
 END
 $worker_role$;
 
+DO $notification_role$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ghop_notification_worker') THEN
+    CREATE ROLE ghop_notification_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+END
+$notification_role$;
+
 GRANT USAGE ON SCHEMA public TO ghop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
 GRANT INSERT, UPDATE ON "Property" TO ghop_app;
 GRANT INSERT, UPDATE ON "HousekeepingTask" TO ghop_app;
-GRANT INSERT, UPDATE ON "WorkflowDefinition", "WorkflowInstance", "WorkflowTask", "Notification" TO ghop_app;
+GRANT INSERT, UPDATE ON "WorkflowDefinition", "WorkflowInstance", "WorkflowTask" TO ghop_app;
+GRANT UPDATE ON "Notification" TO ghop_app;
+REVOKE INSERT ON "Notification" FROM ghop_app;
 GRANT INSERT ON "Role", "RolePermission", "AuditEvent", "OutboxEvent" TO ghop_app;
 REVOKE ALL ON "ModuleEventInbox" FROM ghop_app;
 GRANT USAGE ON SCHEMA public TO ghop_worker;
 GRANT SELECT, UPDATE ON "OutboxEvent" TO ghop_worker;
 GRANT SELECT, INSERT, UPDATE ON "ModuleEventInbox" TO ghop_worker;
+GRANT USAGE ON SCHEMA public TO ghop_notification_worker;
+GRANT SELECT ON "OrganizationMembership", "Property" TO ghop_notification_worker;
+GRANT INSERT ON "Notification" TO ghop_notification_worker;
 
 CREATE OR REPLACE FUNCTION ghop_current_organization_id()
 RETURNS text
@@ -99,12 +112,23 @@ CREATE POLICY "OrganizationMembership_verified_identity_lookup" ON "Organization
   FOR SELECT TO ghop_app
   USING (ghop_current_organization_id() IS NULL AND "identityId" = ghop_current_identity_id());
 
+CREATE POLICY "OrganizationMembership_notification_worker_lookup" ON "OrganizationMembership"
+  FOR SELECT TO ghop_notification_worker
+  USING (
+    "organizationId" = ghop_current_organization_id()
+    AND "status" = 'ACTIVE'::"MembershipStatus"
+  );
+
 ALTER TABLE "Property" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Property" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "Property_tenant_isolation" ON "Property"
   FOR ALL TO ghop_app
   USING ("organizationId" = ghop_current_organization_id())
   WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+CREATE POLICY "Property_notification_worker_lookup" ON "Property"
+  FOR SELECT TO ghop_notification_worker
+  USING ("organizationId" = ghop_current_organization_id());
 
 ALTER TABLE "PropertyMembership" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "PropertyMembership" FORCE ROW LEVEL SECURITY;
@@ -455,6 +479,26 @@ CREATE POLICY "Notification_recipient_tenant_isolation" ON "Notification"
         SELECT 1 FROM "Property" p
         WHERE p.id = "Notification"."propertyId"
           AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  );
+
+CREATE POLICY "Notification_worker_enqueue" ON "Notification"
+  FOR INSERT TO ghop_notification_worker
+  WITH CHECK (
+    "organizationId" = ghop_current_organization_id()
+    AND EXISTS (
+      SELECT 1 FROM "OrganizationMembership" om
+      WHERE om."organizationId" = "Notification"."organizationId"
+        AND om."identityId" = "Notification"."recipientIdentityId"
+        AND om."status" = 'ACTIVE'::"MembershipStatus"
+    )
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "Notification"."propertyId"
+          AND p."organizationId" = "Notification"."organizationId"
       )
     )
   );

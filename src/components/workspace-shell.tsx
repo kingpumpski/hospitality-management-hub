@@ -20,10 +20,6 @@ export function WorkspaceShell({
           <span className="ghop-brand-mark">G</span>
           <span><strong>GHOP</strong><small>Global Hospitality Operations</small></span>
         </Link>
-        <details className="ghop-mobile-navigation">
-          <summary aria-label="Browse platform workspaces">Browse workspaces</summary>
-          <WorkspaceNavigation activeModule={activeModule} />
-        </details>
         <div className="ghop-desktop-navigation">
           <WorkspaceNavigation activeModule={activeModule} />
         </div>
@@ -36,6 +32,10 @@ export function WorkspaceShell({
         <header className="ghop-topbar">
           <div className="ghop-topbar-context"><span className="ghop-topbar-kicker">GLOBAL HOSPITALITY OPERATIONS PLATFORM</span><strong>{active?.name ?? "Platform overview"}</strong></div>
           <div className="ghop-topbar-actions"><ConnectivityStatus /><Link className="ghop-home-link" href="/">Overview</Link></div>
+          <details className="ghop-mobile-navigation">
+            <summary aria-label="Browse platform workspaces">Browse workspaces</summary>
+            <WorkspaceNavigation activeModule={activeModule} />
+          </details>
         </header>
         <div className="ghop-content">{children}</div>
       </main>

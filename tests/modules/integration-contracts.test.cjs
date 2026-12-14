@@ -31,5 +31,7 @@ test("event envelope rejects unknown events, missing identifiers and unapproved 
   assert.deepEqual(events.validateDomainEventEnvelope(base), []);
   assert.ok(events.validateDomainEventEnvelope({ ...base, payload: { ...base.payload, guestEmail: "private@example.com" } }).some(x => x.startsWith("unexpected_payload_field")));
   assert.ok(events.validateDomainEventEnvelope({ ...base, type: "unknown.event" }).includes("unknown_event_type"));
-  assert.ok(events.validateDomainEventEnvelope({ ...base, organizationId: "" }).includes("missing_required_envelope_identifier"));
+  assert.ok(events.validateDomainEventEnvelope({ ...base, organizationId: "" }).some(x => x.includes("organizationId")));
+  assert.ok(events.validateDomainEventEnvelope(null).includes("invalid_envelope"));
+  assert.ok(events.validateDomainEventEnvelope({ type: 42 }).includes("unknown_event_type"));
 });

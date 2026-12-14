@@ -75,6 +75,155 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
     },
   });
 
+  const workflowDefinitionA = await prisma.workflowDefinition.create({
+    data: {
+      organizationId: orgA.id,
+      moduleKey: "housekeeping",
+      workflowKey: "room-turnover",
+      version: 1,
+      name: "Room turnover",
+      definition: { stages: ["OPEN", "ASSIGNED", "COMPLETED"] },
+      createdByIdentityId: identityA.id,
+    },
+  });
+  const workflowDefinitionB = await prisma.workflowDefinition.create({
+    data: {
+      organizationId: orgB.id,
+      moduleKey: "housekeeping",
+      workflowKey: "room-turnover",
+      version: 1,
+      name: "Room turnover",
+      definition: { stages: ["OPEN", "ASSIGNED", "COMPLETED"] },
+      createdByIdentityId: identityB.id,
+    },
+  });
+  const workflowInstanceA = await prisma.workflowInstance.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      definitionId: workflowDefinitionA.id,
+      definitionVersion: 1,
+      moduleKey: "housekeeping",
+      workflowKey: "room-turnover",
+      aggregateType: "Room",
+      aggregateId: roomA.id,
+      currentStage: "ASSIGNED",
+      correlationId: "rls-workflow-a",
+      idempotencyKey: "rls-workflow-a-start",
+      status: "IN_PROGRESS",
+      createdByIdentityId: identityA.id,
+    },
+  });
+  const workflowInstanceB = await prisma.workflowInstance.create({
+    data: {
+      organizationId: orgB.id,
+      propertyId: propertyB.id,
+      definitionId: workflowDefinitionB.id,
+      definitionVersion: 1,
+      moduleKey: "housekeeping",
+      workflowKey: "room-turnover",
+      aggregateType: "Room",
+      aggregateId: roomB.id,
+      currentStage: "ASSIGNED",
+      correlationId: "rls-workflow-b",
+      idempotencyKey: "rls-workflow-b-start",
+      status: "IN_PROGRESS",
+      createdByIdentityId: identityB.id,
+    },
+  });
+  const workflowTaskA = await prisma.workflowTask.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      workflowInstanceId: workflowInstanceA.id,
+      taskKey: "inspect-room",
+      title: "Inspect room",
+      taskType: "APPROVAL",
+      status: "ASSIGNED",
+      requiredPermission: "housekeeping.tasks.inspect",
+      assigneeIdentityId: identityA.id,
+      createdByIdentityId: identityA.id,
+      makerCheckerRequired: true,
+    },
+  });
+  await prisma.workflowTask.create({
+    data: {
+      organizationId: orgB.id,
+      propertyId: propertyB.id,
+      workflowInstanceId: workflowInstanceB.id,
+      taskKey: "inspect-room",
+      title: "Inspect room",
+      taskType: "APPROVAL",
+      status: "ASSIGNED",
+      requiredPermission: "housekeeping.tasks.inspect",
+      assigneeIdentityId: identityB.id,
+      createdByIdentityId: identityB.id,
+      makerCheckerRequired: true,
+    },
+  });
+  const inboxA = await prisma.moduleEventInbox.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      consumerModule: "housekeeping",
+      eventId: "rls-event-a",
+      eventType: "reservation.confirmed",
+      schemaVersion: 1,
+      dedupeKey: "rls-event-a:housekeeping",
+      correlationId: "rls-event-correlation-a",
+      payload: { reservationId: "res-a" },
+    },
+  });
+  await prisma.moduleEventInbox.create({
+    data: {
+      organizationId: orgB.id,
+      propertyId: propertyB.id,
+      consumerModule: "housekeeping",
+      eventId: "rls-event-b",
+      eventType: "reservation.confirmed",
+      schemaVersion: 1,
+      dedupeKey: "rls-event-b:housekeeping",
+      correlationId: "rls-event-correlation-b",
+      payload: { reservationId: "res-b" },
+    },
+  });
+  const notificationA = await prisma.notification.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      recipientIdentityId: identityA.id,
+      sourceEventId: "rls-event-a",
+      dedupeKey: "rls-notification-a",
+      category: "OPERATIONAL",
+      title: "Room ready",
+      body: "The assigned room is ready.",
+    },
+  });
+  await prisma.notification.create({
+    data: {
+      organizationId: orgA.id,
+      propertyId: propertyA.id,
+      recipientIdentityId: identityB.id,
+      sourceEventId: "rls-event-a",
+      dedupeKey: "rls-notification-other-user",
+      category: "OPERATIONAL",
+      title: "Other user notification",
+      body: "This must not be visible to identity A.",
+    },
+  });
+  await prisma.notification.create({
+    data: {
+      organizationId: orgB.id,
+      propertyId: propertyB.id,
+      recipientIdentityId: identityB.id,
+      sourceEventId: "rls-event-b",
+      dedupeKey: "rls-notification-b",
+      category: "OPERATIONAL",
+      title: "Other tenant notification",
+      body: "This belongs to tenant B.",
+    },
+  });
+
   await assert.rejects(() => prisma.housekeepingTask.create({
     data: {
       organizationId: orgA.id,
@@ -107,21 +256,32 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
   const tenantAData = await prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
     await tx.$queryRawUnsafe(
-      "SELECT set_config('app.current_organization_id', $1, true)",
+      "SELECT set_config('app.current_organization_id', $1, true), set_config('app.current_identity_id', $2, true)",
       orgA.id,
+      identityA.id,
     );
     const properties = await tx.property.findMany({ select: { id: true, name: true } });
     const rooms = await tx.room.findMany({ select: { number: true } });
     const housekeepingTasks = await tx.housekeepingTask.findMany({
       select: { id: true, organizationId: true },
     });
+    const workflowDefinitions = await tx.workflowDefinition.findMany({ select: { id: true, organizationId: true } });
+    const workflowInstances = await tx.workflowInstance.findMany({ select: { id: true, organizationId: true } });
+    const workflowTasks = await tx.workflowTask.findMany({ select: { id: true, organizationId: true } });
+    const notifications = await tx.notification.findMany({ select: { id: true, recipientIdentityId: true } });
     const guests = await tx.guest.findMany({ select: { id: true } });
-    return { properties, rooms, housekeepingTasks, guests };
+    return { properties, rooms, housekeepingTasks, workflowDefinitions, workflowInstances, workflowTasks, notifications, guests };
   });
   assert.deepEqual(tenantAData.properties.map((row) => row.id), [propertyA.id]);
   assert.deepEqual(tenantAData.rooms.map((row) => row.number), ["A-101"]);
   assert.deepEqual(tenantAData.housekeepingTasks.map((row) => row.id), [taskA.id]);
   assert.deepEqual(tenantAData.housekeepingTasks.map((row) => row.organizationId), [orgA.id]);
+  assert.deepEqual(tenantAData.workflowDefinitions.map((row) => row.id), [workflowDefinitionA.id]);
+  assert.deepEqual(tenantAData.workflowDefinitions.map((row) => row.organizationId), [orgA.id]);
+  assert.deepEqual(tenantAData.workflowInstances.map((row) => row.id), [workflowInstanceA.id]);
+  assert.deepEqual(tenantAData.workflowTasks.map((row) => row.id), [workflowTaskA.id]);
+  assert.deepEqual(tenantAData.notifications.map((row) => row.id), [notificationA.id]);
+  assert.deepEqual(tenantAData.notifications.map((row) => row.recipientIdentityId), [identityA.id]);
   assert.deepEqual(tenantAData.guests, []);
 
   await prisma.$transaction(async (tx) => {
@@ -213,6 +373,49 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
         roomId: roomB.id,
         taskType: "CROSS_TENANT_ATTEMPT",
         createdByIdentityId: identityA.id,
+      },
+    });
+  }));
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true), set_config('app.current_identity_id', $2, true)",
+      orgA.id,
+      identityA.id,
+    );
+    return tx.moduleEventInbox.findMany();
+  }));
+
+  const workerInbox = await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_worker");
+    return tx.moduleEventInbox.findMany({ select: { id: true, organizationId: true } });
+  });
+  assert.deepEqual(workerInbox.map((row) => row.organizationId).sort(), [orgA.id, orgB.id].sort());
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_worker");
+    await tx.moduleEventInbox.update({
+      where: { id: inboxA.id },
+      data: { status: "PROCESSED", processedAt: new Date() },
+    });
+  });
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true), set_config('app.current_identity_id', $2, true)",
+      orgA.id,
+      identityA.id,
+    );
+    return tx.notification.create({
+      data: {
+        organizationId: orgA.id,
+        propertyId: propertyA.id,
+        recipientIdentityId: identityB.id,
+        dedupeKey: "rls-forbidden-recipient",
+        category: "SECURITY",
+        title: "Forbidden recipient",
+        body: "This must be rejected.",
       },
     });
   }));

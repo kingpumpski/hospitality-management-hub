@@ -52,6 +52,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Create disposable CI schema
         run: npx prisma db push --skip-generate
+      - name: Seed shared permission catalogue into disposable CI database
+        run: node prisma/seed.cjs
       - name: Apply proposed role assignment guardrails to disposable CI database
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/diagnostics/proposed-role-assignment-constraints.sql
       - name: Run PostgreSQL role assignment integration tests

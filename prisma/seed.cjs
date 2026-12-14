@@ -1,8 +1,7 @@
-const catalogue = require("../src/security/permission-catalog.json");
-const permissions = catalogue.permissions;
-
 async function main() {
   const { PrismaClient } = await import("@prisma/client");
+  const catalogueModule = await import("../src/security/permission-catalog.json", { with: { type: "json" } });
+  const permissions = catalogueModule.default.permissions;
   const prisma = new PrismaClient();
   try {
     for (const permission of permissions) {

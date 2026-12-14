@@ -33,5 +33,5 @@ test("event envelope rejects unknown events, missing identifiers and unapproved 
   assert.ok(events.validateDomainEventEnvelope({ ...base, type: "unknown.event" }).includes("unknown_event_type"));
   assert.ok(events.validateDomainEventEnvelope({ ...base, organizationId: "" }).some(x => x.includes("organizationId")));
   assert.ok(events.validateDomainEventEnvelope(null).includes("invalid_envelope"));
-  assert.ok(events.validateDomainEventEnvelope({ type: 42 }).includes("unknown_event_type"));
+  assert.ok(events.validateDomainEventEnvelope({ type: 42 }).includes("missing_or_invalid_type"));
 });

@@ -10,8 +10,8 @@ export interface VerifiedDatabaseIdentity {
 }
 
 /**
- * Establish a tenant-only transaction context. Explicitly clear identity
- * bootstrap claims so policies cannot accidentally combine the two modes.
+ * Establish a tenant context and, when supplied, the trusted actor identity.
+ * Always clear identity-bootstrap claims so policies cannot combine modes.
  */
 export async function setDatabaseTenantContext(
   transaction: TenantDatabaseTransaction,

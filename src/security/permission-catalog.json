@@ -1236,6 +1236,12 @@
       "description": "Request time-limited, audited platform support access",
       "module": "cross-cutting",
       "scope": "platform"
+    },
+    {
+      "code": "property.manage",
+      "description": "Manage organization property configuration and lifecycle.",
+      "module": "property-admin",
+      "scope": "organization"
     }
   ],
   "roles": [
@@ -1442,7 +1448,8 @@
         "security.permissions.delegate",
         "security.sessions.revoke",
         "privacy.requests.manage",
-        "data.exports.approve"
+        "data.exports.approve",
+        "property.manage"
       ]
     },
     {
@@ -1641,7 +1648,8 @@
         "sustainability.report.export",
         "audit.events.view",
         "security.memberships.manage",
-        "security.roles.assign"
+        "security.roles.assign",
+        "property.manage"
       ]
     },
     {

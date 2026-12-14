@@ -121,7 +121,7 @@ export function validateDomainEventEnvelope(input: unknown): string[] {
   if (typeof envelope.type === "string" && !contract) errors.push("unknown_event_type");
   if (envelope.schemaVersion !== 1 || contract?.version !== envelope.schemaVersion) errors.push("unsupported_schema_version");
   if (typeof envelope.occurredAt !== "string" ||
-      !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(envelope.occurredAt) ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(envelope.occurredAt) ||
       !Number.isFinite(Date.parse(envelope.occurredAt))) {
     errors.push("invalid_occurred_at");
   }

@@ -39,9 +39,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Normalize npm lockfile for clean installation
-        run: rm -f package-lock.json && npm install --package-lock-only --include=optional --ignore-scripts --no-audit --no-fund
-      - name: Verify Linux native packages are present in the lockfile
+      - name: Verify committed lockfile includes Linux native packages
         run: |
           node -e "const lock=require('./package-lock.json'); for (const name of ['lightningcss-linux-x64-gnu','@tailwindcss/oxide-linux-x64-gnu','@next/swc-linux-x64-gnu']) { if (!lock.packages['node_modules/'+name]) throw new Error('Missing optional native package in lockfile: '+name); }"
       - name: Install locked dependencies
@@ -73,13 +71,6 @@ jobs:
           NODE_OPTIONS: --conditions=react-server
           NODE_PATH: ${{ github.workspace }}/tests/support
         run: node --test tests/integration/outbox-worker-isolation.test.cjs
-      - name: Preserve normalized lockfile for repository repair
-        uses: actions/upload-artifact@v4
-        with:
-          name: normalized-package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 2
       - name: Compile registry for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --outDir .test-build src/modules/registry.ts
       - name: Run registry tests
@@ -142,7 +133,7 @@ jobs:
         run: node --test tests/modules/housekeeping-task-policy.test.cjs
       - name: Compile housekeeping room readiness policy for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .housekeeping-readiness-build src/modules/housekeeping/room-readiness-policy.ts
-      - name: Run housekeeping room readiness tests
+      - name: Run housekeeping room readiness policy tests
         run: node --test tests/modules/room-readiness-policy.test.cjs
       - name: Compile hotel reservation policy for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .reservation-build src/modules/hotel-pms/availability-policy.ts src/modules/hotel-pms/reservation-policy.ts
@@ -166,7 +157,7 @@ jobs:
         run: node --test tests/modules/payment-policy.test.cjs
       - name: Compile inventory costing and recipe policies for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .costing-build src/modules/commerce/money.ts src/modules/inventory/costing-policy.ts
-      - name: Run inventory costing and recipe policy tests
+      - name: Run inventory costing and recipe policies
         run: node --test tests/modules/costing-policy.test.cjs
       - name: Compile finance journal and cash policies for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .finance-build src/modules/commerce/money.ts src/modules/finance/journal-policy.ts src/modules/finance/cash-reconciliation-policy.ts

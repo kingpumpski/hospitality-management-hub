@@ -139,9 +139,8 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
       taskKey: "inspect-room",
       title: "Inspect room",
       taskType: "APPROVAL",
-      status: "ASSIGNED",
+      status: "OPEN",
       requiredPermission: "housekeeping.tasks.inspect",
-      assigneeIdentityId: identityA.id,
       createdByIdentityId: identityA.id,
       makerCheckerRequired: true,
     },
@@ -160,6 +159,15 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
       createdByIdentityId: identityA.id,
     },
   }));
+
+  await assert.rejects(() => prisma.workflowTask.update({
+    where: { id: workflowTaskA.id },
+    data: {
+      status: "COMPLETED",
+      completedByIdentityId: identityA.id,
+      completedAt: new Date(),
+    },
+  }));
   await prisma.workflowTask.create({
     data: {
       organizationId: orgB.id,
@@ -168,9 +176,8 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
       taskKey: "inspect-room",
       title: "Inspect room",
       taskType: "APPROVAL",
-      status: "ASSIGNED",
+      status: "OPEN",
       requiredPermission: "housekeeping.tasks.inspect",
-      assigneeIdentityId: identityB.id,
       createdByIdentityId: identityB.id,
       makerCheckerRequired: true,
     },

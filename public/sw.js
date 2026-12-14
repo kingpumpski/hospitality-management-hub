@@ -22,7 +22,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || request.headers.has("authorization")) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/") || url.pathname.startsWith("/rest/")) return;
 
-  const isStaticAsset = STATIC_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) || STATIC_EXTENSIONS.test(url.pathname);
+  const isStaticAsset = STATIC_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
   if (!isStaticAsset) return;
 
   event.respondWith((async () => {

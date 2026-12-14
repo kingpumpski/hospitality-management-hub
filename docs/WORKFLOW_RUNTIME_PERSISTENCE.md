@@ -22,7 +22,7 @@ The candidate `prisma/diagnostics/proposed-tenant-rls.sql` is applied only in di
 - Notification rows are additionally restricted by `app.current_identity_id`; `setDatabaseTenantContext` clears bootstrap issuer/subject claims and can bind a trusted actor identity. Audited transactions pass the verified identity ID.
 - `ghop_app` cannot read or mutate the module event inbox.
 - Dedicated `ghop_worker` can claim and update outbox/inbox events across tenants. It remains a non-superuser, non-BYPASSRLS role with only the required table grants.
-- Dedicated `ghop_notification_worker` can enqueue notifications only for an active organization member and a property belonging to the current organization. Its read scope is constrained to active recipients in the current tenant/property.
+- Dedicated `ghop_notification_worker` can enqueue notifications only for an active organization member and a property belonging to the current organization. Its read scope is constrained to active recipients in the current tenant/property; it cannot update or delete notifications.
 - Property checks are repeated in RLS for workflow instances, tasks, inbox entries and notifications.
 
 The RLS integration test verifies cross-tenant denial, missing-context denial, notification recipient isolation, worker-only inbox access, active-member notification delivery, and rejection of unregistered task permission codes.

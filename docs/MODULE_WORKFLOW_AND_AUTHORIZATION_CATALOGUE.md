@@ -35,7 +35,7 @@ A workflow marked `policy_ready` means its domain policy exists; it does not imp
 
 ## Cross-module communication
 
-`src/modules/integration-contracts.ts` defines versioned domain event contracts. Each event has one owning module, authorized consumers, a required publisher permission, a data classification and an allow-list of payload fields.
+`src/modules/integration-contracts.ts` defines versioned domain event contracts. `src/modules/event-router.ts` creates a permission-checked, dependency-aware dispatch plan with per-consumer idempotency keys; it does not perform external side effects. Each event has one owning module, authorized consumers, a required publisher permission, a data classification and an allow-list of payload fields.
 
 The common envelope requires:
 - Stable event and idempotency identifiers.

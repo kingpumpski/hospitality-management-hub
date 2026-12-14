@@ -35,7 +35,7 @@
       "code": "property.view",
       "description": "view access for property administration.",
       "module": "property-admin",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "property.create",
@@ -47,7 +47,7 @@
       "code": "property.update",
       "description": "update access for property administration.",
       "module": "property-admin",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "property.archive",
@@ -59,25 +59,25 @@
       "code": "property.departments.manage",
       "description": "departments manage access for property administration.",
       "module": "property-admin",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "property.outlets.manage",
       "description": "outlets manage access for property administration.",
       "module": "property-admin",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "property.terminals.manage",
       "description": "terminals manage access for property administration.",
       "module": "property-admin",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "property.settings.manage",
       "description": "settings manage access for property administration.",
       "module": "property-admin",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "restaurant.view",
@@ -863,25 +863,25 @@
       "code": "workflow.approval.view",
       "description": "approval view access for workflow and approvals.",
       "module": "workflow",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "workflow.approval.submit",
       "description": "approval submit access for workflow and approvals.",
       "module": "workflow",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "workflow.approval.approve",
       "description": "approval approve access for workflow and approvals.",
       "module": "workflow",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "workflow.approval.reject",
       "description": "approval reject access for workflow and approvals.",
       "module": "workflow",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "workflow.delegation.manage",
@@ -899,19 +899,19 @@
       "code": "communications.view",
       "description": "view access for communications.",
       "module": "communications",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "communications.send",
       "description": "send access for communications.",
       "module": "communications",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "communications.message.manage",
       "description": "message manage access for communications.",
       "module": "communications",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "communications.channel.manage",
@@ -923,37 +923,37 @@
       "code": "communications.delivery.view",
       "description": "delivery view access for communications.",
       "module": "communications",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "documents.view",
       "description": "view access for documents.",
       "module": "documents",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "documents.upload",
       "description": "upload access for documents.",
       "module": "documents",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "documents.update",
       "description": "update access for documents.",
       "module": "documents",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "documents.approve",
       "description": "approve access for documents.",
       "module": "documents",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "documents.export",
       "description": "export access for documents.",
       "module": "documents",
-      "scope": "organization"
+      "scope": "property"
     },
     {
       "code": "documents.retention.manage",
@@ -1635,7 +1635,6 @@
         "compliance.records.view",
         "compliance.temperature.record",
         "compliance.corrective.create",
-        "workflow.definition.view",
         "workflow.approval.view",
         "workflow.approval.submit",
         "communications.view",
@@ -1645,8 +1644,7 @@
         "analytics.report.view",
         "analytics.report.export",
         "ai.insights.view",
-        "pms.rooms.view",
-        "property.manage"
+        "pms.rooms.view"
       ]
     },
     {
@@ -1687,14 +1685,12 @@
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view",
         "documents.view",
         "documents.upload",
         "documents.update",
         "documents.approve",
-        "documents.export",
-        "documents.retention.manage"
+        "documents.export"
       ]
     },
     {
@@ -1803,7 +1799,6 @@
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view"
       ]
     },
@@ -1865,7 +1860,6 @@
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view"
       ]
     },
@@ -1967,18 +1961,13 @@
         "finance.period.close",
         "finance.report.export",
         "finance.budget.manage",
-        "workflow.definition.view",
-        "workflow.definition.manage",
         "workflow.approval.view",
         "workflow.approval.submit",
         "workflow.approval.approve",
         "workflow.approval.reject",
-        "workflow.delegation.manage",
-        "workflow.escalation.manage",
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view"
       ]
     },
@@ -2115,14 +2104,12 @@
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view",
         "documents.view",
         "documents.upload",
         "documents.update",
         "documents.approve",
-        "documents.export",
-        "documents.retention.manage"
+        "documents.export"
       ]
     },
     {
@@ -2162,11 +2149,9 @@
         "documents.update",
         "documents.approve",
         "documents.export",
-        "documents.retention.manage",
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view"
       ]
     },
@@ -2214,11 +2199,9 @@
         "documents.update",
         "documents.approve",
         "documents.export",
-        "documents.retention.manage",
         "communications.view",
         "communications.send",
         "communications.message.manage",
-        "communications.channel.manage",
         "communications.delivery.view",
         "analytics.report.view",
         "analytics.report.create",

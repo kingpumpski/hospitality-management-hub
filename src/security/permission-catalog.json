@@ -1049,37 +1049,37 @@
       "code": "platform.tenant.view",
       "description": "tenant view access for saas and franchise administration.",
       "module": "saas-admin",
-      "scope": "organization"
+      "scope": "platform"
     },
     {
       "code": "platform.tenant.manage",
       "description": "tenant manage access for saas and franchise administration.",
       "module": "saas-admin",
-      "scope": "organization"
+      "scope": "platform"
     },
     {
       "code": "platform.plan.manage",
       "description": "plan manage access for saas and franchise administration.",
       "module": "saas-admin",
-      "scope": "organization"
+      "scope": "platform"
     },
     {
       "code": "platform.entitlement.manage",
       "description": "entitlement manage access for saas and franchise administration.",
       "module": "saas-admin",
-      "scope": "organization"
+      "scope": "platform"
     },
     {
       "code": "platform.usage.view",
       "description": "usage view access for saas and franchise administration.",
       "module": "saas-admin",
-      "scope": "organization"
+      "scope": "platform"
     },
     {
       "code": "platform.support.session.approve",
       "description": "support session approve access for saas and franchise administration.",
       "module": "saas-admin",
-      "scope": "organization"
+      "scope": "platform"
     },
     {
       "code": "sustainability.report.view",
@@ -2298,8 +2298,6 @@
         "ai.insights.view",
         "ai.forecast.view",
         "integrations.view",
-        "platform.tenant.view",
-        "platform.usage.view",
         "sustainability.report.view",
         "executive.dashboard.view",
         "pms.rooms.view",

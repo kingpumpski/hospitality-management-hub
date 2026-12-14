@@ -35,12 +35,12 @@ export function validatePermissionCatalog(): string[] {
     if (!permission.description.trim()) errors.push(`Missing description: ${permission.code}`);
   }
 
-  for (const module of moduleRegistry) {
-    for (const code of module.permissions) {
-      if (!permissionsByCode.has(code)) errors.push(`Module ${module.key} references unknown permission ${code}`);
+  for (const manifest of moduleRegistry) {
+    for (const code of manifest.permissions) {
+      if (!permissionsByCode.has(code)) errors.push(`Module ${manifest.key} references unknown permission ${code}`);
     }
-    if (!permissionCatalog.some((permission) => permission.module === module.key)) {
-      errors.push(`Module ${module.key} has no granular permission definitions`);
+    if (!permissionCatalog.some((permission) => permission.module === manifest.key)) {
+      errors.push(`Module ${manifest.key} has no granular permission definitions`);
     }
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -100,7 +101,6 @@ export function SignInExperience() {
               loop
               playsInline
               preload="metadata"
-              poster="/images/hospitality-reception-poster.jpg"
               onError={() => setVideoUnavailable(true)}
               aria-hidden="true"
             >
@@ -178,7 +178,7 @@ export function SignInExperience() {
           </form>
 
           <div className="ghop-signin-security"><span><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 16 5v4.4c0 4-2.5 6.7-6 8.1-3.5-1.4-6-4.1-6-8.1V5l6-2.5Z" stroke="currentColor" strokeWidth="1.4"/><path d="m7.2 9.8 1.8 1.8 3.8-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg> SECURE ACCESS</span><span>Protected by encrypted authentication</span></div>
-          <p className="ghop-signin-help">Need access? <a href="mailto:platform-admin@hospitality.example">Contact your platform administrator</a></p>
+          <p className="ghop-signin-help">Need access? Contact your platform administrator.</p>
         </div>
         <footer className="ghop-signin-footer"><span>© {new Date().getFullYear()} GHOP</span><span>BUILT FOR HOSPITALITY, EVERYWHERE.</span></footer>
       </section>

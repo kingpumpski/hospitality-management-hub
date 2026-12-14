@@ -1,6 +1,6 @@
 import { moduleRegistry, type ModuleKey } from "./registry";
 import { getWorkspaceWorkflows, type WorkflowReadiness } from "./workspace-blueprints";
-import { permissionCatalog } from "@/security/permission-catalog";
+import { permissionCatalog } from "../security/permission-catalog";
 
 export type WorkflowStage =
   | "DRAFT" | "SUBMITTED" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED"

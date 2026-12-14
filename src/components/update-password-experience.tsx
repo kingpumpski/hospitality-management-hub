@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -65,7 +66,7 @@ export function UpdatePasswordExperience() {
             <button className="ghop-signin-submit" type="submit" disabled={busy}><span>{busy ? "UPDATING PASSWORD…" : "UPDATE PASSWORD"}</span><span aria-hidden="true">→</span></button>
           </form>
         )}
-        <a className="ghop-password-back" href="/sign-in">Back to sign in</a>
+        <Link className="ghop-password-back" href="/sign-in">Back to sign in</Link>
       </section>
     </main>
   );

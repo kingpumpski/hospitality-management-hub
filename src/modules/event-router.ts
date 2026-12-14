@@ -8,6 +8,10 @@ export type EventDispatchPlan =
       correlationId: string;
       deliveries: Array<{
         consumer: ModuleKey;
+        organizationId: string;
+        propertyId?: string;
+        eventId: string;
+        correlationId: string;
         dedupeKey: string;
         causationId: string;
         payload: Record<string, unknown>;
@@ -20,8 +24,9 @@ export type EventDispatchPlan =
     };
 
 /**
- * Build an idempotent dispatch plan only. The caller must persist deliveries
- * through the outbox and each consumer must re-authorize referenced records.
+ * Build an idempotent dispatch plan only. publisherPermissions must come from
+ * a server-verified context, never client input. Persist deliveries through the
+ * outbox and require each consumer to re-authorize referenced records.
  */
 export function resolveEventDispatchPlan(
   envelope: DomainEventEnvelope,
@@ -59,6 +64,10 @@ export function resolveEventDispatchPlan(
       .filter((consumer) => enabled.has(consumer))
       .map((consumer) => ({
         consumer,
+        organizationId: envelope.organizationId,
+        ...(envelope.propertyId ? { propertyId: envelope.propertyId } : {}),
+        eventId: envelope.eventId,
+        correlationId: envelope.correlationId,
         dedupeKey: `${envelope.idempotencyKey}:${consumer}`,
         causationId: envelope.eventId,
         payload: envelope.payload,

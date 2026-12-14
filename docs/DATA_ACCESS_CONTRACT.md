@@ -29,6 +29,8 @@
 | GET | `/api/v1/memberships` | Paginated organization membership directory | Implemented; requires `organization.membership.view` and tenant-scoped query |
 | GET | `/api/v1/roles` | Organization role catalogue | Implemented; requires `organization.roles.view` |
 | POST | `/api/v1/roles` | Create organization-scoped custom role | Implemented; requires `organization.roles.manage`, idempotency key and permission-delegation checks |
+| GET | `/api/v1/roles/templates` | List scoped role templates and permission definitions | Implemented; requires `organization.roles.view`; platform templates are withheld |
+| POST | `/api/v1/roles/templates` | Instantiate an organization-scoped role template | Implemented; requires `organization.roles.manage`, actor possession of every template permission, idempotency key and atomic audit/outbox writes; property-scoped template assignment remains separate |
 
 ## Server-side services
 

@@ -2366,6 +2366,38 @@
         "platform.usage.view",
         "platform.audit.view"
       ]
+    },
+    {
+      "key": "security-administrator",
+      "name": "Security administrator",
+      "scope": "ORGANIZATION",
+      "description": "Administer membership, role delegation and access reviews within the organization.",
+      "permissionCodes": [
+        "organization.membership.view",
+        "organization.roles.view",
+        "organization.roles.manage",
+        "security.memberships.manage",
+        "security.roles.assign",
+        "security.permissions.delegate",
+        "security.sessions.revoke",
+        "audit.events.view",
+        "audit.events.export"
+      ]
+    },
+    {
+      "key": "privacy-officer",
+      "name": "Privacy officer",
+      "scope": "ORGANIZATION",
+      "description": "Manage privacy requests and consent governance with auditable access.",
+      "permissionCodes": [
+        "privacy.requests.manage",
+        "crm.guest.view",
+        "crm.consent.manage",
+        "documents.view",
+        "audit.events.view",
+        "data.exports.approve",
+        "communications.view"
+      ]
     }
   ]
 }

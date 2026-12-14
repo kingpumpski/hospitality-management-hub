@@ -6,8 +6,8 @@ const registry = require("../../.platform-contract-build/modules/registry.js");
 
 test("all modules publish or consume governed cross-module events", () => {
   assert.deepEqual(events.validateDomainEventContracts(), []);
-  for (const module of registry.moduleRegistry) {
-    assert.ok(events.getEventsOwnedBy(module.key).length || events.getEventsConsumedBy(module.key).length, module.key);
+  for (const moduleKey of registry.moduleRegistry.map(item => item.key)) {
+    assert.ok(events.getEventsOwnedBy(moduleKey).length || events.getEventsConsumedBy(moduleKey).length, moduleKey);
   }
 });
 

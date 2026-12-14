@@ -1,5 +1,5 @@
 import catalogue from "./permission-catalog.json";
-import { moduleRegistry, type ModuleKey } from "@/modules/registry";
+import { moduleRegistry, type ModuleKey } from "../modules/registry";
 import { canDelegatePermissions } from "./role-policy";
 
 export type PermissionDefinition = (typeof catalogue.permissions)[number];

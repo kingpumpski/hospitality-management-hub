@@ -380,6 +380,49 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
       "SELECT set_config('app.current_organization_id', $1, true)",
       orgA.id,
     );
+    return tx.workflowInstance.create({
+      data: {
+        organizationId: orgB.id,
+        propertyId: propertyB.id,
+        definitionId: workflowDefinitionB.id,
+        definitionVersion: 1,
+        moduleKey: "housekeeping",
+        workflowKey: "room-turnover",
+        aggregateType: "Room",
+        aggregateId: roomB.id,
+        currentStage: "ASSIGNED",
+        correlationId: "rls-cross-tenant-workflow",
+        idempotencyKey: "rls-cross-tenant-workflow",
+        createdByIdentityId: identityA.id,
+      },
+    });
+  }));
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.workflowTask.create({
+      data: {
+        organizationId: orgA.id,
+        propertyId: propertyA.id,
+        workflowInstanceId: workflowInstanceB.id,
+        taskKey: "cross-tenant-task",
+        title: "Cross tenant task",
+        requiredPermission: "housekeeping.tasks.inspect",
+        createdByIdentityId: identityA.id,
+      },
+    });
+  }));
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
     return tx.housekeepingTask.create({
       data: {
         organizationId: orgB.id,

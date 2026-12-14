@@ -40,7 +40,7 @@ GRANT SELECT, UPDATE ON "OutboxEvent" TO ghop_worker;
 GRANT SELECT, INSERT, UPDATE ON "ModuleEventInbox" TO ghop_worker;
 GRANT USAGE ON SCHEMA public TO ghop_notification_worker;
 GRANT SELECT ON "OrganizationMembership", "Property" TO ghop_notification_worker;
-GRANT INSERT ON "Notification" TO ghop_notification_worker;
+GRANT SELECT, INSERT ON "Notification" TO ghop_notification_worker;
 
 CREATE OR REPLACE FUNCTION ghop_current_organization_id()
 RETURNS text
@@ -480,6 +480,18 @@ CREATE POLICY "Notification_recipient_tenant_isolation" ON "Notification"
         WHERE p.id = "Notification"."propertyId"
           AND p."organizationId" = ghop_current_organization_id()
       )
+    )
+  );
+
+CREATE POLICY "Notification_worker_read" ON "Notification"
+  FOR SELECT TO ghop_notification_worker
+  USING (
+    "organizationId" = ghop_current_organization_id()
+    AND EXISTS (
+      SELECT 1 FROM "OrganizationMembership" om
+      WHERE om."organizationId" = "Notification"."organizationId"
+        AND om."identityId" = "Notification"."recipientIdentityId"
+        AND om."status" = 'ACTIVE'::"MembershipStatus"
     )
   );
 

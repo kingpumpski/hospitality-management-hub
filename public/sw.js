@@ -1,6 +1,6 @@
 const CACHE_NAME = "ghop-static-v1";
 const STATIC_PATH_PREFIXES = ["/_next/static/", "/fonts/"];
-const STATIC_EXTENSIONS = /\\.(?:css|js|mjs|woff2?|ttf|otf|svg|png|jpg|jpeg|webp|ico)$/i;
+const STATIC_EXTENSIONS = /\.(?:css|js|mjs|woff2?|ttf|otf|svg|png|jpg|jpeg|webp|ico)$/i;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());

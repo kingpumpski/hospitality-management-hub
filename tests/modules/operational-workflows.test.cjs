@@ -7,9 +7,9 @@ const events = require("../../.platform-contract-build/modules/integration-contr
 
 test("every registered module has operational workflows for every workspace blueprint", () => {
   assert.deepEqual(workflows.validateOperationalWorkflowCatalog(), []);
-  for (const module of registry.moduleRegistry) {
-    const items = workflows.getOperationalWorkflows(module.key);
-    assert.equal(items.length, 3, module.key);
+  for (const moduleKey of registry.moduleRegistry.map(item => item.key)) {
+    const items = workflows.getOperationalWorkflows(moduleKey);
+    assert.equal(items.length, 3, moduleKey);
     assert.ok(items.every(item => item.module === module.key));
   }
 });

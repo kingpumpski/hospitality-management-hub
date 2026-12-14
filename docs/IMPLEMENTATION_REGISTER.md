@@ -21,7 +21,7 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 | GHOP-015 | Inventory, recipes and procurement | Supply Chain | In progress | Stock valuation, FIFO consumption, recipe batch costing, goods receipt and three-way supplier invoice matching policies implemented; purchase persistence, approvals, supplier integrations and valuation ledger posting remain. |
 | GHOP-016 | Restaurant/bar/pub/club/cafeteria contexts | Service Operations | In progress | Table service session and kitchen ticket lifecycle policies implemented; table allocation persistence, POS workflow, kitchen dispatch adapters and operational UI remain. |
 | GHOP-017 | Hotel PMS and reservation concurrency | Accommodation | In progress | Reservation lifecycle, half-open stay validation and room-conflict policy implemented; tenant-owned guest persistence, transactional room locking and booking APIs remain. |
-| GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | In progress | Assignment, execution, blocking, completion, independent inspection and rework lifecycle policies implemented; task persistence, checklists, room readiness and laundry/room-service workflows remain. |
+| GHOP-018 | Housekeeping, laundry and room service | Accommodation Ops | In progress | Room-task persistence, tenant-scoped task APIs, audited transitions, optimistic concurrency and candidate RLS tests added; CI verification pending. Browser workflow, checklist templates, room-readiness projection, laundry/room-service workflows, production migration and deployment remain. |
 | GHOP-019 | Events, catering and venue scheduling | Events | Planned | Resource conflict tests |
 | GHOP-020 | HR, rostering and attendance | Workforce | In progress | Shift assignment, skill matching, approved-leave exclusion, rest-period and seven-day work-limit policies implemented; roster generation, attendance capture, payroll and workforce persistence remain. |
 | GHOP-021 | CRM, loyalty and guest experience | CRM | Planned | Consent and identity matching tests |
@@ -77,6 +77,8 @@ Status vocabulary: Not assessed · Planned · In progress · Implemented · Veri
 - CI also applies candidate tenant RLS policies to the disposable PostgreSQL service and tests missing-context denial, tenant-separated property/room reads, cross-tenant write rejection and blocked direct access to the legacy global Guest table. These policies are not active in application databases because transaction-local tenant context propagation is not yet implemented across all query paths.
 
 - Hotel PMS availability results now support local search, reservation-conflict filtering and room/floor/status sorting across the pages loaded in the current search. These controls do not change server queries, reservation records or pagination semantics.
+
+- Housekeeping task persistence now has an organization/property/room-scoped Prisma model, active-property-member assignment checks, supervisor/assignee/independent-inspector transition enforcement, optimistic version checks, audited transactional writes and outbox events. API routes expose task listing, creation and transitions; candidate RLS and disposable PostgreSQL isolation/ownership tests are included. This is not yet live-migrated or deployed, and task notifications/checklists/UI/room-readiness projections remain outstanding.
 
 These items are code foundations. They are not evidence that a database migration, production identity provider, MFA, RLS, operational transaction or deployment has been activated.
 

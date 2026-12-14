@@ -9,16 +9,26 @@ export interface VerifiedDatabaseIdentity {
   subject: string;
 }
 
-/** Set transaction-local tenant context from a server-verified tenant decision. */
+/**
+ * Establish a tenant-only transaction context. Explicitly clear identity
+ * bootstrap claims so policies cannot accidentally combine the two modes.
+ */
 export async function setDatabaseTenantContext(
   transaction: TenantDatabaseTransaction,
   tenantId: string,
 ): Promise<void> {
   if (!tenantId || tenantId.length > 256) throw new Error("Invalid tenant database context");
-  await transaction.$queryRaw`SELECT set_config('app.current_organization_id', ${tenantId}, true)`;
+  await transaction.$queryRaw`SELECT
+    set_config('app.current_organization_id', ${tenantId}, true),
+    set_config('app.current_identity_issuer', '', true),
+    set_config('app.current_identity_subject', '', true)`;
 }
 
-/** Set transaction-local identity claims before resolving organization memberships. */
+/**
+ * Establish identity-only context before membership resolution. Clearing the
+ * organization setting is essential: identity bootstrap RLS policies must not
+ * inherit a tenant selected by any earlier transaction on a pooled connection.
+ */
 export async function setDatabaseIdentityContext(
   transaction: TenantDatabaseTransaction,
   identity: VerifiedDatabaseIdentity,
@@ -28,6 +38,7 @@ export async function setDatabaseIdentityContext(
     throw new Error("Invalid verified identity database context");
   }
   await transaction.$queryRaw`SELECT
+    set_config('app.current_organization_id', '', true),
     set_config('app.current_identity_issuer', ${identity.issuer}, true),
     set_config('app.current_identity_subject', ${identity.subject}, true)`;
 }

@@ -225,3 +225,176 @@ select { height: 36px; border: 1px solid var(--line); border-radius: 8px; backgr
   .ghop-operational-query button { width: 100%; }
   .ghop-operational-results-heading { align-items: flex-start; flex-direction: column; }
 }
+
+
+.ghop-housekeeping-task-console { display: grid; gap: 16px; }
+.ghop-operational-query select, .ghop-housekeeping-assignment-controls input, .ghop-housekeeping-assignment-controls select {
+  min-width: 220px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 11px;
+  color: #34413e;
+  font-size: 12px;
+}
+.ghop-housekeeping-assignment-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 14px;
+}
+.ghop-housekeeping-assignment-controls label { display: grid; gap: 7px; color: #687571; font-size: 11px; }
+.ghop-housekeeping-assignment-controls input, .ghop-housekeeping-assignment-controls select { width: 100%; }
+.ghop-housekeeping-assignment-controls .ghop-operational-help { grid-column: 1 / -1; margin: 0; color: #8a9692; font-size: 10px; }
+.ghop-housekeeping-task-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ghop-housekeeping-task-actions button {
+  min-height: 30px;
+  border: 1px solid #dce6e2;
+  border-radius: 7px;
+  background: #f7faf8;
+  color: #38665d;
+  padding: 0 9px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ghop-housekeeping-task-actions button:disabled { opacity: .5; cursor: wait; }
+.ghop-housekeeping-task-console .ghop-operational-results-heading > button {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: #52635e;
+  padding: 0 12px;
+  font-size: 10px;
+  font-weight: 700;
+}
+@media (max-width: 720px) {
+  .ghop-housekeeping-assignment-controls { grid-template-columns: 1fr; }
+  .ghop-operational-query select { width: 100%; min-width: 0; }
+  .ghop-housekeeping-task-console .ghop-operational-results-heading { align-items: stretch; }
+}
+
+
+/* Workspace frame: fixed context header and independently scrollable navigation. */
+.ghop-shell { min-height: 100vh; display: grid; grid-template-columns: 276px minmax(0, 1fr); align-items: start; }
+.ghop-sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; display: flex; flex-direction: column; background: #f9fbfa; border-right: 1px solid var(--line); padding: 20px 14px 16px; }
+.ghop-sidebar::-webkit-scrollbar { width: 7px; }
+.ghop-sidebar::-webkit-scrollbar-thumb { background: #d8e2de; border-radius: 99px; }
+.ghop-brand { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; color: inherit; text-decoration: none; }
+.ghop-brand-mark { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 11px; background: #2f8176; color: white; font: 700 21px Georgia, serif; }
+.ghop-brand > span:last-child { min-width: 0; display: grid; gap: 3px; }
+.ghop-brand strong { font: 700 17px Georgia, serif; }
+.ghop-brand small { color: #87938f; font-size: 9px; line-height: 1.35; }
+.ghop-desktop-navigation { min-height: 0; flex: 1; }
+.ghop-nav { display: flex; flex-direction: column; gap: 4px; }
+.ghop-nav-link { min-height: 39px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; color: #63716c; text-decoration: none; font-size: 11px; }
+.ghop-nav-link:hover { background: #eef3f1; color: #344641; }
+.ghop-nav-link.active { background: #e7f0ed; color: #277d72; font-weight: 700; }
+.ghop-nav-link small { flex: none; color: #98a49f; font-size: 9px; }
+.ghop-nav-heading { display: grid; gap: 7px; padding: 12px 2px 6px; }
+.ghop-nav-search { display: grid; gap: 6px; color: #899590; font-size: 9px; }
+.ghop-nav-search input { width: 100%; min-width: 0; height: 35px; border: 1px solid var(--line); border-radius: 8px; padding: 0 9px; background: white; color: #34413e; font-size: 11px; }
+.ghop-nav-count { color: #98a49f; font-size: 9px; }
+.ghop-nav-empty { color: #899590; font-size: 11px; padding: 8px; }
+.ghop-nav-clear { align-self: flex-start; border: 0; background: transparent; color: #277d72; font-size: 10px; padding: 7px; }
+.ghop-sidebar-foot { flex: none; display: grid; gap: 4px; margin-top: 18px; padding: 12px 8px 2px; border-top: 1px solid var(--line); color: #65736e; font-size: 10px; }
+.ghop-sidebar-foot small { color: #9aa4a1; font-size: 9px; }
+.ghop-main { min-width: 0; min-height: 100vh; }
+.ghop-topbar { position: sticky; top: 0; z-index: 30; min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 28px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
+.ghop-topbar-context { min-width: 0; display: grid; gap: 4px; }
+.ghop-topbar-context strong { overflow: hidden; color: #34413e; font: 700 17px Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.ghop-topbar-kicker { color: #98a3a0; font-size: 8px; letter-spacing: 1px; }
+.ghop-topbar-actions { display: flex; align-items: center; gap: 14px; }
+.ghop-home-link { flex: none; color: #59877f; font-size: 10px; font-weight: 700; text-decoration: none; }
+.ghop-content { min-width: 0; max-width: 1600px; margin: 0 auto; padding: 24px 28px 40px; }
+.ghop-mobile-navigation { display: none; }
+.ghop-skip-link { position: absolute; top: -100px; left: 12px; z-index: 100; padding: 10px 14px; border-radius: 8px; background: #fff; color: #1f685f; }
+.ghop-skip-link:focus { top: 12px; }
+.ghop-connectivity { display: inline-flex; align-items: center; gap: 7px; color: #61716b; font-size: 10px; white-space: nowrap; }
+.ghop-connectivity-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #58a078; }
+.ghop-connectivity[data-state="offline"] .ghop-connectivity-dot { background: #c47c52; }
+.ghop-connectivity[data-state="checking"] .ghop-connectivity-dot { background: #c19a4e; }
+@media (max-width: 900px) {
+ .ghop-shell { grid-template-columns: 238px minmax(0,1fr); }
+ .ghop-content { padding: 20px 18px 32px; }
+ .ghop-topbar { padding-inline: 18px; }
+}
+@media (max-width: 680px) {
+ .ghop-shell { display: block; }
+ .ghop-sidebar { display: none; }
+ .ghop-topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+ .ghop-mobile-navigation { display: block; grid-column: 1 / -1; margin-top: 2px; }
+ .ghop-mobile-navigation summary { width: fit-content; cursor: pointer; color: #277d72; font-size: 11px; font-weight: 700; padding: 8px 2px; }
+ .ghop-mobile-navigation[open] .ghop-nav { max-height: min(55vh, 420px); overflow-y: auto; padding: 6px 0 10px; }
+ .ghop-topbar { min-height: 62px; padding: 8px 14px; }
+ .ghop-topbar-kicker { font-size: 7px; }
+ .ghop-topbar-context strong { font-size: 15px; }
+ .ghop-connectivity { font-size: 0; }
+ .ghop-connectivity-dot { width: 9px; height: 9px; }
+ .ghop-content { padding: 16px 14px 28px; }
+}
+
+/* Premium GHOP sign-in experience */
+.ghop-signin-page { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(430px, .84fr); background: #f7f6f2; color: #20302c; overflow: hidden; }
+.ghop-signin-visual { position: relative; isolation: isolate; min-height: 760px; min-height: 100svh; overflow: hidden; color: #fff; background: #243a35; }
+.ghop-signin-video-wrap, .ghop-signin-video, .ghop-signin-video-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ghop-signin-video { object-fit: cover; object-position: center 48%; transform: scale(1.025); animation: ghop-video-arrive 1.2s ease-out both; }
+.ghop-signin-video-fallback { background: radial-gradient(ellipse at 72% 42%, rgba(209,174,117,.4), transparent 30%), linear-gradient(120deg, #172b29 4%, #315047 48%, #92795d 100%); }
+.ghop-signin-visual-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(13,29,27,.78) 0%, rgba(15,31,28,.48) 52%, rgba(15,31,28,.13) 100%), linear-gradient(0deg, rgba(10,24,22,.62) 0%, transparent 44%, rgba(12,27,25,.24) 100%); }
+.ghop-signin-visual-top { position: absolute; z-index: 2; top: 42px; left: clamp(28px, 5.5vw, 82px); right: clamp(28px, 5.5vw, 82px); display: flex; align-items: center; justify-content: space-between; gap: 20px; animation: ghop-fade-up .8s .1s both; }
+.ghop-signin-brand { display: flex; align-items: center; gap: 13px; color: #fff; text-decoration: none; }
+.ghop-signin-brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.48); border-radius: 13px; color: #e7c99c; background: rgba(255,255,255,.08); backdrop-filter: blur(12px); }
+.ghop-signin-brand-mark svg { width: 29px; height: 29px; }
+.ghop-signin-brand > span:last-child { display: flex; flex-direction: column; gap: 4px; }
+.ghop-signin-brand strong { font-family: Georgia,serif; font-size: 20px; letter-spacing: 2.4px; font-weight: 500; }
+.ghop-signin-brand small { color: rgba(255,255,255,.7); font-size: 8px; letter-spacing: 1.7px; }
+.ghop-signin-edition { color: rgba(255,255,255,.72); font-size: 8px; letter-spacing: 2px; }
+.ghop-signin-story { position: absolute; z-index: 2; left: clamp(30px, 8vw, 120px); right: 8%; top: 50%; transform: translateY(-43%); max-width: 660px; animation: ghop-fade-up .9s .2s both; }
+.ghop-signin-overline { display: flex; align-items: center; gap: 11px; color: #e5c99f; font-size: 9px; letter-spacing: 2.5px; font-weight: 700; }
+.ghop-signin-overline i { width: 27px; height: 1px; background: #d6b88d; }
+.ghop-signin-story h1 { margin: 27px 0 18px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(54px, 6.5vw, 94px); line-height: .98; letter-spacing: -3.6px; font-weight: 400; text-wrap: balance; }
+.ghop-signin-story h1 em, .ghop-signin-welcome h2 em { color: #d7b98f; font-weight: 400; }
+.ghop-signin-story > p { max-width: 420px; margin: 0; color: rgba(255,255,255,.8); font-size: 14px; line-height: 1.9; }
+.ghop-signin-proof { display: flex; align-items: center; gap: 14px; margin-top: 46px; }
+.ghop-signin-proof-avatars { display: flex; padding-left: 2px; }
+.ghop-signin-proof-avatars span { width: 31px; height: 31px; margin-left: -3px; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.7); border-radius: 50%; color: #293d36; background: #e5d0b0; font-family: Georgia,serif; font-size: 11px; }
+.ghop-signin-proof-avatars span:nth-child(2) { background: #b8c5b9; }.ghop-signin-proof-avatars span:nth-child(3) { background: #d9b7a0; }.ghop-signin-proof-avatars span:nth-child(4) { color: #fff; background: rgba(255,255,255,.22); }
+.ghop-signin-proof > div:last-child { display: flex; flex-direction: column; gap: 4px; }
+.ghop-signin-proof strong { font-size: 11px; font-weight: 600; }.ghop-signin-proof small { color: rgba(255,255,255,.66); font-size: 10px; }
+.ghop-signin-visual-footer { position: absolute; z-index: 2; left: clamp(30px, 5.5vw, 82px); right: clamp(30px, 5.5vw, 82px); bottom: 35px; display: flex; justify-content: space-between; align-items: center; color: rgba(255,255,255,.6); font-size: 8px; letter-spacing: 2px; }
+.ghop-signin-visual-footer span:last-child { display: flex; align-items: center; gap: 12px; }.ghop-signin-visual-footer i { width: 34px; height: 1px; background: #d5b98e; }
+.ghop-signin-floating-note { position: absolute; z-index: 2; right: 38px; bottom: 95px; display: flex; align-items: center; gap: 12px; padding: 13px 17px 13px 13px; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; background: rgba(29,49,43,.48); backdrop-filter: blur(18px); box-shadow: 0 16px 50px rgba(0,0,0,.16); animation: ghop-float 6s ease-in-out infinite; }
+.ghop-signin-note-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 9px; color: #e6c99c; background: rgba(226,199,158,.13); }.ghop-signin-note-icon svg { width: 20px; }.ghop-signin-floating-note > span:nth-child(2) { display: flex; flex-direction: column; gap: 4px; }.ghop-signin-floating-note small { color: rgba(255,255,255,.58); font-size: 7px; letter-spacing: 1.5px; }.ghop-signin-floating-note strong { color: #fff; font-family: Georgia,serif; font-size: 14px; font-weight: 400; }.ghop-signin-note-spark { color: #e5c99f; font-size: 20px; margin-left: 8px; }
+.ghop-signin-panel { min-width: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 72px clamp(34px, 6.5vw, 94px) 32px; background: radial-gradient(ellipse at 90% 0%, rgba(224,211,189,.22), transparent 32%), #faf9f6; }
+.ghop-signin-panel-inner { width: 100%; max-width: 410px; margin: auto; animation: ghop-fade-up .8s .12s both; }
+.ghop-signin-mobile-brand { display: none; align-items: center; gap: 10px; margin-bottom: 44px; color: #25483f; }.ghop-signin-mobile-brand .ghop-signin-brand-mark { color: #9d8056; border-color: #e5ddcf; background: #f1ede5; }.ghop-signin-mobile-brand strong { font-family: Georgia,serif; font-size: 18px; letter-spacing: 2px; }
+.ghop-signin-kicker { color: #9b896c; font-size: 9px; letter-spacing: 2.5px; font-weight: 700; }
+.ghop-signin-welcome h2 { margin: 16px 0 10px; color: #233c35; font-family: Georgia,'Times New Roman',serif; font-size: clamp(42px, 4vw, 54px); font-weight: 400; letter-spacing: -1.8px; line-height: 1.08; }.ghop-signin-welcome h2 em { color: #a88c64; }
+.ghop-signin-welcome p { margin: 0; color: #87918b; font-size: 12px; line-height: 1.8; }
+.ghop-signin-form { display: flex; flex-direction: column; margin-top: 43px; }.ghop-signin-form > label, .ghop-signin-password-label label { margin-bottom: 10px; color: #485a53; font-size: 10px; font-weight: 700; letter-spacing: .25px; }
+.ghop-signin-input-wrap { position: relative; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 1px solid #e5e6df; border-radius: 9px; background: rgba(255,255,255,.72); transition: border-color .2s, box-shadow .2s, background .2s; }.ghop-signin-input-wrap:focus-within { border-color: #8ca99b; background: #fff; box-shadow: 0 0 0 4px rgba(84,128,106,.09); }.ghop-signin-input-wrap > svg { width: 18px; height: 18px; flex: none; color: #9aa69e; }.ghop-signin-input-wrap input { min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; color: #34463e; background: transparent; font-size: 12px; }.ghop-signin-input-wrap input::placeholder { color: #b1b9b3; }
+.ghop-signin-password-label { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; }.ghop-signin-password-label label { margin: 0 0 10px; }.ghop-signin-text-button { margin: 0 0 10px; padding: 0; border: 0; color: #8b795d; background: transparent; font-size: 10px; font-weight: 600; }.ghop-signin-text-button:hover { color: #456d5c; }.ghop-signin-text-button:disabled { opacity: .5; cursor: wait; }
+.ghop-signin-eye { padding: 6px 0 6px 8px; border: 0; color: #8e9a92; background: transparent; font-size: 8px; letter-spacing: 1px; font-weight: 700; }.ghop-signin-submit { height: 55px; display: flex; justify-content: space-between; align-items: center; margin-top: 29px; padding: 0 19px 0 22px; border: 1px solid #294c40; border-radius: 9px; color: #fff; background: linear-gradient(105deg, #254a3e, #315d4d); box-shadow: 0 10px 22px rgba(38,76,62,.16); transition: transform .2s, box-shadow .2s, background .2s; }.ghop-signin-submit:hover:not(:disabled) { transform: translateY(-2px); background: linear-gradient(105deg, #1d4035, #2c5948); box-shadow: 0 14px 26px rgba(38,76,62,.22); }.ghop-signin-submit:disabled { opacity: .68; cursor: wait; }.ghop-signin-submit span { font-size: 9px; letter-spacing: 1.5px; font-weight: 700; }.ghop-signin-submit svg { width: 19px; height: 19px; }
+.ghop-signin-feedback { margin: 13px 0 0; padding: 10px 12px; border-radius: 7px; font-size: 10px; line-height: 1.6; }.ghop-signin-feedback.error { color: #8b3d34; background: #fbefeb; border: 1px solid #f1d9d2; }.ghop-signin-feedback.success { color: #3c6c52; background: #edf5ee; border: 1px solid #dcebdd; }
+.ghop-signin-security { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 27px; padding-top: 19px; border-top: 1px solid #eae9e2; color: #a0a9a1; font-size: 8px; }.ghop-signin-security span:first-child { display: flex; align-items: center; gap: 6px; color: #758b7d; font-size: 8px; letter-spacing: 1px; font-weight: 700; white-space: nowrap; }.ghop-signin-security svg { width: 16px; height: 16px; }.ghop-signin-help { margin: 35px 0 0; color: #9ba49d; text-align: center; font-size: 10px; }.ghop-signin-help a { color: #6c806f; font-weight: 700; text-decoration: none; }.ghop-signin-help a:hover { text-decoration: underline; }
+.ghop-signin-footer { position: absolute; left: clamp(34px, 6.5vw, 94px); right: clamp(34px, 6.5vw, 94px); bottom: 27px; display: flex; justify-content: space-between; gap: 14px; color: #b1b8af; font-size: 7px; letter-spacing: 1.2px; }
+@keyframes ghop-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ghop-video-arrive { from { opacity: .4; transform: scale(1.08); } to { opacity: 1; transform: scale(1.025); } }
+@keyframes ghop-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@media (max-width: 1020px) { .ghop-signin-page { grid-template-columns: minmax(0, 1fr) minmax(390px, .9fr); }.ghop-signin-story { left: 7%; }.ghop-signin-story h1 { font-size: clamp(50px, 6vw, 70px); }.ghop-signin-edition { display: none; }.ghop-signin-floating-note { right: 22px; bottom: 85px; } }
+@media (max-width: 760px) { .ghop-signin-page { display: block; background: #faf9f6; }.ghop-signin-visual { min-height: 380px; height: 42svh; }.ghop-signin-visual-top { top: 22px; left: 22px; right: 22px; }.ghop-signin-brand-mark { width: 37px; height: 37px; }.ghop-signin-brand strong { font-size: 17px; }.ghop-signin-story { left: 28px; right: 28px; top: auto; bottom: 40px; transform: none; }.ghop-signin-overline { font-size: 8px; }.ghop-signin-story h1 { margin: 16px 0 10px; font-size: clamp(42px, 10vw, 62px); letter-spacing: -2px; }.ghop-signin-story > p { max-width: 470px; font-size: 11px; line-height: 1.65; }.ghop-signin-proof { display: none; }.ghop-signin-floating-note, .ghop-signin-visual-footer { display: none; }.ghop-signin-panel { min-height: 58svh; padding: 40px 28px 75px; }.ghop-signin-panel-inner { max-width: 480px; }.ghop-signin-mobile-brand { display: flex; margin-bottom: 30px; }.ghop-signin-mobile-brand .ghop-signin-brand-mark { width: 34px; height: 34px; }.ghop-signin-mobile-brand .ghop-signin-brand-mark svg { width: 24px; }.ghop-signin-welcome h2 { font-size: 43px; }.ghop-signin-form { margin-top: 28px; }.ghop-signin-footer { left: 28px; right: 28px; bottom: 20px; } }
+@media (max-width: 420px) { .ghop-signin-visual { min-height: 340px; }.ghop-signin-story h1 { font-size: 42px; }.ghop-signin-security { align-items: flex-start; flex-direction: column; }.ghop-signin-footer span:last-child { text-align: right; } }
+@media (prefers-reduced-motion: reduce) { .ghop-signin-video { display: none; }.ghop-signin-floating-note, .ghop-signin-panel-inner, .ghop-signin-visual-top, .ghop-signin-story { animation: none !important; }.ghop-signin-submit, .ghop-signin-input-wrap { transition: none; } }
+
+.ghop-password-page { min-height: 100svh; display: grid; place-items: center; padding: 28px; background: radial-gradient(ellipse at 15% 12%, rgba(218,202,175,.32), transparent 34%), linear-gradient(135deg,#f5f3ec,#e9eee8); }
+.ghop-password-card { width: min(100%, 440px); padding: 46px; border: 1px solid #e4e6dd; border-radius: 18px; background: rgba(255,255,255,.88); box-shadow: 0 28px 80px rgba(37,61,49,.1); animation: ghop-fade-up .6s both; }
+.ghop-password-card > .ghop-signin-brand-mark { margin-bottom: 28px; color: #9d8056; border-color: #e5ddcf; background: #f1ede5; }
+.ghop-password-card h1 { margin: 12px 0 9px; color: #233c35; font-family: Georgia,serif; font-size: 36px; font-weight: 400; letter-spacing: -1px; }
+.ghop-password-card > p { margin: 0; color: #87918b; font-size: 12px; line-height: 1.8; }
+.ghop-password-card .ghop-signin-form { margin-top: 28px; }
+.ghop-password-card .ghop-signin-input-wrap input { padding: 0; }
+.ghop-password-back { display: block; margin-top: 25px; color: #748779; text-align: center; text-decoration: none; font-size: 10px; font-weight: 700; }
+.ghop-password-back:hover { text-decoration: underline; }
+@media (max-width: 480px) { .ghop-password-card { padding: 30px 23px; } }
+
+.ghop-signin-cta { width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: 22px; margin-top: 22px; padding: 0 16px; border: 1px solid #2c6251; border-radius: 8px; color: #fff; background: #2b5a49; text-decoration: none; font-size: 11px; font-weight: 700; transition: transform .2s, background .2s; }.ghop-signin-cta:hover { transform: translateY(-2px); background: #234b3d; }.ghop-signin-cta span { font-size: 17px; }

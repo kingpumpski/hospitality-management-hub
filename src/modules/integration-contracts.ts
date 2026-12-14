@@ -1,5 +1,5 @@
 import { moduleRegistry, type ModuleKey } from "./registry";
-import { permissionCatalog } from "@/security/permission-catalog";
+import { permissionCatalog } from "../security/permission-catalog";
 
 export type EventClassification = "internal" | "financial" | "guest-sensitive" | "security";
 

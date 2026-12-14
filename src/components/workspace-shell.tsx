@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { WorkspaceNavigation } from "@/components/workspace-navigation";
 import { moduleRegistry, type ModuleKey } from "@/modules/registry";
+import { ConnectivityStatus } from "@/components/connectivity-status";
 
 export function WorkspaceShell({
   children,
@@ -33,8 +34,8 @@ export function WorkspaceShell({
       </aside>
       <main className="ghop-main" id="ghop-main" tabIndex={-1}>
         <header className="ghop-topbar">
-          <div><span className="ghop-topbar-kicker">GLOBAL HOSPITALITY OPERATIONS PLATFORM</span><strong>{active?.name ?? "Platform overview"}</strong></div>
-          <Link className="ghop-home-link" href="/">Overview</Link>
+          <div className="ghop-topbar-context"><span className="ghop-topbar-kicker">GLOBAL HOSPITALITY OPERATIONS PLATFORM</span><strong>{active?.name ?? "Platform overview"}</strong></div>
+          <div className="ghop-topbar-actions"><ConnectivityStatus /><Link className="ghop-home-link" href="/">Overview</Link></div>
         </header>
         <div className="ghop-content">{children}</div>
       </main>

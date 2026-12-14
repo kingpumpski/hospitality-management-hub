@@ -56,6 +56,56 @@ enum OutboxStatus {
   FAILED
 }
 
+enum WorkflowDefinitionStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum WorkflowInstanceStatus {
+  DRAFT
+  SUBMITTED
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  IN_PROGRESS
+  BLOCKED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowTaskType {
+  ACTION
+  APPROVAL
+  REVIEW
+}
+
+enum WorkflowTaskStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  BLOCKED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum ModuleEventInboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+enum NotificationCategory {
+  OPERATIONAL
+  APPROVAL
+  FINANCE
+  SECURITY
+  GUEST
+  SERVICE
+}
+
 enum HousekeepingTaskStatus {
   PENDING
   ASSIGNED
@@ -90,6 +140,11 @@ model Organization {
   auditEvents AuditEvent[]
   outboxEvents OutboxEvent[]
   housekeepingTasks HousekeepingTask[]
+  workflowDefinitions WorkflowDefinition[]
+  workflowInstances WorkflowInstance[]
+  workflowTasks WorkflowTask[]
+  moduleEventInbox ModuleEventInbox[]
+  notifications Notification[]
 }
 
 model ExternalIdentity {
@@ -223,6 +278,10 @@ model Property {
   tableBookings    TableBooking[]
   staff            StaffMember[]
   housekeepingTasks HousekeepingTask[]
+  workflowInstances WorkflowInstance[]
+  workflowTasks WorkflowTask[]
+  moduleEventInbox ModuleEventInbox[]
+  notifications Notification[]
 
   @@unique([id, organizationId])
   @@index([organizationId])
@@ -401,4 +460,147 @@ model OutboxEvent {
   @@index([status, availableAt, lockedAt])
   @@index([organizationId, createdAt])
   @@index([aggregateType, aggregateId])
+}
+
+model WorkflowDefinition {
+  id                  String                   @id @default(cuid())
+  organizationId      String
+  moduleKey           String
+  workflowKey         String
+  version             Int                      @default(1)
+  name                String
+  description         String?
+  definition          Json
+  status              WorkflowDefinitionStatus @default(ACTIVE)
+  createdByIdentityId String
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy    ExternalIdentity   @relation("WorkflowDefinitionCreator", fields: [createdByIdentityId], references: [id], onDelete: Restrict)
+  instances    WorkflowInstance[]
+
+  @@unique([organizationId, moduleKey, workflowKey, version])
+  @@index([organizationId, status, moduleKey])
+}
+
+model WorkflowInstance {
+  id                    String                 @id @default(cuid())
+  organizationId        String
+  propertyId            String?
+  definitionId          String
+  definitionVersion     Int
+  moduleKey             String
+  workflowKey           String
+  aggregateType         String
+  aggregateId           String
+  status                WorkflowInstanceStatus @default(DRAFT)
+  currentStage          String
+  correlationId         String
+  causationId           String?
+  idempotencyKey        String
+  createdByIdentityId   String
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  completedAt           DateTime?
+  version               Int                    @default(0)
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?          @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  definition   WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+  createdBy    ExternalIdentity   @relation("WorkflowInstanceCreator", fields: [createdByIdentityId], references: [id], onDelete: Restrict)
+  tasks        WorkflowTask[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, propertyId, moduleKey, status, createdAt])
+  @@index([aggregateType, aggregateId])
+  @@index([correlationId])
+}
+
+model WorkflowTask {
+  id                    String            @id @default(cuid())
+  organizationId        String
+  propertyId            String?
+  workflowInstanceId    String
+  taskKey               String
+  title                 String
+  description           String?
+  taskType              WorkflowTaskType  @default(ACTION)
+  status                WorkflowTaskStatus @default(OPEN)
+  requiredPermission    String
+  assigneeIdentityId    String?
+  createdByIdentityId   String
+  completedByIdentityId String?
+  makerCheckerRequired  Boolean           @default(false)
+  dueAt                 DateTime?
+  completedAt           DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  version               Int               @default(0)
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property        Property?         @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  workflowInstance WorkflowInstance @relation(fields: [workflowInstanceId], references: [id], onDelete: Cascade)
+  assignee        ExternalIdentity? @relation("WorkflowTaskAssignee", fields: [assigneeIdentityId], references: [id], onDelete: Restrict)
+  createdBy       ExternalIdentity  @relation("WorkflowTaskCreator", fields: [createdByIdentityId], references: [id], onDelete: Restrict)
+  completedBy     ExternalIdentity? @relation("WorkflowTaskCompleter", fields: [completedByIdentityId], references: [id], onDelete: Restrict)
+
+  @@unique([workflowInstanceId, taskKey])
+  @@index([organizationId, propertyId, status, dueAt])
+  @@index([assigneeIdentityId, status, dueAt])
+}
+
+model ModuleEventInbox {
+  id             String                @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  consumerModule String
+  eventId        String
+  eventType      String
+  schemaVersion  Int
+  dedupeKey      String
+  correlationId  String
+  causationId    String?
+  payload        Json
+  status         ModuleEventInboxStatus @default(PENDING)
+  attempts       Int                   @default(0)
+  availableAt    DateTime              @default(now())
+  lockedAt       DateTime?
+  lockedBy       String?
+  processedAt    DateTime?
+  lastErrorCode  String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, consumerModule, dedupeKey])
+  @@index([status, availableAt, lockedAt])
+  @@index([organizationId, createdAt])
+  @@index([eventId])
+  @@index([correlationId])
+}
+
+model Notification {
+  id                 String               @id @default(cuid())
+  organizationId     String
+  propertyId         String?
+  recipientIdentityId String
+  sourceEventId      String?
+  dedupeKey          String?
+  category           NotificationCategory @default(OPERATIONAL)
+  title              String
+  body               String
+  actionUrl          String?
+  readAt             DateTime?
+  createdAt          DateTime             @default(now())
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?        @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  recipient    ExternalIdentity @relation("NotificationRecipient", fields: [recipientIdentityId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, recipientIdentityId, dedupeKey])
+  @@index([organizationId, recipientIdentityId, readAt, createdAt])
+  @@index([recipientIdentityId, createdAt])
 }

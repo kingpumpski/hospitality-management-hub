@@ -288,3 +288,5 @@ select { height: 36px; border: 1px solid var(--line); border-radius: 8px; backgr
 .ghop-password-back { display: block; margin-top: 25px; color: #748779; text-align: center; text-decoration: none; font-size: 10px; font-weight: 700; }
 .ghop-password-back:hover { text-decoration: underline; }
 @media (max-width: 480px) { .ghop-password-card { padding: 30px 23px; } }
+
+.ghop-signin-cta { width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: 22px; margin-top: 22px; padding: 0 16px; border: 1px solid #2c6251; border-radius: 8px; color: #fff; background: #2b5a49; text-decoration: none; font-size: 11px; font-weight: 700; transition: transform .2s, background .2s; }.ghop-signin-cta:hover { transform: translateY(-2px); background: #234b3d; }.ghop-signin-cta span { font-size: 17px; }

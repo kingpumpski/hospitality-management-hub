@@ -24,6 +24,8 @@ test("event router creates idempotent deliveries only for enabled consumers", ()
   assert.deepEqual(plan.deliveries.map(x => x.consumer), ["front-desk", "housekeeping", "crm", "communications", "analytics"]);
   assert.ok(plan.deliveries.every(x => x.dedupeKey.startsWith("reservation:res-1:confirmed:v1:")));
   assert.ok(plan.deliveries.every(x => x.causationId === event.eventId));
+  assert.ok(plan.deliveries.every(x => x.organizationId === event.organizationId && x.propertyId === event.propertyId));
+  assert.ok(plan.deliveries.every(x => x.eventId === event.eventId && x.correlationId === event.correlationId));
 });
 
 test("event router denies an unauthorized publisher and a disabled owner", () => {

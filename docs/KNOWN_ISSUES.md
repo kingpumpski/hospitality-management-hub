@@ -16,7 +16,8 @@ Merged integration: `2c5122427eed12543847c782ada78bde7ff981d5`
 9. **Reservation concurrency has a CI candidate, not a production release.** PR #53 merged a PostgreSQL exclusion-constraint candidate and disposable-DB tests for overlaps and concurrent writes. The candidate SQL must not be applied to production before schema/baseline reconciliation and release review.
 10. **Housekeeping persistence is not released to a production database.** API/service lifecycle and concurrency controls exist, but a reviewed migration, production role/RLS verification and deployed end-to-end tests remain outstanding.
 11. **Offline behavior is limited.** The shell/static-asset foundation does not queue or replay business writes and must not imply offline POS transaction safety.
-12. **Persisted cross-module execution is incomplete.** Workflow contracts and event routing are catalogued, but database-backed workflow instances, consumer inbox/deduplication, event-specific delivery handlers and live messaging providers remain to be built.\n13. **Accessibility, performance, observability, disaster recovery and independent security assurance remain unverified.**
+12. **Persisted cross-module execution is incomplete.** Workflow contracts and event routing are catalogued, but database-backed workflow instances, consumer inbox/deduplication, event-specific delivery handlers and live messaging providers remain to be built.
+13. **Accessibility, performance, observability, disaster recovery and independent security assurance remain unverified.**
 
 ## Verified engineering evidence
 
@@ -24,7 +25,9 @@ Merged integration: `2c5122427eed12543847c782ada78bde7ff981d5`
 - The exact merged head passed the repository quality workflow, including disposable PostgreSQL role-assignment, tenant-RLS and outbox isolation tests, module policy tests, TypeScript, lint and production build.
 - Housekeeping task updates require an explicit safe integer `expectedVersion` and use version-conditional persistence to reject stale writes.
 - Database tenant and identity transaction context helpers clear the mutually exclusive context before setting the verified context.
-- PR #53 passed the disposable PostgreSQL reservation overlap tests and was merged as `2c5122427eed12543847c782ada78bde7ff981d5`.\n- The all-module workflow/permission/event contract work is under review in PR #54; its CI result must be checked before merge.\n- These tests and targeted reviews do not establish live production configuration or a completed independent security audit.
+- PR #53 passed the disposable PostgreSQL reservation overlap tests and was merged as `2c5122427eed12543847c782ada78bde7ff981d5`.
+- The all-module workflow/permission/event contract work is under review in PR #54; its CI result must be checked before merge.
+- These tests and targeted reviews do not establish live production configuration or a completed independent security audit.
 
 ## Unverified deployment facts
 

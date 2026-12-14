@@ -143,3 +143,8 @@ This is test-only evidence for the proposed invariants. The SQL file is not a pr
 ### Required verification
 
 Migration tests must prove each invalid assignment is rejected and valid organization/property assignments succeed. Run them against PostgreSQL, not only SQLite or mocked Prisma. Keep these changes in the same reviewed migration sequence as the verified tenant ownership backfill; do not apply them to an unknown database baseline.
+
+
+## Additional workflow-runtime schema candidates (2026-12-14)
+
+The current feature branch adds versioned `WorkflowDefinition`, `WorkflowInstance`, `WorkflowTask`, `ModuleEventInbox` and recipient-scoped `Notification` models. The disposable CI RLS candidate covers tenant/property isolation, a worker-only event inbox, and a notification worker restricted to active organization recipients. These are not production migrations and must not be applied until the authoritative database baseline, migration history, data state, restore evidence and rollback plan are verified. See `docs/WORKFLOW_RUNTIME_PERSISTENCE.md`.

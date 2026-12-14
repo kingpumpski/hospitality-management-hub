@@ -58,6 +58,9 @@ export function validatePermissionCatalog(): string[] {
       if (role.scope !== "PLATFORM" && permission?.scope === "platform") {
         errors.push(`Non-platform role ${role.key} contains platform permission ${code}`);
       }
+      if (role.scope === "PROPERTY" && permission?.scope !== "property") {
+        errors.push(`Property role ${role.key} contains non-property permission ${code}`);
+      }
       if (role.scope === "PLATFORM" && permission?.scope !== "platform") {
         errors.push(`Platform role ${role.key} contains tenant permission ${code}`);
       }

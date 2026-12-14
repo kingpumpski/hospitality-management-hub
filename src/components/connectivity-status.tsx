@@ -19,7 +19,7 @@ export function ConnectivityStatus() {
   }, []);
 
   const label = state === "offline"
-    ? "Offline — reconnecting automatically when network returns"
+    ? "Offline — waiting for network"
     : state === "checking"
       ? "Checking connection"
       : "Network available";

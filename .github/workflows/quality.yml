@@ -83,6 +83,10 @@ jobs:
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .workspace-build src/modules/registry.ts src/modules/workspace-blueprints.ts
       - name: Run module workflow blueprint tests
         run: node --test tests/modules/workspace-blueprints.test.cjs
+      - name: Compile module workflow, integration and permission contracts
+        run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --esModuleInterop --resolveJsonModule --rootDir src --outDir .platform-contract-build src/security/role-policy.ts src/security/permission-catalog.ts src/modules/registry.ts src/modules/workspace-blueprints.ts src/modules/operational-workflows.ts src/modules/integration-contracts.ts
+      - name: Run cross-module workflow, event and authorization contract tests
+        run: node --test tests/security/permission-catalog.test.cjs tests/modules/operational-workflows.test.cjs tests/modules/integration-contracts.test.cjs
       - name: Compile access policy and Supabase identity mapping for isolated tests
         run: npx tsc --target ES2020 --module commonjs --moduleResolution node --strict --skipLibCheck --rootDir src --outDir .security-build src/security/access-control.ts src/security/supabase-identity.ts
       - name: Run access policy and Supabase identity mapping tests

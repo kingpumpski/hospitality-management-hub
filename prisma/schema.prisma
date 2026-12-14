@@ -588,7 +588,7 @@ model Notification {
   propertyId         String?
   recipientIdentityId String
   sourceEventId      String?
-  dedupeKey          String?
+  dedupeKey          String
   category           NotificationCategory @default(OPERATIONAL)
   title              String
   body               String

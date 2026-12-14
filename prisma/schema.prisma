@@ -56,6 +56,24 @@ enum OutboxStatus {
   FAILED
 }
 
+enum HousekeepingTaskStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  BLOCKED
+  COMPLETED
+  INSPECTED
+  REWORK_REQUIRED
+  CANCELLED
+}
+
+enum HousekeepingTaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
 model Organization {
   id          String             @id @default(cuid())
   name        String
@@ -71,6 +89,7 @@ model Organization {
   roles       Role[]
   auditEvents AuditEvent[]
   outboxEvents OutboxEvent[]
+  housekeepingTasks HousekeepingTask[]
 }
 
 model ExternalIdentity {
@@ -84,6 +103,10 @@ model ExternalIdentity {
 
   memberships OrganizationMembership[]
   auditEvents AuditEvent[]
+  housekeepingTasksAssigned HousekeepingTask[] @relation("HousekeepingTaskAssignee")
+  housekeepingTasksCreated HousekeepingTask[] @relation("HousekeepingTaskCreator")
+  housekeepingTasksCompleted HousekeepingTask[] @relation("HousekeepingTaskCompleter")
+  housekeepingTasksInspected HousekeepingTask[] @relation("HousekeepingTaskInspector")
 
   @@unique([issuer, subject])
   @@index([email])
@@ -199,7 +222,9 @@ model Property {
   reservations     Reservation[]
   tableBookings    TableBooking[]
   staff            StaffMember[]
+  housekeepingTasks HousekeepingTask[]
 
+  @@unique([id, organizationId])
   @@index([organizationId])
 }
 
@@ -230,8 +255,10 @@ model Room {
 
   property     Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   reservations Reservation[]
+  housekeepingTasks HousekeepingTask[]
 
   @@unique([propertyId, number])
+  @@unique([id, propertyId])
 }
 
 model Reservation {
@@ -297,6 +324,40 @@ model StaffMember {
   createdAt  DateTime @default(now())
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+model HousekeepingTask {
+  id                    String                   @id @default(cuid())
+  organizationId        String
+  propertyId            String
+  roomId                String
+  taskType              String
+  status                HousekeepingTaskStatus   @default(PENDING)
+  priority              HousekeepingTaskPriority @default(NORMAL)
+  assignedToIdentityId  String?
+  createdByIdentityId   String
+  completedByIdentityId String?
+  inspectedByIdentityId String?
+  dueAt                 DateTime?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+  completedAt           DateTime?
+  inspectedAt           DateTime?
+  blockReason           String?
+  reworkReason          String?
+  version               Int                      @default(0)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property         @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  room         Room             @relation(fields: [roomId, propertyId], references: [id, propertyId], onDelete: Restrict)
+  assignedTo  ExternalIdentity? @relation("HousekeepingTaskAssignee", fields: [assignedToIdentityId], references: [id], onDelete: Restrict)
+  createdBy   ExternalIdentity  @relation("HousekeepingTaskCreator", fields: [createdByIdentityId], references: [id], onDelete: Restrict)
+  completedBy ExternalIdentity? @relation("HousekeepingTaskCompleter", fields: [completedByIdentityId], references: [id], onDelete: Restrict)
+  inspectedBy ExternalIdentity? @relation("HousekeepingTaskInspector", fields: [inspectedByIdentityId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, propertyId, status, dueAt])
+  @@index([propertyId, roomId, status])
+  @@index([assignedToIdentityId, status])
 }
 
 model AuditEvent {

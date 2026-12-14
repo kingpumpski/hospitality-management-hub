@@ -12,7 +12,7 @@ This change adds the database model and disposable-PostgreSQL RLS candidate for 
 - `ModuleEventInbox`: per-consumer event receipt with tenant/property context, schema version, deduplication key, retry/lease state and processing timestamps.
 - `Notification`: recipient-specific notification with category, source event, required deduplication key, read timestamp and optional property context.
 
-The schema uses foreign keys for workflow definition/version, workflow instance/organization, task permission code, task/instance and identity references. Workflow definitions and instances are versioned; task and instance records are designed for lifecycle transitions rather than destructive deletion.
+The schema uses foreign keys for workflow definition/version, workflow instance/organization, task permission code, task/instance and identity references. Workflow definitions and instances are versioned; task and instance records are designed for lifecycle transitions rather than destructive deletion. The disposable RLS candidate adds database checks that prevent maker-checker tasks from being assigned to or completed by their own creator and require a completion actor for completed/rejected tasks.
 
 ## Database access and RLS
 

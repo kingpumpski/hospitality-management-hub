@@ -22,9 +22,12 @@ GRANT USAGE ON SCHEMA public TO ghop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO ghop_app;
 GRANT INSERT, UPDATE ON "Property" TO ghop_app;
 GRANT INSERT, UPDATE ON "HousekeepingTask" TO ghop_app;
+GRANT INSERT, UPDATE ON "WorkflowDefinition", "WorkflowInstance", "WorkflowTask", "Notification" TO ghop_app;
 GRANT INSERT ON "Role", "RolePermission", "AuditEvent", "OutboxEvent" TO ghop_app;
+REVOKE ALL ON "ModuleEventInbox" FROM ghop_app;
 GRANT USAGE ON SCHEMA public TO ghop_worker;
 GRANT SELECT, UPDATE ON "OutboxEvent" TO ghop_worker;
+GRANT SELECT, INSERT, UPDATE ON "ModuleEventInbox" TO ghop_worker;
 
 CREATE OR REPLACE FUNCTION ghop_current_organization_id()
 RETURNS text
@@ -64,6 +67,14 @@ AS $identity$
     AND "subject" = NULLIF(current_setting('app.current_identity_subject', true), '')
   LIMIT 1
 $identity$;
+
+CREATE OR REPLACE FUNCTION ghop_current_actor_identity_id()
+RETURNS text
+LANGUAGE sql
+STABLE
+AS $actor$
+  SELECT NULLIF(current_setting('app.current_identity_id', true), '')
+$actor$;
 
 CREATE POLICY "Organization_verified_membership_lookup" ON "Organization"
   FOR SELECT TO ghop_app
@@ -340,6 +351,113 @@ CREATE POLICY "OutboxEvent_worker_access" ON "OutboxEvent"
   FOR ALL TO ghop_worker
   USING (true)
   WITH CHECK (true);
+
+ALTER TABLE "WorkflowDefinition" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "WorkflowDefinition" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "WorkflowDefinition_tenant_isolation" ON "WorkflowDefinition"
+  FOR ALL TO ghop_app
+  USING ("organizationId" = ghop_current_organization_id())
+  WITH CHECK ("organizationId" = ghop_current_organization_id());
+
+ALTER TABLE "WorkflowInstance" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "WorkflowInstance" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "WorkflowInstance_tenant_isolation" ON "WorkflowInstance"
+  FOR ALL TO ghop_app
+  USING (
+    "organizationId" = ghop_current_organization_id()
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "WorkflowInstance"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  )
+  WITH CHECK (
+    "organizationId" = ghop_current_organization_id()
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "WorkflowInstance"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  );
+
+ALTER TABLE "WorkflowTask" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "WorkflowTask" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "WorkflowTask_tenant_isolation" ON "WorkflowTask"
+  FOR ALL TO ghop_app
+  USING (
+    "organizationId" = ghop_current_organization_id()
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "WorkflowTask"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+    AND EXISTS (
+      SELECT 1 FROM "WorkflowInstance" wi
+      WHERE wi.id = "WorkflowTask"."workflowInstanceId"
+        AND wi."organizationId" = ghop_current_organization_id()
+    )
+  )
+  WITH CHECK (
+    "organizationId" = ghop_current_organization_id()
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "WorkflowTask"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+    AND EXISTS (
+      SELECT 1 FROM "WorkflowInstance" wi
+      WHERE wi.id = "WorkflowTask"."workflowInstanceId"
+        AND wi."organizationId" = ghop_current_organization_id()
+    )
+  );
+
+ALTER TABLE "ModuleEventInbox" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ModuleEventInbox" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "ModuleEventInbox_worker_access" ON "ModuleEventInbox"
+  FOR ALL TO ghop_worker
+  USING (true)
+  WITH CHECK (true);
+
+ALTER TABLE "Notification" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Notification" FORCE ROW LEVEL SECURITY;
+CREATE POLICY "Notification_recipient_tenant_isolation" ON "Notification"
+  FOR ALL TO ghop_app
+  USING (
+    "organizationId" = ghop_current_organization_id()
+    AND "recipientIdentityId" = ghop_current_actor_identity_id()
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "Notification"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  )
+  WITH CHECK (
+    "organizationId" = ghop_current_organization_id()
+    AND "recipientIdentityId" = ghop_current_actor_identity_id()
+    AND (
+      "propertyId" IS NULL
+      OR EXISTS (
+        SELECT 1 FROM "Property" p
+        WHERE p.id = "Notification"."propertyId"
+          AND p."organizationId" = ghop_current_organization_id()
+      )
+    )
+  );
 
 -- Guest remains globally keyed in the legacy schema. Deny direct tenant-app
 -- access until a tenant-owned guest identity model and migration are approved.

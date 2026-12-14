@@ -235,6 +235,7 @@ model Permission {
   createdAt   DateTime @default(now())
 
   roles RolePermission[]
+  workflowTasks WorkflowTask[]
 }
 
 model RolePermission {
@@ -487,6 +488,7 @@ model WorkflowDefinition {
   instances    WorkflowInstance[]
 
   @@unique([organizationId, moduleKey, workflowKey, version])
+  @@unique([id, organizationId, version])
   @@index([organizationId, status, moduleKey])
 }
 
@@ -513,11 +515,12 @@ model WorkflowInstance {
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   property     Property?          @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  definition   WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+  definition   WorkflowDefinition @relation(fields: [definitionId, organizationId, definitionVersion], references: [id, organizationId, version], onDelete: Restrict)
   createdBy    ExternalIdentity   @relation("WorkflowInstanceCreator", fields: [createdByIdentityId], references: [id], onDelete: Restrict)
   tasks        WorkflowTask[]
 
   @@unique([organizationId, idempotencyKey])
+  @@unique([id, organizationId])
   @@index([organizationId, propertyId, moduleKey, status, createdAt])
   @@index([aggregateType, aggregateId])
   @@index([correlationId])
@@ -546,7 +549,8 @@ model WorkflowTask {
 
   organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   property        Property?         @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  workflowInstance WorkflowInstance @relation(fields: [workflowInstanceId], references: [id], onDelete: Cascade)
+  workflowInstance WorkflowInstance @relation(fields: [workflowInstanceId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  permissionDefinition Permission @relation(fields: [requiredPermission], references: [code], onDelete: Restrict)
   assignee        ExternalIdentity? @relation("WorkflowTaskAssignee", fields: [assigneeIdentityId], references: [id], onDelete: Restrict)
   createdBy       ExternalIdentity  @relation("WorkflowTaskCreator", fields: [createdByIdentityId], references: [id], onDelete: Restrict)
   completedBy     ExternalIdentity? @relation("WorkflowTaskCompleter", fields: [completedByIdentityId], references: [id], onDelete: Restrict)

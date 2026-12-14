@@ -410,6 +410,27 @@ CREATE POLICY "WorkflowInstance_tenant_isolation" ON "WorkflowInstance"
     )
   );
 
+ALTER TABLE "WorkflowTask"
+  ADD CONSTRAINT "WorkflowTask_maker_checker_assignment_separation"
+  CHECK (
+    NOT "makerCheckerRequired"
+    OR "assigneeIdentityId" IS NULL
+    OR "assigneeIdentityId" <> "createdByIdentityId"
+  );
+ALTER TABLE "WorkflowTask"
+  ADD CONSTRAINT "WorkflowTask_maker_checker_completion_separation"
+  CHECK (
+    NOT "makerCheckerRequired"
+    OR "completedByIdentityId" IS NULL
+    OR "completedByIdentityId" <> "createdByIdentityId"
+  );
+ALTER TABLE "WorkflowTask"
+  ADD CONSTRAINT "WorkflowTask_terminal_requires_completion_actor"
+  CHECK (
+    "status" NOT IN ('COMPLETED'::"WorkflowTaskStatus", 'REJECTED'::"WorkflowTaskStatus")
+    OR "completedByIdentityId" IS NOT NULL
+  );
+
 ALTER TABLE "WorkflowTask" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "WorkflowTask" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "WorkflowTask_tenant_isolation" ON "WorkflowTask"

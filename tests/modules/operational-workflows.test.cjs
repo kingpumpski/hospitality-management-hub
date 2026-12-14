@@ -10,7 +10,7 @@ test("every registered module has operational workflows for every workspace blue
   for (const moduleKey of registry.moduleRegistry.map(item => item.key)) {
     const items = workflows.getOperationalWorkflows(moduleKey);
     assert.equal(items.length, 3, moduleKey);
-    assert.ok(items.every(item => item.module === module.key));
+    assert.ok(items.every(item => item.module === moduleKey));
   }
 });
 

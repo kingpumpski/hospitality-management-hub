@@ -400,6 +400,65 @@ test("PostgreSQL RLS denies missing tenant context and isolates tenant rows", { 
     });
   });
 
+  const workerNotification = await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_notification_worker");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.notification.create({
+      data: {
+        organizationId: orgA.id,
+        propertyId: propertyA.id,
+        recipientIdentityId: identityA.id,
+        sourceEventId: "rls-event-a",
+        dedupeKey: "rls-worker-notification-a",
+        category: "OPERATIONAL",
+        title: "Worker notification",
+        body: "Delivered only to an active tenant member.",
+      },
+    });
+  });
+  assert.ok(workerNotification.id);
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_notification_worker");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.notification.create({
+      data: {
+        organizationId: orgA.id,
+        propertyId: propertyA.id,
+        recipientIdentityId: identityB.id,
+        dedupeKey: "rls-worker-notification-wrong-recipient",
+        category: "SECURITY",
+        title: "Invalid recipient",
+        body: "Identity B is not an active member of tenant A.",
+      },
+    });
+  }));
+
+  await assert.rejects(() => prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_notification_worker");
+    await tx.$queryRawUnsafe(
+      "SELECT set_config('app.current_organization_id', $1, true)",
+      orgA.id,
+    );
+    return tx.notification.create({
+      data: {
+        organizationId: orgA.id,
+        propertyId: propertyB.id,
+        recipientIdentityId: identityA.id,
+        dedupeKey: "rls-worker-notification-wrong-property",
+        category: "SECURITY",
+        title: "Invalid property",
+        body: "Property B belongs to tenant B.",
+      },
+    });
+  }));
+
   await assert.rejects(() => prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe("SET LOCAL ROLE ghop_app");
     await tx.$queryRawUnsafe(
